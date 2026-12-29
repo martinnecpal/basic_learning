@@ -142,7 +142,13 @@ Zložka x sa zdvojnásobila, zložky y a z zostali rovnaké.
 
 ### Geometrický význam
 
-Matica môže vektor natiahnuť, skrátiť, otočiť alebo skosiť. V mechanike napríklad:
+Stĺpce matice sú obrazy bázových vektorov. Napríklad prvý stĺpec je vektor, na ktorý sa zobrazí $$\mathbf{e}_x$$:
+
+$$
+A\mathbf{e}_x = \begin{pmatrix} a_{11} \\ a_{21} \\ a_{31} \end{pmatrix}
+$$
+
+Z troch stĺpcov preto možno vyčítať, čo sa stane s celým priestorom. Matica môže vektor natiahnuť, skrátiť, otočiť alebo skosiť. V mechanike napríklad:
 
 - tenzor napätia priradí normále plochy vektor napätia na tejto ploche,
 - deformačný gradient priradí malému úseku materiálu jeho smer a dĺžku po deformácii.
@@ -318,6 +324,8 @@ $$
 
 Štvorcová mriežka sa šmykom zmení na mriežku z kosodĺžnikov. Dĺžky a uhly sa môžu meniť, ale rovnobežné priamky zostanú rovnobežné. Keďže $$\det H = 1$$, objem sa nemení.
 
+[↗ Matica mení priestor — otvoriť interaktívnu 3D vizualizáciu]({{ '/assets/interactive/matrix-transformation-3d.html' | relative_url }}){:.interactive-cta target="_blank" rel="noopener"}
+
 ## Symetrická matica
 
 Matica $$A$$ je symetrická, ak platí
@@ -358,6 +366,8 @@ Vlastné čísla sú riešeniami charakteristickej rovnice
 $$
 \det(A - \lambda I) = 0
 $$
+
+[↗ Vlastné vektory — otvoriť interaktívnu 3D vizualizáciu]({{ '/assets/interactive/matrix-eigenvectors-3d.html' | relative_url }}){:.interactive-cta target="_blank" rel="noopener"}
 
 ### Súvislosť s tenzorom napätia
 

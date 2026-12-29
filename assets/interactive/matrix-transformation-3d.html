@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matica mení priestor — interaktívna vizualizácia</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📐</text></svg>">
+<script>
+  // Match the theme the user chose on the main site (localStorage is shared, same origin).
+  (function () {
+    var saved = localStorage.getItem('theme');
+    if (saved) document.documentElement.setAttribute('data-theme', saved);
+  })();
+</script>
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg-elevated: #f6f7f9;
+    --text: #1c1f24;
+    --text-muted: #5b6270;
+    --border: #e3e5e9;
+    --accent: #2b6cb0;
+    --accent-soft: #e8f0fb;
+    --shadow: 0 4px 16px rgba(20, 22, 30, 0.08);
+    --axis-x: #d9534f;
+    --axis-y: #3f9142;
+    --axis-z: #2b6cb0;
+    --vector-color: #a94bd1;
+    --unit-color: #e08a1e;
+  }
+  :root[data-theme="dark"] {
+    --bg: #14161b;
+    --bg-elevated: #1b1e25;
+    --text: #e7e9ee;
+    --text-muted: #9aa2b1;
+    --border: #2a2e37;
+    --accent: #6ea8e8;
+    --accent-soft: #1e2a3d;
+    --shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #14161b;
+      --bg-elevated: #1b1e25;
+      --text: #e7e9ee;
+      --text-muted: #9aa2b1;
+      --border: #2a2e37;
+      --accent: #6ea8e8;
+      --accent-soft: #1e2a3d;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .app { position: relative; width: 100vw; height: 100vh; }
+  #scene { position: absolute; inset: 0; }
+  #labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+
+  header {
+    position: absolute; top: 0; left: 0; right: 0; z-index: 10;
+    display: flex; align-items: center; justify-content: space-between; gap: 0.6rem;
+    padding: 0.7rem 1rem;
+    background: linear-gradient(to bottom, var(--bg) 0%, transparent 100%);
+    pointer-events: none;
+  }
+  header a, header .title, header button { pointer-events: auto; }
+  .back-link {
+    flex-shrink: 0;
+    color: var(--text-muted); text-decoration: none; font-size: 0.85rem;
+    background: var(--bg-elevated); border: 1px solid var(--border);
+    padding: 0.35rem 0.7rem; border-radius: 20px;
+  }
+  .back-link:hover { color: var(--accent); border-color: var(--accent); }
+  .title {
+    font-size: 0.95rem; font-weight: 600; text-align: right;
+    min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  }
+  .title small { display: block; font-weight: 400; color: var(--text-muted); font-size: 0.72rem; }
+
+  #panel-toggle {
+    display: none;
+    flex-shrink: 0;
+    background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text);
+    border-radius: 20px; padding: 0.35rem 0.8rem; font-size: 0.85rem; cursor: pointer;
+    pointer-events: auto;
+  }
+
+  aside#panel {
+    position: absolute; top: 3.2rem; right: 1rem; z-index: 10;
+    width: 268px; max-height: calc(100vh - 4.4rem); overflow-y: auto;
+    background: var(--bg-elevated); border: 1px solid var(--border);
+    border-radius: 14px; box-shadow: var(--shadow);
+    padding: 0.9rem 1rem 1.1rem;
+    font-size: 0.85rem;
+  }
+  aside#panel h2 {
+    margin: 0 0 0.6rem; font-size: 0.78rem; text-transform: uppercase;
+    letter-spacing: 0.04em; color: var(--text-muted); font-weight: 700;
+  }
+  .row { display: flex; align-items: center; gap: 0.5rem; margin: 0.35rem 0; }
+  .row label { flex: 0 0 1.1rem; font-weight: 700; }
+  .row.x label { color: var(--axis-x); }
+  .row.y label { color: var(--axis-y); }
+  .row.z label { color: var(--axis-z); }
+  .row input[type="range"] { flex: 1; }
+  .row input[type="number"] {
+    width: 3.4rem; background: var(--bg); color: var(--text);
+    border: 1px solid var(--border); border-radius: 6px; padding: 0.15rem 0.3rem;
+    font-size: 0.85rem;
+  }
+
+  .presets { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.5rem 0 0.9rem; }
+  .presets button {
+    background: var(--bg); border: 1px solid var(--border); color: var(--text);
+    border-radius: 8px; padding: 0.3rem 0.5rem; font-size: 0.76rem; cursor: pointer;
+  }
+  .presets button:hover { border-color: var(--accent); color: var(--accent); }
+
+  .toggles { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 0.9rem; }
+  .toggles label { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; }
+
+  .stats { border-top: 1px solid var(--border); padding-top: 0.7rem; line-height: 1.55; }
+  .stats .k { color: var(--text-muted); }
+  .stats .formula { font-family: "Cambria Math", Cambria, Georgia, serif; }
+
+  #reset-view {
+    width: 100%; margin-top: 0.8rem;
+    background: var(--accent-soft); color: var(--accent); border: none;
+    border-radius: 8px; padding: 0.4rem 0.6rem; font-size: 0.8rem; cursor: pointer;
+    font-weight: 600;
+  }
+  #reset-view:hover { filter: brightness(0.95); }
+
+  footer {
+    position: absolute; bottom: 0.7rem; left: 50%; transform: translateX(-50%); z-index: 10;
+    color: var(--text-muted); font-size: 0.74rem; text-align: center;
+    background: var(--bg-elevated); border: 1px solid var(--border);
+    padding: 0.3rem 0.8rem; border-radius: 20px; white-space: nowrap;
+  }
+
+  .axis-label {
+    position: absolute; font-weight: 700; font-size: 0.85rem;
+    transform: translate(-50%, -50%);
+    text-shadow: 0 0 4px var(--bg), 0 0 4px var(--bg), 0 0 8px var(--bg);
+  }
+  .vec-label {
+    position: absolute; font-weight: 600; font-size: 0.8rem;
+    background: var(--bg-elevated); border: 1px solid var(--border);
+    padding: 0.1rem 0.4rem; border-radius: 6px;
+    transform: translate(8px, -50%);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 640px) {
+    #panel-toggle { display: block; }
+    .title small { display: none; }
+    aside#panel { display: none; width: calc(100vw - 2rem); right: 1rem; left: 1rem; }
+    aside#panel.is-open { display: block; }
+    footer { max-width: calc(100vw - 2rem); white-space: normal; }
+  }
+
+  .matrix { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.3rem; margin: 0.4rem 0 0.8rem; padding: 0 0.5rem; border-left: 2px solid var(--text-muted); border-right: 2px solid var(--text-muted); border-radius: 8px; }
+  .matrix input, .matrix span, .vec-inputs input {
+    width: 100%; min-width: 0; background: var(--bg); border: 1px solid var(--border); border-radius: 6px;
+    padding: 0.2rem; font-size: 0.85rem; text-align: center; color: var(--text);
+  }
+  .matrix > :nth-child(3n+1) { color: var(--axis-x); }
+  .matrix > :nth-child(3n+2) { color: var(--axis-y); }
+  .matrix > :nth-child(3n) { color: var(--axis-z); }
+  .vec-inputs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.3rem; margin: 0.4rem 0 0.8rem; }
+  .row input[type="range"] { min-width: 0; }
+  .row label.wide { flex: 0 0 auto; min-width: 1.4rem; white-space: nowrap; }
+  [data-for] { margin-bottom: 0.8rem; }
+  #stats { margin-bottom: 0.9rem; }
+  .row output { flex: 0 0 2.9rem; text-align: right; font-variant-numeric: tabular-nums; }
+  .presets button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .action { width: 100%; margin: 0.2rem 0 0.8rem; background: var(--accent-soft); color: var(--accent); border: none; border-radius: 8px; padding: 0.4rem 0.6rem; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+  .hint { color: var(--text-muted); font-size: 0.78rem; line-height: 1.4; margin: 0 0 0.8rem; }
+  .verdict { margin: 0 0 0.5rem; padding: 0.45rem 0.6rem; border-radius: 8px; border: 1px solid var(--border); }
+  .verdict.hit { border-color: var(--hit-color); color: var(--hit-color); font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div id="scene"></div>
+  <div id="labels"></div>
+
+  <header>
+    <a class="back-link" href="../../chapters/matice/">← Späť do kapitoly</a>
+    <span class="title">Matica mení priestor<small>interaktívna vizualizácia</small></span>
+    <button id="panel-toggle" aria-controls="panel" aria-expanded="false">Nastavenia</button>
+  </header>
+
+  <aside id="panel">
+    <h2>Typ zobrazenia</h2>
+    <div class="presets" id="types">
+      <button data-type="scale">Škálovanie</button>
+      <button data-type="rotate">Rotácia</button>
+      <button data-type="shear">Šmyk</button>
+      <button data-type="custom">Vlastná matica</button>
+    </div>
+    <div data-for="scale">
+      <div class="row"><label class="wide" for="d1">d₁</label><input type="range" id="d1" min="-1" max="3" step="0.1" value="2"><output id="d1-out"></output></div>
+      <div class="row"><label class="wide" for="d2">d₂</label><input type="range" id="d2" min="-1" max="3" step="0.1" value="1"><output id="d2-out"></output></div>
+      <div class="row"><label class="wide" for="d3">d₃</label><input type="range" id="d3" min="-1" max="3" step="0.1" value="1"><output id="d3-out"></output></div>
+    </div>
+    <div data-for="rotate">
+      <div class="row"><label class="wide" for="phi">φ</label><input type="range" id="phi" min="-180" max="180" step="5" value="90"><output id="phi-out"></output></div>
+    </div>
+    <div data-for="shear">
+      <div class="row"><label class="wide" for="k">k</label><input type="range" id="k" min="-2" max="2" step="0.1" value="1"><output id="k-out"></output></div>
+    </div>
+
+    <h2>Matica A</h2>
+    <div class="matrix" id="matrix">
+      <input type="number" step="0.1" aria-label="a11">
+      <input type="number" step="0.1" aria-label="a12">
+      <input type="number" step="0.1" aria-label="a13">
+      <input type="number" step="0.1" aria-label="a21">
+      <input type="number" step="0.1" aria-label="a22">
+      <input type="number" step="0.1" aria-label="a23">
+      <input type="number" step="0.1" aria-label="a31">
+      <input type="number" step="0.1" aria-label="a32">
+      <input type="number" step="0.1" aria-label="a33">
+    </div>
+    <p class="hint">Stĺpce sú obrazy bázových vektorov e<sub>x</sub>, e<sub>y</sub>, e<sub>z</sub>. Prvky možno prepísať.</p>
+
+    <h2>Vstupný vektor</h2>
+    <div class="vec-inputs" id="vector">
+      <input type="number" step="0.5" aria-label="x1">
+      <input type="number" step="0.5" aria-label="x2">
+      <input type="number" step="0.5" aria-label="x3">
+    </div>
+
+    <div class="stats" id="stats"></div>
+
+    <h2>Priebeh zmeny</h2>
+    <div class="row"><input type="range" id="progress" min="0" max="1" step="0.01" value="1" aria-label="Priebeh zmeny od pôvodného po výsledný stav"><output id="progress-out"></output></div>
+    <button class="action" id="play">Prehrať zmenu</button>
+
+    <h2>Príklady z kapitoly</h2>
+    <div class="presets" id="examples">
+      <button data-ex="mult">Násobenie vektorom</button>
+      <button data-ex="scale">Škálovanie</button>
+      <button data-ex="rot">Rotácia 90°</button>
+      <button data-ex="combo">Škálovanie a rotácia</button>
+      <button data-ex="sym">Matica S</button>
+    </div>
+
+    <h2>Zobrazenie</h2>
+    <div class="toggles">
+      <label><input type="checkbox" id="show-original" checked> Pôvodná kocka</label>
+      <label><input type="checkbox" id="show-lattice" checked> Mriežka v rovine xy</label>
+      <label><input type="checkbox" id="show-vectors" checked> Vektory x a y = Ax</label>
+      <label><input type="checkbox" id="auto-rotate"> Automatická rotácia</label>
+    </div>
+
+    <button id="reset-view">Reset pohľadu</button>
+  </aside>
+
+  <footer>Rotácia: ťahanie ľavým tlačidlom · Zoom: koliesko myši · Posun: pravé tlačidlo</footer>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const $ = (id) => document.getElementById(id);
+const sceneEl = $('scene');
+const labelsEl = $('labels');
+const css = getComputedStyle(document.documentElement);
+const color = (name) => css.getPropertyValue(name).trim();
+const colorX = color('--axis-x');
+const colorY = color('--axis-y');
+const colorZ = color('--axis-z');
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+sceneEl.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.minDistance = 3;
+controls.maxDistance = 30;
+controls.autoRotateSpeed = 1.4;
+
+// Math (x, y, z) -> three.js (x, z, -y): z points up and the system stays
+// right-handed, so a positive rotation about z looks counter-clockwise from above.
+function toThree([x, y, z]) {
+  return new THREE.Vector3(x, z, -y);
+}
+
+// The same change of axes applied to a 3x3 matrix (rows in math coordinates).
+function toThreeMatrix(m) {
+  const col = (j, s = 1) => toThree([s * m[0][j], s * m[1][j], s * m[2][j]]);
+  return new THREE.Matrix4().makeBasis(col(0), col(2), col(1, -1));
+}
+
+const mul = (m, v) => m.map((r) => r[0] * v[0] + r[1] * v[1] + r[2] * v[2]);
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const norm = (v) => Math.sqrt(dot(v, v));
+
+function fmt(n) {
+  const r = Math.round(n * 100) / 100;
+  return Object.is(r, -0) ? '0' : r.toString().replace('.', ',').replace('-', '−');
+}
+const fmtVec = (v) => `(${v.map(fmt).join('; ')})`;
+
+function makeLine(points, lineColor, opacity, dashed = false) {
+  const geom = new THREE.BufferGeometry().setFromPoints(points);
+  const mat = dashed
+    ? new THREE.LineDashedMaterial({ color: lineColor, dashSize: 0.15, gapSize: 0.1, transparent: true, opacity })
+    : new THREE.LineBasicMaterial({ color: lineColor, transparent: true, opacity });
+  const line = new THREE.LineSegments(geom, mat);
+  if (dashed) line.computeLineDistances();
+  return line;
+}
+
+// --- HTML labels (projected each frame) ---
+const labels = [];
+function addLabel(text, className, labelColor) {
+  const el = document.createElement('div');
+  el.className = className;
+  el.textContent = text;
+  if (labelColor) el.style.color = labelColor;
+  labelsEl.appendChild(el);
+  const entry = { el, position: new THREE.Vector3() };
+  labels.push(entry);
+  return entry;
+}
+
+// --- Arrows are created once and only updated, so animation allocates nothing big ---
+const ORIGIN = new THREE.Vector3(0, 0, 0);
+function makeArrow(arrowColor) {
+  const arrow = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), ORIGIN, 1, arrowColor);
+  scene.add(arrow);
+  return arrow;
+}
+function setArrow(arrow, v, label) {
+  const tip = toThree(v);
+  const len = tip.length();
+  arrow.visible = len > 1e-6;
+  if (label) label.el.style.display = arrow.visible ? '' : 'none';
+  if (!arrow.visible) return;
+  arrow.setDirection(tip.clone().normalize());
+  arrow.setLength(len, Math.min(0.32, len * 0.25), Math.min(0.17, len * 0.14));
+  if (label) label.position.copy(tip);
+}
+
+// --- Axes and floor grid ---
+const AXIS_LEN = 4;
+[['x', [1, 0, 0], colorX], ['y', [0, 1, 0], colorY], ['z', [0, 0, 1], colorZ]].forEach(([name, dir, c]) => {
+  const d = toThree(dir);
+  scene.add(makeLine([d.clone().multiplyScalar(-AXIS_LEN * 0.6), d.clone().multiplyScalar(AXIS_LEN)], c, 0.55));
+  addLabel(name, 'axis-label', c).position.copy(d.multiplyScalar(AXIS_LEN + 0.35));
+});
+const grid = new THREE.GridHelper(AXIS_LEN * 2, AXIS_LEN * 2, 0x888888, 0x888888);
+grid.material.transparent = true;
+grid.material.opacity = 0.12;
+scene.add(grid);
+
+const DEFAULT_CAMERA = new THREE.Vector3(4.6, 5.2, 9.6);
+const DEFAULT_TARGET = new THREE.Vector3(1.3, 1.2, 0);
+camera.position.copy(DEFAULT_CAMERA);
+controls.target.copy(DEFAULT_TARGET);
+
+const colorIn = color('--vector-color');
+const colorOut = color('--unit-color');
+const colorMuted = color('--text-muted');
+const colorCube = color('--accent');
+
+// --- Unit cube [0,1]^3 and lattice; the image shares one matrix with both ---
+function cubeEdges() {
+  const pts = [];
+  for (let i = 0; i < 8; i++) {
+    const p = [i & 1, (i >> 1) & 1, (i >> 2) & 1];
+    for (let axis = 0; axis < 3; axis++) {
+      if (p[axis]) continue;
+      const q = p.slice();
+      q[axis] = 1;
+      pts.push(toThree(p), toThree(q));
+    }
+  }
+  return pts;
+}
+const originalCube = makeLine(cubeEdges(), colorMuted, 0.8, true);
+scene.add(originalCube);
+
+const imageGroup = new THREE.Group();
+imageGroup.matrixAutoUpdate = false;
+scene.add(imageGroup);
+imageGroup.add(makeLine(cubeEdges(), colorCube, 1));
+const solid = new THREE.Mesh(
+  new THREE.BoxGeometry(1, 1, 1).translate(0.5, 0.5, -0.5),
+  new THREE.MeshBasicMaterial({ color: colorCube, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false })
+);
+imageGroup.add(solid);
+const latticePts = [];
+for (let i = -2; i <= 2; i++) {
+  latticePts.push(toThree([i, -2, 0]), toThree([i, 2, 0]), toThree([-2, i, 0]), toThree([2, i, 0]));
+}
+const lattice = makeLine(latticePts, colorCube, 0.4);
+imageGroup.add(lattice);
+
+const columnArrows = [colorX, colorY, colorZ].map(makeArrow);
+const inArrow = makeArrow(colorIn);
+const outArrow = makeArrow(colorOut);
+const inLabel = addLabel('x', 'vec-label', colorIn);
+const outLabel = addLabel('y = Ax', 'vec-label', colorOut);
+
+// --- State ---
+const c30 = Math.sqrt(3) / 2;
+const EXAMPLES = {
+  mult: { type: 'scale', d: [2, 1, 1], x: [1, 2, 3] },
+  scale: { type: 'scale', d: [2, 1, 0.5], x: [1, 2, 2] },
+  rot: { type: 'rotate', phi: 90, x: [1, 0, 0] },
+  combo: { type: 'custom', a: [[2 * c30, -0.5, 0], [1, c30, 0], [0, 0, 1]], x: [1, 2, 0] },
+  sym: { type: 'custom', a: [[4, 1, 0], [1, 3, 0], [0, 0, 2]], x: [1, 0, 0] }
+};
+const state = { type: 'scale', d: [2, 1, 1], phi: 90, k: 1, a: null, x: [1, 2, 3], t: 1 };
+
+// Matrix of the transformation at progress t. A rotation is animated by its angle,
+// so lengths stay correct on the way; the other types are blended from the identity.
+function matrixAt(t) {
+  if (state.type === 'rotate') {
+    const f = (state.phi * t * Math.PI) / 180;
+    return [[Math.cos(f), -Math.sin(f), 0], [Math.sin(f), Math.cos(f), 0], [0, 0, 1]];
+  }
+  let a = state.a;
+  if (state.type === 'scale') a = [[state.d[0], 0, 0], [0, state.d[1], 0], [0, 0, state.d[2]]];
+  if (state.type === 'shear') a = [[1, state.k, 0], [0, 1, 0], [0, 0, 1]];
+  return a.map((row, i) => row.map((v, j) => (i === j ? 1 - t : 0) + t * v));
+}
+
+function det(m) {
+  return m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1])
+    - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0])
+    + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]);
+}
+
+const matrixInputs = [...document.querySelectorAll('#matrix input')];
+const vectorInputs = [...document.querySelectorAll('#vector input')];
+const round2 = (v) => Math.round(v * 100) / 100 + 0;
+
+function update() {
+  const a = matrixAt(1);
+  const now = matrixAt(state.t);
+  imageGroup.matrix.copy(toThreeMatrix(now));
+  imageGroup.matrixWorldNeedsUpdate = true;
+  columnArrows.forEach((arrow, j) => setArrow(arrow, now.map((row) => row[j])));
+  setArrow(inArrow, state.x, inLabel);
+  setArrow(outArrow, mul(now, state.x), outLabel);
+  const showVectors = $('show-vectors').checked;
+  if (!showVectors) {
+    [inArrow, outArrow].forEach((arrow) => { arrow.visible = false; });
+    [inLabel, outLabel].forEach((l) => { l.el.style.display = 'none'; });
+  } else if (toThree(state.x).distanceTo(toThree(mul(now, state.x))) < 0.05) {
+    inLabel.el.style.display = 'none';
+  }
+  originalCube.visible = $('show-original').checked;
+  lattice.visible = $('show-lattice').checked;
+
+  matrixInputs.forEach((el, n) => {
+    if (el !== document.activeElement) el.value = round2(a[Math.floor(n / 3)][n % 3]);
+  });
+  vectorInputs.forEach((el, n) => { if (el !== document.activeElement) el.value = state.x[n]; });
+  ['d1', 'd2', 'd3'].forEach((id, n) => { $(id).value = state.d[n]; $(id + '-out').textContent = fmt(state.d[n]); });
+  $('phi').value = state.phi; $('phi-out').textContent = fmt(state.phi) + '°';
+  $('k').value = state.k; $('k-out').textContent = fmt(state.k);
+  $('progress').value = state.t; $('progress-out').textContent = Math.round(state.t * 100) + ' %';
+  document.querySelectorAll('#types button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.type === state.type)));
+  document.querySelectorAll('[data-for]').forEach((el) => { el.hidden = el.dataset.for !== state.type; });
+
+  const y = mul(a, state.x);
+  const names = ['y₁', 'y₂', 'y₃'];
+  const par = (n) => (n < 0 ? `(${fmt(n)})` : fmt(n));
+  const rows = a.map((row, i) =>
+    `<div><span class="k">${names[i]}</span> = ${row.map((v, j) => `${par(v)}·${par(state.x[j])}`).join(' + ')} = <strong>${fmt(y[i])}</strong></div>`).join('');
+  const d = det(a);
+  const volume = Math.abs(d) < 1e-9 ? 'kocka sa sploštila' : `objem kocky: ${fmt(Math.abs(d))}`;
+  $('stats').innerHTML = rows +
+    `<div><span class="k">|x|</span> = ${fmt(norm(state.x))}, <span class="k">|y|</span> = ${fmt(norm(y))}</div>` +
+    `<div><span class="k">det A</span> = ${fmt(d)} (${volume})</div>`;
+}
+
+// --- Inputs ---
+let playStart = null;
+function play() {
+  if (reduceMotion) { state.t = 1; update(); return; }
+  state.t = 0;
+  playStart = performance.now();
+  update();
+}
+function step(now) {
+  if (playStart === null) return;
+  const s = Math.min(Math.max((now - playStart) / 1600, 0), 1);
+  state.t = s * s * (3 - 2 * s);
+  if (s === 1) playStart = null;
+  update();
+}
+function change(patch) {
+  playStart = null;
+  Object.assign(state, { t: 1 }, patch);
+  update();
+}
+
+document.querySelectorAll('#types button').forEach((b) => b.addEventListener('click', () => {
+  change({ a: matrixAt(1), type: b.dataset.type });
+}));
+['d1', 'd2', 'd3'].forEach((id, n) => $(id).addEventListener('input', (e) => {
+  const d = state.d.slice();
+  d[n] = parseFloat(e.target.value);
+  change({ d });
+}));
+$('phi').addEventListener('input', (e) => change({ phi: parseFloat(e.target.value) }));
+$('k').addEventListener('input', (e) => change({ k: parseFloat(e.target.value) }));
+matrixInputs.forEach((el, n) => {
+  el.addEventListener('input', () => {
+    const v = parseFloat(el.value);
+    if (!Number.isFinite(v)) return;
+    const a = matrixAt(1).map((row) => row.slice());
+    a[Math.floor(n / 3)][n % 3] = v;
+    change({ type: 'custom', a });
+  });
+  el.addEventListener('blur', update);
+});
+vectorInputs.forEach((el, n) => {
+  el.addEventListener('input', () => {
+    const v = parseFloat(el.value);
+    if (!Number.isFinite(v)) return;
+    const x = state.x.slice();
+    x[n] = v;
+    change({ x });
+  });
+  el.addEventListener('blur', update);
+});
+$('progress').addEventListener('input', (e) => change({ t: parseFloat(e.target.value) }));
+$('play').addEventListener('click', play);
+document.querySelectorAll('#examples button').forEach((b) => b.addEventListener('click', () => {
+  change(structuredClone(EXAMPLES[b.dataset.ex]));
+  play();
+}));
+['show-original', 'show-lattice', 'show-vectors'].forEach((id) => $(id).addEventListener('change', update));
+
+update();
+
+$('auto-rotate').addEventListener('change', (e) => { controls.autoRotate = e.target.checked; });
+$('reset-view').addEventListener('click', () => {
+  camera.position.copy(DEFAULT_CAMERA);
+  controls.target.copy(DEFAULT_TARGET);
+  controls.update();
+});
+$('panel-toggle').addEventListener('click', () => {
+  const open = $('panel').classList.toggle('is-open');
+  $('panel-toggle').setAttribute('aria-expanded', open ? 'true' : 'false');
+});
+
+function resize() {
+  const w = sceneEl.clientWidth || window.innerWidth;
+  const h = sceneEl.clientHeight || window.innerHeight;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+}
+window.addEventListener('resize', resize);
+resize();
+
+const tmpVec = new THREE.Vector3();
+function projectLabel(entry) {
+  tmpVec.copy(entry.position).project(camera);
+  entry.el.style.left = (tmpVec.x * 0.5 + 0.5) * sceneEl.clientWidth + 'px';
+  entry.el.style.top = (-tmpVec.y * 0.5 + 0.5) * sceneEl.clientHeight + 'px';
+  entry.el.style.visibility = tmpVec.z > 1 ? 'hidden' : 'visible';
+}
+
+function animate(now) {
+  requestAnimationFrame(animate);
+  step(now);
+  controls.update();
+  renderer.render(scene, camera);
+  labels.forEach(projectLabel);
+}
+requestAnimationFrame(animate);
+</script>
+</body>
+</html>

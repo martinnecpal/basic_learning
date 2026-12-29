@@ -35,9 +35,9 @@ There are no tests or linters. Verify a change by building and checking the affe
 
 **Interactive 3D pages** (`assets/interactive/*.html`) are self-contained: each has its own CSS, HTML and three.js module (loaded from a CDN by import map), with no shared code. A fix to common behavior has to be repeated in every file.
 
-- Chapters link to them with `{:.interactive-cta target="_blank" rel="noopener"}`; each page has a hardcoded back link to `../../chapters/vektory/`.
-- Math coordinates (x, y, z) are mapped to three.js as (x, z, y) by `toThree()`, so that z points up. Because this swap flips handedness, compute cross products in math coordinates and convert afterwards.
-- Start a new page by copying an existing one.
+- Chapters link to them with `{:.interactive-cta target="_blank" rel="noopener"}`; each page has a hardcoded back link to its chapter (`../../chapters/<slug>/`).
+- `toThree()` maps math coordinates (x, y, z) to three.js as (x, z, -y), so z points up and the system stays right-handed. Keep the minus sign: without it the scene is mirrored and the right-hand rule fails.
+- Start a new page by copying a `matrix-*` page.
 
 **Presentations** (`assets/presentations/`) are standalone HTML slide decks. `_layouts/presentation.html` embeds one in an iframe when a chapter sets `layout: presentation` and `embed: /assets/presentations/<file>.html`. No chapter currently uses this layout.
 
