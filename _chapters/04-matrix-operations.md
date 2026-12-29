@@ -183,6 +183,8 @@ $$
 
 Natiahnuť a potom otočiť nie je to isté ako otočiť a potom natiahnuť.
 
+[↗ Záleží na poradí — otvoriť interaktívnu 3D vizualizáciu]({{ '/assets/interactive/matrix-order-3d.html' | relative_url }}){:.interactive-cta target="_blank" rel="noopener"}
+
 ## Transponovaná matica
 
 Transponovaná matica $$A^T$$ vznikne výmenou riadkov a stĺpcov:
@@ -211,7 +213,7 @@ $$
 \det A = a_{11}(a_{22}a_{33}-a_{23}a_{32}) - a_{12}(a_{21}a_{33}-a_{23}a_{31}) + a_{13}(a_{21}a_{32}-a_{22}a_{31})
 $$
 
-Jeho absolútna hodnota udáva, koľkokrát zobrazenie zväčší objem. Ak je determinant nulový, zobrazenie „sploští“ priestor do roviny, priamky alebo bodu.
+Jeho absolútna hodnota udáva, koľkokrát sa pri zobrazení zmení objem. Záporné znamienko znamená, že sa prevrátila orientácia, ako pri zrkadlení. Ak je determinant nulový, zobrazenie „sploští“ priestor do roviny, priamky alebo bodu.
 
 Príklad:
 
@@ -238,6 +240,8 @@ S^{-1} = \begin{pmatrix} 3/11 & -1/11 & 0 \\ -1/11 & 4/11 & 0 \\ 0 & 0 & 1/2 \en
 $$
 
 Správnosť možno overiť vynásobením $$S^{-1}S = I$$.
+
+[↗ Determinant ako objem — otvoriť interaktívnu 3D vizualizáciu]({{ '/assets/interactive/matrix-determinant-3d.html' | relative_url }}){:.interactive-cta target="_blank" rel="noopener"}
 
 ## Typy lineárnych zobrazení v 3D
 
