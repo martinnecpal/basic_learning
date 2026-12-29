@@ -23,6 +23,8 @@ sections:
     title: Operácie s tenzormi
   - id: tenzory-pri-simulácii-tvárnenia
     title: Tenzory pri simulácii tvárnenia
+  - id: deformačný-gradient-pri-ubíjaní
+    title: Deformačný gradient pri ubíjaní
   - id: riešený-príklad-napätie-na-šikmej-rovine
     title: "Riešený príklad: napätie na šikmej rovine"
   - id: typické-chyby
@@ -41,7 +43,8 @@ Cieľom kapitoly je:
 - vedieť čítať indexový zápis,
 - poznať základné operácie s tenzormi,
 - vedieť určiť napätie na ľubovoľne orientovanej rovine,
-- rozumieť hlavným napätiam a vedieť ich vypočítať.
+- rozumieť hlavným napätiam a vedieť ich vypočítať,
+- poznať význam deformačného gradientu a jeho determinantu.
 
 ## Od skalára k tenzoru
 
@@ -177,7 +180,54 @@ Pri simulácii tvárnenia kovov opisujú tenzory stav materiálu v každom bode:
 - **Tenzor tuhosti** $$\mathbb{C}$$ spája napätie s pružnou deformáciou. Ide o zovšeobecnený Hookov zákon $$\sigma_{ij} = C_{ijkl}\,\varepsilon_{kl}$$.
 - **Deformačný gradient** $$\mathbf{F}$$ opisuje, ako sa malý úsek materiálu natiahne a otočí: $$\mathrm{d}\mathbf{x} = \mathbf{F}\,\mathrm{d}\mathbf{X}$$.
 
-Determinant deformačného gradientu udáva pomer konečného a pôvodného objemu. Pri plastickej deformácii kovov sa objem takmer nemení, preto pri veľkých plastických deformáciách platí $$\det\mathbf{F} \approx 1$$.
+## Deformačný gradient pri ubíjaní
+
+Deformačný gradient $$\mathbf{F}$$ priraďuje malému úseku materiálu pred deformáciou $$\mathrm{d}\mathbf{X}$$ ten istý úsek po deformácii $$\mathrm{d}\mathbf{x}$$:
+
+$$
+\mathrm{d}\mathbf{x} = \mathbf{F}\,\mathrm{d}\mathbf{X}
+$$
+
+Symbol $$\mathbf{F}$$ tu neoznačuje silu, ale tenzor 2. rádu.
+
+Pri ubíjaní valca v smere osi z sa zmenší výška a zväčší priemer. Ak sa valec deformuje rovnomerne, bez trenia a bez vydutia, platí
+
+$$
+\mathbf{F} =
+\begin{pmatrix}
+\lambda_r & 0 & 0 \\
+0 & \lambda_r & 0 \\
+0 & 0 & \lambda_z
+\end{pmatrix},
+\qquad
+\lambda_r = \frac{d}{d_0}, \qquad \lambda_z = \frac{h}{h_0}
+$$
+
+### Zachovanie objemu
+
+Determinant deformačného gradientu udáva pomer konečného a pôvodného objemu. Pri plastickej deformácii kovov sa objem takmer nemení, preto
+
+$$
+\det\mathbf{F} = \lambda_r^2\,\lambda_z = 1 \quad\Rightarrow\quad \lambda_r = \frac{1}{\sqrt{\lambda_z}}
+$$
+
+Príklad: valec s výškou $$h_0 = 40\ \text{mm}$$ a priemerom $$d_0 = 30\ \text{mm}$$ sa ubije na výšku $$h = 20\ \text{mm}$$. Potom
+
+$$
+\lambda_z = \frac{20}{40} = 0{,}5, \qquad \lambda_r = \frac{1}{\sqrt{0{,}5}} \approx 1{,}414, \qquad d = 1{,}414\cdot30 \approx 42{,}4\ \text{mm}
+$$
+
+V tvárnení sa často používa logaritmická deformácia, teda prirodzený logaritmus pomeru dĺžok. Pri stálom objeme je súčet jej troch hlavných hodnôt nulový:
+
+$$
+\ln\lambda_z + 2\ln\lambda_r \approx -0{,}693 + 2\cdot0{,}347 \approx 0
+$$
+
+### Deformácia a otočenie
+
+Deformačný gradient zahŕňa aj otočenie telesa. Ak sa teleso iba otočí, $$\mathbf{F}$$ je rotačná matica a materiál sa nedeformuje. Vplyv otočenia odstráni súčin $$\mathbf{F}^T\mathbf{F}$$, ktorý sa pri samotnom otočení rovná jednotkovej matici.
+
+[↗ Deformačný gradient — otvoriť interaktívnu 3D vizualizáciu]({{ '/assets/interactive/tensor-deformation-gradient-3d.html' | relative_url }}){:.interactive-cta target="_blank" rel="noopener"}
 
 ## Riešený príklad: napätie na šikmej rovine
 
@@ -282,3 +332,4 @@ Normálové napätie je kladné, na rovinu teda pôsobí ťah. Šmykové napäti
 5. Cez opakovaný index sa podľa Einsteinovej konvencie sčítava.
 6. Hlavné napätia sú vlastné čísla tenzora napätia. Na hlavných rovinách je šmykové napätie nulové.
 7. Najväčšie šmykové napätie je $$\tau_{\max} = (\sigma_1 - \sigma_3)/2$$.
+8. Deformačný gradient opisuje deformáciu aj otočenie. Pri stálom objeme je jeho determinant rovný 1.

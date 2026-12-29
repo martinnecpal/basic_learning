@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deformačný gradient — interaktívna vizualizácia</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📐</text></svg>">
+<script>
+  // Match the theme the user chose on the main site (localStorage is shared, same origin).
+  (function () {
+    var saved = localStorage.getItem('theme');
+    if (saved) document.documentElement.setAttribute('data-theme', saved);
+  })();
+</script>
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg-elevated: #f6f7f9;
+    --text: #1c1f24;
+    --text-muted: #5b6270;
+    --border: #e3e5e9;
+    --accent: #2b6cb0;
+    --accent-soft: #e8f0fb;
+    --shadow: 0 4px 16px rgba(20, 22, 30, 0.08);
+    --axis-x: #d9534f;
+    --axis-y: #3f9142;
+    --axis-z: #2b6cb0;
+    --vector-color: #a94bd1;
+    --hit-color: #1f9d6b;
+    --normal-color: #0f8f8f;
+    --shear-color: #e0701e;
+  }
+  :root[data-theme="dark"] {
+    --bg: #14161b;
+    --bg-elevated: #1b1e25;
+    --text: #e7e9ee;
+    --text-muted: #9aa2b1;
+    --border: #2a2e37;
+    --accent: #6ea8e8;
+    --accent-soft: #1e2a3d;
+    --shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #14161b;
+      --bg-elevated: #1b1e25;
+      --text: #e7e9ee;
+      --text-muted: #9aa2b1;
+      --border: #2a2e37;
+      --accent: #6ea8e8;
+      --accent-soft: #1e2a3d;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .app { position: relative; width: 100vw; height: 100vh; }
+  #scene { position: absolute; inset: 0; }
+  #labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+
+  header {
+    position: absolute; top: 0; left: 0; right: 0; z-index: 10;
+    display: flex; align-items: center; justify-content: space-between; gap: 0.6rem;
+    padding: 0.7rem 1rem;
+    background: linear-gradient(to bottom, var(--bg) 0%, transparent 100%);
+    pointer-events: none;
+  }
+  header a, header .title, header button { pointer-events: auto; }
+  .back-link {
+    flex-shrink: 0;
+    color: var(--text-muted); text-decoration: none; font-size: 0.85rem;
+    background: var(--bg-elevated); border: 1px solid var(--border);
+    padding: 0.35rem 0.7rem; border-radius: 20px;
+  }
+  .back-link:hover { color: var(--accent); border-color: var(--accent); }
+  .title {
+    font-size: 0.95rem; font-weight: 600; text-align: right;
+    min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  }
+  .title small { display: block; font-weight: 400; color: var(--text-muted); font-size: 0.72rem; }
+
+  #panel-toggle {
+    display: none;
+    flex-shrink: 0;
+    background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text);
+    border-radius: 20px; padding: 0.35rem 0.8rem; font-size: 0.85rem; cursor: pointer;
+    pointer-events: auto;
+  }
+
+  aside#panel {
+    position: absolute; top: 3.2rem; right: 1rem; z-index: 10;
+    width: 268px; max-height: calc(100vh - 4.4rem); overflow-y: auto;
+    background: var(--bg-elevated); border: 1px solid var(--border);
+    border-radius: 14px; box-shadow: var(--shadow);
+    padding: 0.9rem 1rem 1.1rem;
+    font-size: 0.85rem;
+  }
+  aside#panel h2 {
+    margin: 0 0 0.6rem; font-size: 0.78rem; text-transform: uppercase;
+    letter-spacing: 0.04em; color: var(--text-muted); font-weight: 700;
+  }
+  .row { display: flex; align-items: center; gap: 0.5rem; margin: 0.35rem 0; }
+  .row label { flex: 0 0 1.1rem; font-weight: 700; }
+  .row.x label { color: var(--axis-x); }
+  .row.y label { color: var(--axis-y); }
+  .row.z label { color: var(--axis-z); }
+  .row input[type="range"] { flex: 1; }
+  .row input[type="number"] {
+    width: 3.4rem; background: var(--bg); color: var(--text);
+    border: 1px solid var(--border); border-radius: 6px; padding: 0.15rem 0.3rem;
+    font-size: 0.85rem;
+  }
+
+  .presets { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.5rem 0 0.9rem; }
+  .presets button {
+    background: var(--bg); border: 1px solid var(--border); color: var(--text);
+    border-radius: 8px; padding: 0.3rem 0.5rem; font-size: 0.76rem; cursor: pointer;
+  }
+  .presets button:hover { border-color: var(--accent); color: var(--accent); }
+
+  .toggles { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 0.9rem; }
+  .toggles label { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; }
+
+  .stats { border-top: 1px solid var(--border); padding-top: 0.7rem; line-height: 1.55; }
+  .stats .k { color: var(--text-muted); }
+  .stats .formula { font-family: "Cambria Math", Cambria, Georgia, serif; }
+
+  #reset-view {
+    width: 100%; margin-top: 0.8rem;
+    background: var(--accent-soft); color: var(--accent); border: none;
+    border-radius: 8px; padding: 0.4rem 0.6rem; font-size: 0.8rem; cursor: pointer;
+    font-weight: 600;
+  }
+  #reset-view:hover { filter: brightness(0.95); }
+
+  footer {
+    position: absolute; bottom: 0.7rem; left: 50%; transform: translateX(-50%); z-index: 10;
+    color: var(--text-muted); font-size: 0.74rem; text-align: center;
+    background: var(--bg-elevated); border: 1px solid var(--border);
+    padding: 0.3rem 0.8rem; border-radius: 20px; white-space: nowrap;
+  }
+
+  .axis-label {
+    position: absolute; font-weight: 700; font-size: 0.85rem;
+    transform: translate(-50%, -50%);
+    text-shadow: 0 0 4px var(--bg), 0 0 4px var(--bg), 0 0 8px var(--bg);
+  }
+  .vec-label {
+    position: absolute; font-weight: 600; font-size: 0.8rem;
+    background: var(--bg-elevated); border: 1px solid var(--border);
+    padding: 0.1rem 0.4rem; border-radius: 6px;
+    transform: translate(8px, -50%);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 640px) {
+    #panel-toggle { display: block; }
+    .title small { display: none; }
+    aside#panel { display: none; width: calc(100vw - 2rem); right: 1rem; left: 1rem; }
+    aside#panel.is-open { display: block; }
+    footer { max-width: calc(100vw - 2rem); white-space: normal; }
+  }
+
+  .matrix { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.3rem; margin: 0.4rem 0 0.8rem; padding: 0 0.5rem; border-left: 2px solid var(--text-muted); border-right: 2px solid var(--text-muted); border-radius: 8px; }
+  .matrix input, .matrix span, .vec-inputs input {
+    width: 100%; min-width: 0; background: var(--bg); border: 1px solid var(--border); border-radius: 6px;
+    padding: 0.2rem; font-size: 0.85rem; text-align: center; color: var(--text);
+  }
+  .matrix > :nth-child(3n+1) { color: var(--axis-x); }
+  .matrix > :nth-child(3n+2) { color: var(--axis-y); }
+  .matrix > :nth-child(3n) { color: var(--axis-z); }
+  .vec-inputs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.3rem; margin: 0.4rem 0 0.8rem; }
+  .row input[type="range"] { min-width: 0; }
+  .row label.wide { flex: 0 0 auto; min-width: 1.4rem; white-space: nowrap; }
+  [data-for] { margin-bottom: 0.8rem; }
+  #stats { margin-bottom: 0.9rem; }
+  .row output { flex: 0 0 2.9rem; text-align: right; font-variant-numeric: tabular-nums; }
+  .presets button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .action { width: 100%; margin: 0.2rem 0 0.8rem; background: var(--accent-soft); color: var(--accent); border: none; border-radius: 8px; padding: 0.4rem 0.6rem; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+  .hint { color: var(--text-muted); font-size: 0.78rem; line-height: 1.4; margin: 0 0 0.8rem; }
+  .verdict { margin: 0 0 0.5rem; padding: 0.45rem 0.6rem; border-radius: 8px; border: 1px solid var(--border); }
+  .verdict.hit { border-color: var(--hit-color); color: var(--hit-color); font-weight: 700; }
+  aside#panel .row + h2 { margin-top: 0.8rem; }
+  .action:disabled { opacity: 0.5; cursor: not-allowed; }
+  .matrix > * { color: var(--shear-color) !important; }
+  .matrix > :nth-child(4n+1) { color: var(--normal-color) !important; font-weight: 700; }
+  .matrix span { font-variant-numeric: tabular-nums; }
+  .swatch { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 50%; margin-right: 0.3rem; vertical-align: -0.05rem; }
+  .mini { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 0.3rem; margin: 0.2rem 0 0.6rem; padding: 0 0.4rem; border-left: 2px solid var(--text-muted); border-right: 2px solid var(--text-muted); border-radius: 8px; text-align: center; font-variant-numeric: tabular-nums; }
+  .verdict.warn { border-color: var(--shear-color); color: var(--shear-color); font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div id="scene"></div>
+  <div id="labels"></div>
+
+  <header>
+    <a class="back-link" href="../../chapters/tenzory/">← Späť do kapitoly</a>
+    <span class="title">Deformačný gradient<small>interaktívna vizualizácia</small></span>
+    <button id="panel-toggle" aria-controls="panel" aria-expanded="false">Nastavenia</button>
+  </header>
+
+  <aside id="panel">
+    <h2>Príklady</h2>
+    <div class="presets" id="examples">
+      <button data-ex="none">Bez deformácie</button>
+      <button data-ex="upset">Ubíjanie na polovicu</button>
+      <button data-ex="pull">Predĺženie</button>
+      <button data-ex="shear">Šmyk</button>
+      <button data-ex="turn">Iba otočenie</button>
+      <button data-ex="squash">Stlačenie bez rozšírenia</button>
+    </div>
+
+    <h2>Deformácia valca</h2>
+      <div class="row"><label class="wide" for="lz">výška h/h₀</label><input type="range" id="lz" min="0.3" max="1.8" step="0.05" value="0.5"><output id="lz-out"></output></div>
+      <div class="row"><label class="wide" for="lr">priemer d/d₀</label><input type="range" id="lr" min="0.5" max="2" step="0.05" value="1"><output id="lr-out"></output></div>
+    <div class="toggles"><label><input type="checkbox" id="constant" checked> Stály objem (priemer sa dopočíta)</label></div>
+      <div class="row"><label class="wide" for="k">šmyk k</label><input type="range" id="k" min="-1" max="1" step="0.05" value="0"><output id="k-out"></output></div>
+      <div class="row"><label class="wide" for="theta">otočenie</label><input type="range" id="theta" min="-90" max="90" step="1" value="0"><output id="theta-out"></output></div>
+
+    <h2>Deformačný gradient F</h2>
+    <div class="matrix" id="matrix">
+      <span></span>
+      <span></span>
+      <span></span>
+      <span></span>
+      <span></span>
+      <span></span>
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+    <div class="verdict" id="verdict" aria-live="polite"></div>
+    <div class="stats" id="stats"></div>
+
+    <h2>Úsek materiálu</h2>
+      <div class="row"><label class="wide" for="phi">smer od osi x</label><input type="range" id="phi" min="0" max="180" step="1" value="45"><output id="phi-out"></output></div>
+    <div class="stats" id="element"></div>
+
+    <h2>Zobrazenie</h2>
+    <div class="toggles">
+      <label><input type="checkbox" id="show-original" checked> Pôvodný valec</label>
+      <label><input type="checkbox" id="show-dies" checked> Nástroje</label>
+      <label><input type="checkbox" id="auto-rotate"> Automatická rotácia</label>
+    </div>
+
+    <button id="reset-view">Reset pohľadu</button>
+  </aside>
+
+  <footer>Rotácia: ťahanie ľavým tlačidlom · Zoom: koliesko myši · Posun: pravé tlačidlo</footer>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const $ = (id) => document.getElementById(id);
+const sceneEl = $('scene');
+const labelsEl = $('labels');
+const css = getComputedStyle(document.documentElement);
+const color = (name) => css.getPropertyValue(name).trim();
+const colorX = color('--axis-x');
+const colorY = color('--axis-y');
+const colorZ = color('--axis-z');
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+sceneEl.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.minDistance = 3;
+controls.maxDistance = 30;
+controls.autoRotateSpeed = 1.4;
+
+// Math (x, y, z) -> three.js (x, z, -y): z points up and the system stays
+// right-handed, so a positive rotation about z looks counter-clockwise from above.
+function toThree([x, y, z]) {
+  return new THREE.Vector3(x, z, -y);
+}
+
+// The same change of axes applied to a 3x3 matrix (rows in math coordinates).
+function toThreeMatrix(m) {
+  const col = (j, s = 1) => toThree([s * m[0][j], s * m[1][j], s * m[2][j]]);
+  return new THREE.Matrix4().makeBasis(col(0), col(2), col(1, -1));
+}
+
+const mul = (m, v) => m.map((r) => r[0] * v[0] + r[1] * v[1] + r[2] * v[2]);
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const norm = (v) => Math.sqrt(dot(v, v));
+
+function fmt(n) {
+  const r = Math.round(n * 100) / 100;
+  return Object.is(r, -0) ? '0' : r.toString().replace('.', ',').replace('-', '−');
+}
+const fmtVec = (v) => `(${v.map(fmt).join('; ')})`;
+
+function makeLine(points, lineColor, opacity, dashed = false) {
+  const geom = new THREE.BufferGeometry().setFromPoints(points);
+  const mat = dashed
+    ? new THREE.LineDashedMaterial({ color: lineColor, dashSize: 0.15, gapSize: 0.1, transparent: true, opacity })
+    : new THREE.LineBasicMaterial({ color: lineColor, transparent: true, opacity });
+  const line = new THREE.LineSegments(geom, mat);
+  if (dashed) line.computeLineDistances();
+  return line;
+}
+
+// --- HTML labels (projected each frame) ---
+const labels = [];
+function addLabel(text, className, labelColor) {
+  const el = document.createElement('div');
+  el.className = className;
+  el.textContent = text;
+  if (labelColor) el.style.color = labelColor;
+  labelsEl.appendChild(el);
+  const entry = { el, position: new THREE.Vector3() };
+  labels.push(entry);
+  return entry;
+}
+
+// --- Arrows are created once and only updated, so animation allocates nothing big ---
+const ORIGIN = new THREE.Vector3(0, 0, 0);
+function makeArrow(arrowColor) {
+  const arrow = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), ORIGIN, 1, arrowColor);
+  scene.add(arrow);
+  return arrow;
+}
+function setArrow(arrow, v, label) {
+  const tip = toThree(v);
+  const len = tip.length();
+  arrow.visible = len > 1e-6;
+  if (label) label.el.style.display = arrow.visible ? '' : 'none';
+  if (!arrow.visible) return;
+  arrow.setDirection(tip.clone().normalize());
+  arrow.setLength(len, Math.min(0.32, len * 0.25), Math.min(0.17, len * 0.14));
+  if (label) label.position.copy(tip);
+}
+
+// --- Axes and floor grid ---
+const AXIS_LEN = 3.4;
+[['x', [1, 0, 0], colorX], ['y', [0, 1, 0], colorY], ['z', [0, 0, 1], colorZ]].forEach(([name, dir, c]) => {
+  const d = toThree(dir);
+  scene.add(makeLine([d.clone().multiplyScalar(-AXIS_LEN * 0.6), d.clone().multiplyScalar(AXIS_LEN)], c, 0.55));
+  addLabel(name, 'axis-label', c).position.copy(d.multiplyScalar(AXIS_LEN + 0.35));
+});
+const grid = new THREE.GridHelper(AXIS_LEN * 2, AXIS_LEN * 2, 0x888888, 0x888888);
+grid.material.transparent = true;
+grid.material.opacity = 0.12;
+scene.add(grid);
+
+const narrow = window.matchMedia('(max-width: 640px)').matches;
+const DEFAULT_CAMERA = narrow ? new THREE.Vector3(2.5, 5, 12) : new THREE.Vector3(3, 3.8, 8.2);
+const DEFAULT_TARGET = narrow ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(0.9, 1.1, 0);
+camera.position.copy(DEFAULT_CAMERA);
+controls.target.copy(DEFAULT_TARGET);
+
+const colorMuted = color('--text-muted');
+const colorBody = color('--accent');
+const colorBefore = color('--vector-color');
+const colorAfter = color('--shear-color');
+const deg = (r) => (r * 180) / Math.PI;
+const rad = (d) => (d * Math.PI) / 180;
+
+// Eigenpairs of a symmetric matrix (Jacobi rotations), sorted from the largest value.
+function principal(s) {
+  const a = s.map((r) => r.slice());
+  const v = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+  for (let sweep = 0; sweep < 30; sweep++) {
+    for (const [p, q] of [[0, 1], [0, 2], [1, 2]]) {
+      if (Math.abs(a[p][q]) < 1e-12) continue;
+      const f = 0.5 * Math.atan2(2 * a[p][q], a[p][p] - a[q][q]);
+      const c = Math.cos(f);
+      const n = Math.sin(f);
+      for (let k = 0; k < 3; k++) {
+        const x = a[k][p], y = a[k][q];
+        a[k][p] = c * x + n * y;
+        a[k][q] = c * y - n * x;
+      }
+      for (let k = 0; k < 3; k++) {
+        const x = a[p][k], y = a[q][k];
+        a[p][k] = c * x + n * y;
+        a[q][k] = c * y - n * x;
+        const vx = v[k][p], vy = v[k][q];
+        v[k][p] = c * vx + n * vy;
+        v[k][q] = c * vy - n * vx;
+      }
+    }
+  }
+  return [0, 1, 2].map((j) => ({ value: a[j][j], dir: v.map((r) => r[j]) })).sort((m, n) => n.value - m.value);
+}
+const mini = (m) => `<div class="mini">${m.flat().map((v) => `<span>${fmt(v)}</span>`).join('')}</div>`;
+
+// --- Billet from the worked example: h0 = 40 mm, d0 = 30 mm, standing on z = 0 ---
+const MM = 40 / 2.4;
+const H0 = 2.4;
+const R0 = 0.9;
+function billetLines() {
+  const pts = [];
+  const N = 48;
+  const at = (i, z) => toThree([R0 * Math.cos((2 * Math.PI * i) / N), R0 * Math.sin((2 * Math.PI * i) / N), z]);
+  for (let level = 0; level <= 4; level++) {
+    for (let i = 0; i < N; i++) pts.push(at(i, (H0 * level) / 4), at(i + 1, (H0 * level) / 4));
+  }
+  for (let i = 0; i < N; i += 4) pts.push(at(i, 0), at(i, H0));
+  return pts;
+}
+const original = makeLine(billetLines(), colorMuted, 0.45, true);
+scene.add(original);
+
+const body = new THREE.Group();
+body.matrixAutoUpdate = false;
+scene.add(body);
+body.add(makeLine(billetLines(), colorBody, 0.75));
+body.add(new THREE.Mesh(
+  new THREE.CylinderGeometry(R0, R0, H0, 48).translate(0, H0 / 2, 0),
+  new THREE.MeshBasicMaterial({ color: colorBody, transparent: true, opacity: 0.2, side: THREE.DoubleSide, depthWrite: false })
+));
+
+function makeDie() {
+  const geom = new THREE.BoxGeometry(4, 0.16, 4);
+  const die = new THREE.Group();
+  die.add(new THREE.Mesh(geom, new THREE.MeshBasicMaterial({ color: colorMuted, transparent: true, opacity: 0.22, depthWrite: false })));
+  die.add(new THREE.LineSegments(new THREE.EdgesGeometry(geom), new THREE.LineBasicMaterial({ color: colorMuted, transparent: true, opacity: 0.8 })));
+  scene.add(die);
+  return die;
+}
+const lowerDie = makeDie();
+const upperDie = makeDie();
+lowerDie.position.y = -0.09;
+
+const beforeArrow = makeArrow(colorBefore);
+const afterArrow = makeArrow(colorAfter);
+const beforeLabel = addLabel('dX', 'vec-label', colorBefore);
+const afterLabel = addLabel('dx', 'vec-label', colorAfter);
+
+// --- State ---
+const EXAMPLES = {
+  none: { lz: 1, lr: 1, k: 0, theta: 0, constant: true },
+  upset: { lz: 0.5, lr: Math.SQRT2, k: 0, theta: 0, constant: true },
+  pull: { lz: 1.5, lr: 1 / Math.sqrt(1.5), k: 0, theta: 0, constant: true },
+  shear: { lz: 1, lr: 1, k: 0.5, theta: 0, constant: true },
+  turn: { lz: 1, lr: 1, k: 0, theta: 30, constant: true },
+  squash: { lz: 0.5, lr: 1, k: 0, theta: 0, constant: false }
+};
+const state = { ...EXAMPLES.upset, phi: 45 };
+
+const matMul = (a, b) => a.map((r) => [0, 1, 2].map((j) => r[0] * b[0][j] + r[1] * b[1][j] + r[2] * b[2][j]));
+const transpose = (m) => [0, 1, 2].map((j) => m.map((r) => r[j]));
+
+// F = rotation about y * shear of x along z * stretch; the stretch acts first.
+function gradient() {
+  const { lz, lr, k, theta } = state;
+  const c = Math.cos(rad(theta)), s = Math.sin(rad(theta));
+  const stretch = [[lr, 0, 0], [0, lr, 0], [0, 0, lz]];
+  const shear = [[1, 0, k], [0, 1, 0], [0, 0, 1]];
+  const rotation = [[c, 0, s], [0, 1, 0], [-s, 0, c]];
+  return matMul(rotation, matMul(shear, stretch));
+}
+
+function update() {
+  const { lz, lr, k, theta } = state;
+  const f = gradient();
+  const c = matMul(transpose(f), f);
+  const volume = lr * lr * lz;
+  const stretches = principal(c).map((p) => Math.sqrt(p.value));
+  const near = (a, b) => Math.abs(a - b) < 1e-9;
+  const undeformed = stretches.every((s) => Math.abs(s - 1) < 1e-7);
+
+  body.matrix.copy(toThreeMatrix(f));
+  body.matrixWorldNeedsUpdate = true;
+  original.visible = $('show-original').checked;
+  // The dies push on the billet, so they are hidden when it is stretched or tilted.
+  const dies = $('show-dies').checked && near(theta, 0) && lz <= 1 + 1e-9;
+  lowerDie.visible = dies;
+  upperDie.visible = dies;
+  upperDie.position.set(k * lz * H0, lz * H0 + 0.09, 0);
+
+  const before = [R0 * Math.cos(rad(state.phi)), 0, R0 * Math.sin(rad(state.phi))];
+  const after = mul(f, before);
+  setArrow(beforeArrow, before, beforeLabel);
+  setArrow(afterArrow, after, afterLabel);
+  const same = toThree(before).distanceTo(toThree(after)) < 0.03;
+  if (same) beforeLabel.el.style.display = 'none';
+  afterLabel.el.textContent = same ? 'dX = dx' : 'dx';
+
+  document.querySelectorAll('#matrix span').forEach((el, n) => { el.textContent = fmt(f[Math.floor(n / 3)][n % 3]); });
+  $('lz').value = lz; $('lz-out').textContent = fmt(lz);
+  $('lr').value = lr; $('lr-out').textContent = fmt(lr);
+  $('lr').disabled = state.constant;
+  $('constant').checked = state.constant;
+  $('k').value = k; $('k-out').textContent = fmt(k);
+  $('theta').value = theta; $('theta-out').textContent = fmt(Math.round(theta)) + '°';
+  $('phi').value = state.phi; $('phi-out').textContent = fmt(state.phi) + '°';
+
+  const kept = Math.abs(volume - 1) < 1e-6;
+  $('verdict').className = kept ? 'verdict hit' : 'verdict warn';
+  $('verdict').textContent = !kept
+    ? `det F = ${fmt(volume)}, objem sa zmenil na ${fmt(Math.round(volume * 1000) / 10)} %`
+    : undeformed
+      ? near(theta, 0) ? 'det F = 1, valec sa nezmenil' : 'Iba otočenie: FᵀF = I, valec sa nedeformoval'
+      : 'det F = 1, objem sa zachoval';
+  const logs = stretches.map((s) => Math.log(s));
+  const sum = logs.reduce((a, b) => a + b, 0);
+  $('stats').innerHTML =
+    (near(k, 0)
+      ? `<div><span class="k">h</span> = ${fmt(Math.round(lz * H0 * MM * 10) / 10)} mm, <span class="k">d</span> = ${fmt(Math.round(2 * lr * R0 * MM * 10) / 10)} mm</div>`
+      : '') +
+    `<div style="margin-top:0.4rem"><span class="k">FᵀF</span> (bez vplyvu otočenia)${mini(c)}</div>` +
+    `<div><span class="k">hlavné pomery dĺžok λ:</span> ${stretches.map(fmt).join('; ')}</div>` +
+    `<div><span class="k">ln λ:</span> ${logs.map(fmt).join('; ')}</div>` +
+    `<div><span class="k">súčet ln λ</span> = <strong>${fmt(sum)}</strong></div>`;
+  const ratio = norm(after) / norm(before);
+  $('element').innerHTML =
+    `<div><span class="k">|dx| / |dX|</span> = <strong>${fmt(ratio)}</strong> ${Math.abs(ratio - 1) < 1e-6 ? '(dĺžka sa nezmenila)' : ratio > 1 ? '(predĺžil sa)' : '(skrátil sa)'}</div>`;
+}
+
+// --- Animation between states ---
+const KEYS = ['lz', 'lr', 'k', 'theta'];
+let move = null;
+function moveTo(target) {
+  state.constant = target.constant;
+  if (reduceMotion) { Object.assign(state, target); update(); return; }
+  move = { from: { ...state }, to: target, start: performance.now() };
+}
+function step(now) {
+  if (!move) return;
+  const s = Math.min(Math.max((now - move.start) / 1500, 0), 1);
+  const q = s * s * (3 - 2 * s);
+  KEYS.forEach((key) => { state[key] = move.from[key] + (move.to[key] - move.from[key]) * q; });
+  // Keep the volume exactly constant on the way when both ends have it constant.
+  const keeps = (m) => Math.abs(m.lr * m.lr * m.lz - 1) < 1e-6;
+  if (keeps(move.from) && keeps(move.to)) state.lr = 1 / Math.sqrt(state.lz);
+  if (s === 1) { Object.assign(state, move.to); move = null; }
+  update();
+}
+function change(patch) {
+  move = null;
+  Object.assign(state, patch);
+  if (state.constant) state.lr = 1 / Math.sqrt(state.lz);
+  update();
+}
+
+['lz', 'lr', 'k', 'theta', 'phi'].forEach((id) => $(id).addEventListener('input', (e) => change({ [id]: parseFloat(e.target.value) })));
+$('constant').addEventListener('change', (e) => change({ constant: e.target.checked }));
+document.querySelectorAll('#examples button').forEach((b) => b.addEventListener('click', () => {
+  const target = EXAMPLES[b.dataset.ex];
+  // Loading always starts from the undeformed billet, so the whole change can be followed.
+  if (b.dataset.ex !== 'none') Object.assign(state, EXAMPLES.none);
+  moveTo(target);
+}));
+['show-original', 'show-dies'].forEach((id) => $(id).addEventListener('change', update));
+
+update();
+
+$('auto-rotate').addEventListener('change', (e) => { controls.autoRotate = e.target.checked; });
+$('reset-view').addEventListener('click', () => {
+  camera.position.copy(DEFAULT_CAMERA);
+  controls.target.copy(DEFAULT_TARGET);
+  controls.update();
+});
+$('panel-toggle').addEventListener('click', () => {
+  const open = $('panel').classList.toggle('is-open');
+  $('panel-toggle').setAttribute('aria-expanded', open ? 'true' : 'false');
+});
+
+function resize() {
+  const w = sceneEl.clientWidth || window.innerWidth;
+  const h = sceneEl.clientHeight || window.innerHeight;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+}
+window.addEventListener('resize', resize);
+resize();
+
+const tmpVec = new THREE.Vector3();
+function projectLabel(entry) {
+  tmpVec.copy(entry.position).project(camera);
+  entry.el.style.left = (tmpVec.x * 0.5 + 0.5) * sceneEl.clientWidth + 'px';
+  entry.el.style.top = (-tmpVec.y * 0.5 + 0.5) * sceneEl.clientHeight + 'px';
+  entry.el.style.visibility = tmpVec.z > 1 ? 'hidden' : 'visible';
+}
+
+function animate(now) {
+  requestAnimationFrame(animate);
+  step(now);
+  controls.update();
+  renderer.render(scene, camera);
+  labels.forEach(projectLabel);
+}
+requestAnimationFrame(animate);
+</script>
+</body>
+</html>
