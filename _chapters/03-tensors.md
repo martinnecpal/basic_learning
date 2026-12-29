@@ -21,6 +21,8 @@ sections:
     title: Indexový zápis a Einsteinova sumačná konvencia
   - id: operácie-s-tenzormi
     title: Operácie s tenzormi
+  - id: stredné-napätie-a-deviátor
+    title: Stredné napätie a deviátor
   - id: tenzory-pri-simulácii-tvárnenia
     title: Tenzory pri simulácii tvárnenia
   - id: deformačný-gradient-pri-ubíjaní
@@ -44,6 +46,7 @@ Cieľom kapitoly je:
 - poznať základné operácie s tenzormi,
 - vedieť určiť napätie na ľubovoľne orientovanej rovine,
 - rozumieť hlavným napätiam a vedieť ich vypočítať,
+- vedieť rozložiť napätie na stredné napätie a deviátor,
 - poznať význam deformačného gradientu a jeho determinantu.
 
 ## Od skalára k tenzoru
@@ -170,6 +173,57 @@ Index $$j$$ je sčítací a vo výsledku sa neobjaví. Index $$i$$ je voľný a 
 - **Dvojité zúženie** dvoch tenzorov 2. rádu je skalár: $$A:B = A_{ij}B_{ij}$$.
 
 Stopa tenzora napätia určuje stredné napätie $$\sigma_m = \tfrac{1}{3}\,\mathrm{tr}(\boldsymbol{\sigma})$$. Dvojité zúženie sa používa pri výpočte energie, napríklad hustota deformačnej energie lineárne pružného materiálu je $$w = \tfrac{1}{2}\,\boldsymbol{\sigma}:\boldsymbol{\varepsilon}$$.
+
+## Stredné napätie a deviátor
+
+Každý tenzor napätia možno rozložiť na dve časti:
+
+$$
+\boldsymbol{\sigma} = \sigma_m\,\mathbf{I} + \mathbf{s}, \qquad \sigma_m = \tfrac{1}{3}\,\mathrm{tr}(\boldsymbol{\sigma})
+$$
+
+- **Stredné napätie** $$\sigma_m$$ pôsobí vo všetkých smeroch rovnako. V izotropnom materiáli pružne mení objem, nie tvar. Záporná hodnota znamená všestranný tlak.
+- **Deviátor napätia** $$\mathbf{s}$$ je zvyšok po odčítaní stredného napätia od diagonálnych prvkov. Jeho stopa je nulová a v izotropnom materiáli mení tvar, nie objem.
+
+Pre tenzor napätia, ktorý sa používa aj v riešenom príklade nižšie, je $$\sigma_m = (90+60+30)/3 = 60\ \text{MPa}$$ a
+
+$$
+\begin{pmatrix}
+90 & 30 & 0 \\
+30 & 60 & 0 \\
+0 & 0 & 30
+\end{pmatrix}
+=
+\begin{pmatrix}
+60 & 0 & 0 \\
+0 & 60 & 0 \\
+0 & 0 & 60
+\end{pmatrix}
++
+\begin{pmatrix}
+30 & 30 & 0 \\
+30 & 0 & 0 \\
+0 & 0 & -30
+\end{pmatrix}\ \text{MPa}
+$$
+
+### Ekvivalentné napätie
+
+Plastická deformácia kovov závisí najmä od deviátora. Podľa von Misesovej podmienky sa materiál začne plasticky deformovať, keď ekvivalentné napätie
+
+$$
+\sigma_{eq} = \sqrt{\tfrac{3}{2}\,\mathbf{s}:\mathbf{s}}
+$$
+
+dosiahne medzu klzu pri jednoosovom ťahu. V uvedenom príklade je
+
+$$
+\sigma_{eq} = \sqrt{\tfrac{3}{2}\left(30^2 + 0^2 + 30^2 + 2\cdot30^2\right)} = \sqrt{5400} \approx 73{,}5\ \text{MPa}
+$$
+
+Samotný všestranný tlak má nulový deviátor, preto podľa tejto podmienky plastickú deformáciu nevyvolá.
+
+[↗ Stredné napätie a deviátor — otvoriť interaktívnu 3D vizualizáciu]({{ '/assets/interactive/tensor-mean-deviator-3d.html' | relative_url }}){:.interactive-cta target="_blank" rel="noopener"}
 
 ## Tenzory pri simulácii tvárnenia
 
@@ -333,3 +387,4 @@ Normálové napätie je kladné, na rovinu teda pôsobí ťah. Šmykové napäti
 6. Hlavné napätia sú vlastné čísla tenzora napätia. Na hlavných rovinách je šmykové napätie nulové.
 7. Najväčšie šmykové napätie je $$\tau_{\max} = (\sigma_1 - \sigma_3)/2$$.
 8. Deformačný gradient opisuje deformáciu aj otočenie. Pri stálom objeme je jeho determinant rovný 1.
+9. Stredné napätie súvisí so zmenou objemu, deviátor so zmenou tvaru. Ekvivalentné napätie podľa von Misesa závisí iba od deviátora.
