@@ -293,16 +293,16 @@ controls.minDistance = 3;
 controls.maxDistance = 34;
 controls.autoRotateSpeed = 1.4;
 
-const DEFAULT_CAMERA = new THREE.Vector3(13, 10, 15);
+const DEFAULT_CAMERA = new THREE.Vector3(3, 11, 18);
 camera.position.copy(DEFAULT_CAMERA);
 controls.target.set(0, 0, 0);
 
 scene.add(new THREE.AmbientLight(0xffffff, 1));
 
-// Math convention (x, y, z) is mapped onto three.js coords as (x, z, y),
-// so the z-axis renders vertically — the usual orientation for planes/normals.
+// Math convention (x, y, z) is mapped onto three.js coords as (x, z, -y): the
+// z-axis renders vertically and the system stays right-handed.
 function toThree(x, y, z) {
-  return new THREE.Vector3(x, z, y);
+  return new THREE.Vector3(x, z, -y);
 }
 
 const AXIS_LEN = 7;
@@ -323,7 +323,7 @@ function addAxis(dir, color) {
 
 const axisLabelPositions = {
   x: addAxis(new THREE.Vector3(1, 0, 0), colorX),
-  y: addAxis(new THREE.Vector3(0, 0, 1), colorY),
+  y: addAxis(new THREE.Vector3(0, 0, -1), colorY),
   z: addAxis(new THREE.Vector3(0, 1, 0), colorZ)
 };
 
@@ -506,9 +506,7 @@ function updateScene() {
   labelB.el.style.display = B.length() > 1e-6 ? '' : 'none';
   labelB.position.copy(B);
 
-  // Cross product must be computed in math space (ax,ay,az)/(bx,by,bz) — the
-  // render-space axis swap used by toThree() is an odd permutation and would
-  // flip the sign of a naively re-computed cross product.
+  // Cross product computed in math coordinates, converted by toThree() when drawn.
   const nx = ay * bz - az * by;
   const ny = az * bx - ax * bz;
   const nz = ax * by - ay * bx;

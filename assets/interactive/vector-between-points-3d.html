@@ -284,10 +284,10 @@ controls.target.set(0, 0, 0);
 
 scene.add(new THREE.AmbientLight(0xffffff, 1));
 
-// Math convention (x, y, z) is mapped onto three.js coords as (x, z, y),
-// so the z-axis renders vertically — the usual orientation for planes/normals.
+// Math convention (x, y, z) is mapped onto three.js coords as (x, z, -y): the
+// z-axis renders vertically and the system stays right-handed.
 function toThree(x, y, z) {
-  return new THREE.Vector3(x, z, y);
+  return new THREE.Vector3(x, z, -y);
 }
 
 const AXIS_LEN = 7;
@@ -308,7 +308,7 @@ function addAxis(dir, color) {
 
 const axisLabelPositions = {
   x: addAxis(new THREE.Vector3(1, 0, 0), colorX),
-  y: addAxis(new THREE.Vector3(0, 0, 1), colorY),
+  y: addAxis(new THREE.Vector3(0, 0, -1), colorY),
   z: addAxis(new THREE.Vector3(0, 1, 0), colorZ)
 };
 
