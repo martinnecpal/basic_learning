@@ -1,7 +1,7 @@
 ---
 title: Základy algebry
 slug: algebra
-order: 4
+order: 5
 appendix: true
 summary: >-
   Stručné opakovanie počtových pravidiel, mocnín, lineárnych rovníc a funkcií,

@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plocha plasticity — interaktívna vizualizácia</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📐</text></svg>">
+<script>
+  // Match the theme the user chose on the main site (localStorage is shared, same origin).
+  (function () {
+    var saved = localStorage.getItem('theme');
+    if (saved) document.documentElement.setAttribute('data-theme', saved);
+  })();
+</script>
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg-elevated: #f6f7f9;
+    --text: #1c1f24;
+    --text-muted: #5b6270;
+    --border: #e3e5e9;
+    --accent: #2b6cb0;
+    --accent-soft: #e8f0fb;
+    --shadow: 0 4px 16px rgba(20, 22, 30, 0.08);
+    --axis-x: #d9534f;
+    --axis-y: #3f9142;
+    --axis-z: #2b6cb0;
+    --vector-color: #a94bd1;
+    --hit-color: #1f9d6b;
+    --normal-color: #0f8f8f;
+    --shear-color: #e0701e;
+  }
+  :root[data-theme="dark"] {
+    --bg: #14161b;
+    --bg-elevated: #1b1e25;
+    --text: #e7e9ee;
+    --text-muted: #9aa2b1;
+    --border: #2a2e37;
+    --accent: #6ea8e8;
+    --accent-soft: #1e2a3d;
+    --shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #14161b;
+      --bg-elevated: #1b1e25;
+      --text: #e7e9ee;
+      --text-muted: #9aa2b1;
+      --border: #2a2e37;
+      --accent: #6ea8e8;
+      --accent-soft: #1e2a3d;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .app { position: relative; width: 100vw; height: 100vh; }
+  #scene { position: absolute; inset: 0; }
+  #labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+
+  header {
+    position: absolute; top: 0; left: 0; right: 0; z-index: 10;
+    display: flex; align-items: center; justify-content: space-between; gap: 0.6rem;
+    padding: 0.7rem 1rem;
+    background: linear-gradient(to bottom, var(--bg) 0%, transparent 100%);
+    pointer-events: none;
+  }
+  header a, header .title, header button { pointer-events: auto; }
+  .back-link {
+    flex-shrink: 0;
+    color: var(--text-muted); text-decoration: none; font-size: 0.85rem;
+    background: var(--bg-elevated); border: 1px solid var(--border);
+    padding: 0.35rem 0.7rem; border-radius: 20px;
+  }
+  .back-link:hover { color: var(--accent); border-color: var(--accent); }
+  .title {
+    font-size: 0.95rem; font-weight: 600; text-align: right;
+    min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  }
+  .title small { display: block; font-weight: 400; color: var(--text-muted); font-size: 0.72rem; }
+
+  #panel-toggle {
+    display: none;
+    flex-shrink: 0;
+    background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text);
+    border-radius: 20px; padding: 0.35rem 0.8rem; font-size: 0.85rem; cursor: pointer;
+    pointer-events: auto;
+  }
+
+  aside#panel {
+    position: absolute; top: 3.2rem; right: 1rem; z-index: 10;
+    width: 268px; max-height: calc(100vh - 4.4rem); overflow-y: auto;
+    background: var(--bg-elevated); border: 1px solid var(--border);
+    border-radius: 14px; box-shadow: var(--shadow);
+    padding: 0.9rem 1rem 1.1rem;
+    font-size: 0.85rem;
+  }
+  aside#panel h2 {
+    margin: 0 0 0.6rem; font-size: 0.78rem; text-transform: uppercase;
+    letter-spacing: 0.04em; color: var(--text-muted); font-weight: 700;
+  }
+  .row { display: flex; align-items: center; gap: 0.5rem; margin: 0.35rem 0; }
+  .row label { flex: 0 0 1.1rem; font-weight: 700; }
+  .row.x label { color: var(--axis-x); }
+  .row.y label { color: var(--axis-y); }
+  .row.z label { color: var(--axis-z); }
+  .row input[type="range"] { flex: 1; }
+  .row input[type="number"] {
+    width: 3.4rem; background: var(--bg); color: var(--text);
+    border: 1px solid var(--border); border-radius: 6px; padding: 0.15rem 0.3rem;
+    font-size: 0.85rem;
+  }
+
+  .presets { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.5rem 0 0.9rem; }
+  .presets button {
+    background: var(--bg); border: 1px solid var(--border); color: var(--text);
+    border-radius: 8px; padding: 0.3rem 0.5rem; font-size: 0.76rem; cursor: pointer;
+  }
+  .presets button:hover { border-color: var(--accent); color: var(--accent); }
+
+  .toggles { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 0.9rem; }
+  .toggles label { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; }
+
+  .stats { border-top: 1px solid var(--border); padding-top: 0.7rem; line-height: 1.55; }
+  .stats .k { color: var(--text-muted); }
+  .stats .formula { font-family: "Cambria Math", Cambria, Georgia, serif; }
+
+  #reset-view {
+    width: 100%; margin-top: 0.8rem;
+    background: var(--accent-soft); color: var(--accent); border: none;
+    border-radius: 8px; padding: 0.4rem 0.6rem; font-size: 0.8rem; cursor: pointer;
+    font-weight: 600;
+  }
+  #reset-view:hover { filter: brightness(0.95); }
+
+  footer {
+    position: absolute; bottom: 0.7rem; left: 50%; transform: translateX(-50%); z-index: 10;
+    color: var(--text-muted); font-size: 0.74rem; text-align: center;
+    background: var(--bg-elevated); border: 1px solid var(--border);
+    padding: 0.3rem 0.8rem; border-radius: 20px; white-space: nowrap;
+  }
+
+  .axis-label {
+    position: absolute; font-weight: 700; font-size: 0.85rem;
+    transform: translate(-50%, -50%);
+    text-shadow: 0 0 4px var(--bg), 0 0 4px var(--bg), 0 0 8px var(--bg);
+  }
+  .vec-label {
+    position: absolute; font-weight: 600; font-size: 0.8rem;
+    background: var(--bg-elevated); border: 1px solid var(--border);
+    padding: 0.1rem 0.4rem; border-radius: 6px;
+    transform: translate(8px, -50%);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 640px) {
+    #panel-toggle { display: block; }
+    .title small { display: none; }
+    aside#panel { display: none; width: calc(100vw - 2rem); right: 1rem; left: 1rem; }
+    aside#panel.is-open { display: block; }
+    footer { max-width: calc(100vw - 2rem); white-space: normal; }
+  }
+
+  .matrix { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.3rem; margin: 0.4rem 0 0.8rem; padding: 0 0.5rem; border-left: 2px solid var(--text-muted); border-right: 2px solid var(--text-muted); border-radius: 8px; }
+  .matrix input, .matrix span, .vec-inputs input {
+    width: 100%; min-width: 0; background: var(--bg); border: 1px solid var(--border); border-radius: 6px;
+    padding: 0.2rem; font-size: 0.85rem; text-align: center; color: var(--text);
+  }
+  .matrix > :nth-child(3n+1) { color: var(--axis-x); }
+  .matrix > :nth-child(3n+2) { color: var(--axis-y); }
+  .matrix > :nth-child(3n) { color: var(--axis-z); }
+  .vec-inputs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.3rem; margin: 0.4rem 0 0.8rem; }
+  .row input[type="range"] { min-width: 0; }
+  .row label.wide { flex: 0 0 auto; min-width: 1.4rem; white-space: nowrap; }
+  [data-for] { margin-bottom: 0.8rem; }
+  #stats { margin-bottom: 0.9rem; }
+  .row output { flex: 0 0 2.9rem; text-align: right; font-variant-numeric: tabular-nums; }
+  .presets button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .hint { color: var(--text-muted); font-size: 0.78rem; line-height: 1.4; margin: 0 0 0.8rem; }
+  .verdict { margin: 0 0 0.5rem; padding: 0.45rem 0.6rem; border-radius: 8px; border: 1px solid var(--border); }
+  .verdict.hit { border-color: var(--hit-color); color: var(--hit-color); font-weight: 700; }
+  aside#panel .row + h2 { margin-top: 0.8rem; }
+  .matrix > * { color: var(--shear-color) !important; }
+  .matrix > :nth-child(4n+1) { color: var(--normal-color) !important; font-weight: 700; }
+  .matrix span { font-variant-numeric: tabular-nums; }
+  .vec-label { transform: translate(-50%, -50%); }
+  .axis-label { white-space: nowrap; }
+  .swatch { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 50%; margin-right: 0.3rem; vertical-align: -0.05rem; }
+  .action { width: 100%; margin: 0.2rem 0 0.8rem; background: var(--accent-soft); color: var(--accent); border: none; border-radius: 8px; padding: 0.4rem 0.6rem; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+  .verdict.out { border-color: var(--axis-x); color: var(--axis-x); font-weight: 700; }
+  .verdict.edge { border-color: var(--shear-color); color: var(--shear-color); font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div id="scene"></div>
+  <div id="labels"></div>
+
+  <header>
+    <a class="back-link" href="../../chapters/plasticita/">← Späť do kapitoly</a>
+    <span class="title">Plocha plasticity<small>interaktívna vizualizácia</small></span>
+    <button id="panel-toggle" aria-controls="panel" aria-expanded="false">Nastavenia</button>
+  </header>
+
+  <aside id="panel">
+    <h2>Hlavné napätia</h2>
+    <div class="presets" id="presets">
+      <button data-s="solved">Riešený príklad</button>
+      <button data-s="tension">Jednoosový ťah</button>
+      <button data-s="compression">Jednoosový tlak</button>
+      <button data-s="shear">Čistý šmyk</button>
+      <button data-s="pressure">Všestranný tlak</button>
+    </div>
+    <div class="row"><label class="wide" for="s1">σ₁</label><input type="range" id="s1" min="-150" max="150" step="1"><output id="s1-out"></output></div>
+    <div class="row"><label class="wide" for="s2">σ₂</label><input type="range" id="s2" min="-150" max="150" step="1"><output id="s2-out"></output></div>
+    <div class="row"><label class="wide" for="s3">σ₃</label><input type="range" id="s3" min="-150" max="150" step="1"><output id="s3-out"></output></div>
+    <p class="hint">Hodnoty sú v MPa. Poradie veľkosti tu nie je predpísané, ktorékoľvek z napätí môže byť najväčšie.</p>
+
+    <h2>Posun po hydrostatickej osi</h2>
+    <div class="row"><label class="wide" for="mean">σₘ</label><input type="range" id="mean" min="-100" max="100" step="1"><output id="mean-out"></output></div>
+    <p class="hint">Mení všetky tri napätia o rovnakú hodnotu. Vzdialenosť bodu od osi sa nezmení.</p>
+
+    <h2>Medza klzu</h2>
+    <div class="row"><label class="wide" for="yield">σₖ</label><input type="range" id="yield" min="50" max="150" step="1"><output id="yield-out"></output></div>
+    <p class="hint">Spevnenie zväčší medzu klzu a s ňou aj plochu plasticity.</p>
+
+    <h2>Porovnanie s medzou klzu</h2>
+    <div class="verdict" id="verdict-mises" aria-live="polite"></div>
+    <div class="verdict" id="verdict-tresca" aria-live="polite"></div>
+    <p class="hint">Bod mimo plochy možno dosiahnuť, iba ak sa materiál spevní a plocha sa zväčší.</p>
+
+    <h2>Zobrazenie</h2>
+    <button class="action" id="along-axis">Pohľad pozdĺž hydrostatickej osi</button>
+    <div class="toggles">
+      <label><input type="checkbox" id="show-mises" checked> <span><span class="swatch" style="background: var(--accent)"></span>von Mises (valec)</span></label>
+      <label><input type="checkbox" id="show-tresca" checked> <span><span class="swatch" style="background: var(--shear-color)"></span>Tresca (šesťboký hranol)</span></label>
+      <label><input type="checkbox" id="show-parts" checked> Rozklad na strednú časť a deviátor</label>
+      <label><input type="checkbox" id="auto-rotate"> Automatická rotácia</label>
+    </div>
+
+    <button id="reset-view">Reset pohľadu</button>
+  </aside>
+
+  <footer>Rotácia: ťahanie ľavým tlačidlom · Zoom: koliesko myši · Posun: pravé tlačidlo</footer>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const $ = (id) => document.getElementById(id);
+const sceneEl = $('scene');
+const labelsEl = $('labels');
+const css = getComputedStyle(document.documentElement);
+const color = (name) => css.getPropertyValue(name).trim();
+const colorX = color('--axis-x');
+const colorY = color('--axis-y');
+const colorZ = color('--axis-z');
+
+const scene = new THREE.Scene();
+// A narrow angle seen from far away: almost no perspective, so that the view along
+// the hydrostatic axis shows one circle and one hexagon.
+const camera = new THREE.PerspectiveCamera(8, 1, 1, 400);
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+sceneEl.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.minDistance = 15;
+controls.maxDistance = 200;
+controls.autoRotateSpeed = 1.4;
+
+// Math (x, y, z) -> three.js (x, z, -y): z points up and the system stays
+// right-handed, so a positive rotation about z looks counter-clockwise from above.
+function toThree([x, y, z]) {
+  return new THREE.Vector3(x, z, -y);
+}
+
+
+function fmt(n) {
+  const r = Math.round(n * 100) / 100;
+  return Object.is(r, -0) ? '0' : r.toString().replace('.', ',').replace('-', '−');
+}
+
+function makeLine(points, lineColor, opacity) {
+  const geom = new THREE.BufferGeometry().setFromPoints(points);
+  return new THREE.LineSegments(geom, new THREE.LineBasicMaterial({ color: lineColor, transparent: true, opacity }));
+}
+
+// --- HTML labels (projected each frame) ---
+const labels = [];
+function addLabel(text, className, labelColor) {
+  const el = document.createElement('div');
+  el.className = className;
+  el.textContent = text;
+  if (labelColor) el.style.color = labelColor;
+  labelsEl.appendChild(el);
+  const entry = { el, position: new THREE.Vector3() };
+  labels.push(entry);
+  return entry;
+}
+
+// --- Arrows are created once and only updated, so animation allocates nothing big ---
+const ORIGIN = new THREE.Vector3(0, 0, 0);
+function makeArrow(arrowColor) {
+  const arrow = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), ORIGIN, 1, arrowColor);
+  scene.add(arrow);
+  return arrow;
+}
+// Arrow from start along vec, both in math coordinates.
+function placeArrow(arrow, start, vec) {
+  const v = toThree(vec);
+  const len = v.length();
+  arrow.visible = len > 1e-6;
+  if (!arrow.visible) return;
+  arrow.position.copy(toThree(start));
+  arrow.setDirection(v.normalize());
+  arrow.setLength(len, Math.min(0.28, len * 0.35), Math.min(0.16, len * 0.2));
+}
+
+const colorMean = color('--normal-color');
+const colorDev = color('--vector-color');
+const colorMises = color('--accent');
+const colorTresca = color('--shear-color');
+const colorMuted = color('--text-muted');
+const colorIn = color('--hit-color');
+const colorOut = color('--axis-x');
+
+const fmt1 = (n) => fmt(Math.round(n * 10) / 10);
+const scaled = (v, k) => v.map((c) => c * k);
+const plus = (a, b) => a.map((c, i) => c + b[i]);
+
+const ROOT = Math.sqrt(1125);
+const PRESETS = {
+  solved: { s: [75 + ROOT, 75 - ROOT, 30], yield: 75 },
+  tension: { s: [100, 0, 0], yield: 100 },
+  compression: { s: [0, 0, -100], yield: 100 },
+  shear: { s: [60, 0, -60], yield: 110 },
+  pressure: { s: [-80, -80, -80], yield: 75 }
+};
+
+const narrow = window.matchMedia('(max-width: 640px)').matches;
+const DEFAULT_CAMERA = narrow ? new THREE.Vector3(118, 58, 22) : new THREE.Vector3(58, 27, 35);
+const DEFAULT_TARGET = narrow ? new THREE.Vector3(0, 0, 0) : new THREE.Vector3(0.6, 0, -1.1);
+camera.position.copy(DEFAULT_CAMERA);
+controls.target.copy(DEFAULT_TARGET);
+
+// --- Space of principal stresses: one scene unit is 50 MPa ---
+const UNIT_MPA = 50;
+const AXIS_LEN = 3.6;
+[['σ₁', [1, 0, 0], colorX], ['σ₂', [0, 1, 0], colorY], ['σ₃', [0, 0, 1], colorZ]].forEach(([name, dir, c]) => {
+  scene.add(makeLine([toThree(scaled(dir, -AXIS_LEN)), toThree(scaled(dir, AXIS_LEN))], c, 0.7));
+  addLabel(name, 'axis-label', c).position.copy(toThree(scaled(dir, AXIS_LEN + 0.35)));
+});
+
+// Unit vectors: along the hydrostatic axis, and two in the plane perpendicular to it.
+// U is the projection of the sigma_1 axis, where both yield criteria meet.
+const AXIS = scaled([1, 1, 1], 1 / Math.sqrt(3));
+const U = scaled([2, -1, -1], 1 / Math.sqrt(6));
+const V = scaled([0, 1, -1], 1 / Math.sqrt(2));
+const HALF_LEN = 4.6;
+scene.add(makeLine([toThree(scaled(AXIS, -HALF_LEN - 0.7)), toThree(scaled(AXIS, HALF_LEN + 0.7))], colorMuted, 0.9));
+addLabel('σ₁ = σ₂ = σ₃', 'axis-label', colorMuted).position.copy(toThree(plus(scaled(AXIS, HALF_LEN + 0.7), [0, 0, 0.35])));
+
+// --- Yield surfaces: a prism with n sides; the cylinder is a prism with many sides ---
+function makeSurface(n, surfaceColor, opacity, edges) {
+  const group = new THREE.Group();
+  group.matrixAutoUpdate = false;
+  const ring = (y) => Array.from({ length: n }, (_, i) => {
+    const a = (2 * Math.PI * i) / n;
+    return new THREE.Vector3(Math.sin(a), y, Math.cos(a));
+  });
+  const wall = new THREE.CylinderGeometry(1, 1, 2, n, 1, true);
+  group.add(new THREE.Mesh(wall, new THREE.MeshBasicMaterial({ color: surfaceColor, transparent: true, opacity, side: THREE.DoubleSide, depthWrite: false })));
+  const loop = (y, o) => new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(ring(y)), new THREE.LineBasicMaterial({ color: surfaceColor, transparent: true, opacity: o }));
+  group.add(loop(-1, 0.9), loop(1, 0.9));
+  const top = ring(1);
+  const bottom = ring(-1);
+  const step = n / edges;
+  group.add(makeLine(Array.from({ length: edges }, (_, i) => [bottom[i * step], top[i * step]]).flat(), surfaceColor, edges === n ? 0.8 : 0.3));
+  // Cross-section through the current stress state.
+  const section = loop(0, 1);
+  group.add(section);
+  scene.add(group);
+  return { group, section };
+}
+const mises = makeSurface(96, colorMises, 0.14, 12);
+const tresca = makeSurface(6, colorTresca, 0.12, 6);
+function placeSurface(surface, radius, along) {
+  surface.group.matrix.makeBasis(toThree(scaled(V, radius)), toThree(scaled(AXIS, HALF_LEN)), toThree(scaled(U, radius)));
+  surface.group.matrixWorldNeedsUpdate = true;
+  surface.section.position.y = along / HALF_LEN;
+}
+
+// --- Stress state ---
+const point = new THREE.Mesh(new THREE.SphereGeometry(0.11, 24, 16), new THREE.MeshBasicMaterial({ color: colorIn }));
+scene.add(point);
+const pointLabel = addLabel('stav napätia', 'vec-label', '');
+const meanArrow = makeArrow(colorMean);
+const devArrow = makeArrow(colorDev);
+const meanLabel = addLabel('stredná časť', 'vec-label', colorMean);
+const devLabel = addLabel('deviátor', 'vec-label', colorDev);
+
+const state = { ...PRESETS.solved, preset: 'solved' };
+const meanOf = (s) => (s[0] + s[1] + s[2]) / 3;
+
+// Compares an equivalent stress with the yield stress; the tolerance hides rounding only.
+function compare(value) {
+  const d = value - state.yield;
+  if (Math.abs(d) < 0.05) return { sign: '=', cls: 'edge', text: 'na ploche, začína plastická deformácia' };
+  return d < 0 ? { sign: '<', cls: 'hit', text: 'vnútri, pružný stav' } : { sign: '>', cls: 'out', text: 'mimo plochy' };
+}
+function showVerdict(id, name, value) {
+  const c = compare(value);
+  $(id).className = `verdict ${c.cls}`;
+  $(id).innerHTML = `${name}: ${fmt1(value)} ${c.sign === '<' ? '&lt;' : c.sign === '>' ? '&gt;' : '='} ${fmt1(state.yield)} MPa<br>${c.text}`;
+  return c;
+}
+
+function update() {
+  const [a, b, c] = state.s;
+  const mean = meanOf(state.s);
+  const eqMises = Math.sqrt(0.5 * ((a - b) ** 2 + (b - c) ** 2 + (c - a) ** 2));
+  const eqTresca = Math.max(a, b, c) - Math.min(a, b, c);
+
+  // Both surfaces pass through uniaxial tension, which lies sqrt(2/3) * yield from the axis.
+  const radius = (Math.sqrt(2 / 3) * state.yield) / UNIT_MPA;
+  const along = (mean * Math.sqrt(3)) / UNIT_MPA;
+  placeSurface(mises, radius, along);
+  placeSurface(tresca, radius, along);
+  mises.group.visible = $('show-mises').checked;
+  tresca.group.visible = $('show-tresca').checked;
+
+  const p = scaled(state.s, 1 / UNIT_MPA);
+  const m = scaled([mean, mean, mean], 1 / UNIT_MPA);
+  const dev = plus(p, scaled(m, -1));
+  const parts = $('show-parts').checked;
+  placeArrow(meanArrow, [0, 0, 0], parts ? m : [0, 0, 0]);
+  placeArrow(devArrow, m, parts ? dev : [0, 0, 0]);
+  meanLabel.el.style.display = meanArrow.visible ? '' : 'none';
+  devLabel.el.style.display = devArrow.visible ? '' : 'none';
+  meanLabel.position.copy(toThree(plus(scaled(m, 0.5), [0, 0, 0.45])));
+  devLabel.position.copy(toThree(plus(plus(m, scaled(dev, 0.5)), [0, 0, 0.35])));
+
+  const verdicts = [
+    showVerdict('verdict-mises', 'von Mises', eqMises),
+    showVerdict('verdict-tresca', 'Tresca', eqTresca)
+  ];
+  // Coloured by von Mises, or by Tresca when only that surface is shown.
+  const cls = verdicts[!mises.group.visible && tresca.group.visible ? 1 : 0].cls;
+  const pointColor = cls === 'hit' ? colorIn : cls === 'edge' ? colorTresca : colorOut;
+  point.material.color.set(pointColor);
+  point.position.copy(toThree(p));
+  pointLabel.el.style.color = pointColor;
+  pointLabel.position.copy(toThree(plus(p, [0, 0, -0.42])));
+
+  state.s.forEach((v, i) => { $(`s${i + 1}`).value = v; $(`s${i + 1}-out`).textContent = fmt1(v); });
+  $('mean').value = mean;
+  $('mean-out').textContent = fmt1(mean);
+  $('yield').value = state.yield;
+  $('yield-out').textContent = fmt1(state.yield);
+  document.querySelectorAll('#presets button').forEach((el) => el.setAttribute('aria-pressed', String(el.dataset.s === state.preset)));
+}
+
+function setState(change) {
+  Object.assign(state, { preset: null }, change);
+  update();
+}
+[0, 1, 2].forEach((i) => $(`s${i + 1}`).addEventListener('input', (e) => setState({ s: state.s.map((v, j) => (i === j ? parseFloat(e.target.value) : v)) })));
+$('mean').addEventListener('input', (e) => {
+  const d = parseFloat(e.target.value) - meanOf(state.s);
+  setState({ s: state.s.map((v) => v + d) });
+});
+$('yield').addEventListener('input', (e) => setState({ yield: parseFloat(e.target.value) }));
+document.querySelectorAll('#presets button').forEach((el) => el.addEventListener('click', () => setState({ ...PRESETS[el.dataset.s], preset: el.dataset.s })));
+['show-mises', 'show-tresca', 'show-parts'].forEach((id) => $(id).addEventListener('change', update));
+
+// Seen along the hydrostatic axis, the cylinder is a circle and the prism a regular hexagon.
+$('along-axis').addEventListener('click', () => {
+  $('auto-rotate').checked = false;
+  controls.autoRotate = false;
+  controls.target.set(0, 0, 0);
+  camera.position.copy(toThree(scaled(AXIS, DEFAULT_CAMERA.length())));
+  controls.update();
+});
+
+update();
+
+$('auto-rotate').addEventListener('change', (e) => { controls.autoRotate = e.target.checked; });
+$('reset-view').addEventListener('click', () => {
+  camera.position.copy(DEFAULT_CAMERA);
+  controls.target.copy(DEFAULT_TARGET);
+  controls.update();
+});
+$('panel-toggle').addEventListener('click', () => {
+  const open = $('panel').classList.toggle('is-open');
+  $('panel-toggle').setAttribute('aria-expanded', open ? 'true' : 'false');
+});
+
+function resize() {
+  const w = sceneEl.clientWidth || window.innerWidth;
+  const h = sceneEl.clientHeight || window.innerHeight;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+}
+window.addEventListener('resize', resize);
+resize();
+
+const tmpVec = new THREE.Vector3();
+function projectLabel(entry) {
+  tmpVec.copy(entry.position).project(camera);
+  entry.el.style.left = (tmpVec.x * 0.5 + 0.5) * sceneEl.clientWidth + 'px';
+  entry.el.style.top = (-tmpVec.y * 0.5 + 0.5) * sceneEl.clientHeight + 'px';
+  entry.el.style.visibility = tmpVec.z > 1 ? 'hidden' : 'visible';
+}
+
+function animate() {
+  requestAnimationFrame(animate);
+  controls.update();
+  renderer.render(scene, camera);
+  labels.forEach(projectLabel);
+}
+requestAnimationFrame(animate);
+</script>
+</body>
+</html>
