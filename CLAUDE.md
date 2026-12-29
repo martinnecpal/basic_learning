@@ -42,8 +42,6 @@ There are no tests or linters. Verify a change by building and checking the affe
 
 **Exercises** are the section "Úlohy na precvičenie" after "Zhrnutie". Each is a `### Úloha N: …` heading followed by the solution in `<details markdown="1">` with `<summary>Riešenie</summary>`; leave blank lines around the Markdown inside. Exercises, worked examples and page presets share numbers, also across chapters, so check the others when changing one.
 
-**Presentations** (`assets/presentations/`) are standalone HTML slide decks. `_layouts/presentation.html` embeds one in an iframe when a chapter sets `layout: presentation` and `embed: /assets/presentations/<file>.html`. No chapter currently uses this layout.
-
 **Theme**: `main.js` stores the light/dark choice in `localStorage["theme"]` and sets `data-theme` on `<html>`. An inline script in `_includes/head.html` and in each interactive page applies it before first paint. Colors are CSS variables, with the dark palette defined twice (`[data-theme="dark"]` and `prefers-color-scheme`); update both.
 
 ## Language
