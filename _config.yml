@@ -1,9 +1,8 @@
 # Site settings
-title: Basic Learning
+title: "Základy mechaniky: vektory, matice, tenzory"
 description: >-
-  Study material covering the basics of algebra, vectors, tensors and matrix
-  operations — the foundations needed before learning modeling and
-  simulation of metal forming processes.
+  Študijný materiál o vektoroch, maticiach a tenzoroch, teda o základoch
+  potrebných pre modelovanie a simuláciu procesov tvárnenia kovov.
 author: Martin Necpal
 
 # This site is served from https://martinnecpal.github.io/basic_learning/,

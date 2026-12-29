@@ -25,12 +25,13 @@ There are no tests or linters. Verify a change by building and checking the affe
 
 - `order` alone determines the sequence and displayed number; filename prefixes are not in sync with it.
 - The URL is `/chapters/<slugified slug>/` (lowercased, so `slug: Matice` gives `/chapters/matice/`). Changing a slug breaks hardcoded links in other chapters and in the interactive pages.
-- `sections[].id` must equal the kramdown-generated heading id. Diacritics and leading numbers are kept: `## 1. Matica ako usporiadané pole čísel` becomes `1-matica-ako-usporiadané-pole-čísel`.
-- `_layouts/chapter.html` already renders the title as `<h1>`.
+- `sections[].id` must equal the kramdown-generated heading id. Diacritics and leading numbers are kept: `## Riešený príklad: škálovanie a rotácia` becomes `riešený-príklad-škálovanie-a-rotácia`.
+- `appendix: true` marks a chapter as an appendix: it is labelled "Príloha" (index "P") instead of by its `order`.
+- `_layouts/chapter.html` already renders the title as `<h1>`, so chapter bodies start at `##`.
 
 **URLs** in Markdown and templates must go through `relative_url`, because the site is served under `/basic_learning`. Standalone pages in `assets/` are not processed by Liquid, so they use relative paths.
 
-**Math** uses MathJax from a CDN. In chapter Markdown, write inline math as `$$...$$` within a paragraph or `\\(...\\)`, and display math as `$$` on its own lines. Single `$` is not configured as a delimiter.
+**Math** uses MathJax from a CDN. In chapter Markdown, write inline math as `$$...$$` within a paragraph or `\\(...\\)`, and display math as `$$` on its own lines. Single `$` is not configured as a delimiter, and single-backslash `\(` or `\[` is broken by kramdown and shows as raw LaTeX. For absolute values in inline math use `\lvert ... \rvert`, because `|` can start a kramdown table.
 
 **Interactive 3D pages** (`assets/interactive/*.html`) are self-contained: each has its own CSS, HTML and three.js module (loaded from a CDN by import map), with no shared code. A fix to common behavior has to be repeated in every file.
 
@@ -44,4 +45,4 @@ There are no tests or linters. Verify a change by building and checking the affe
 
 ## Language
 
-Content is mixed: `vektory.md`, `04-matrix-operations.md`, the interactive pages and the presentation are in Slovak; the other chapters and most of the site UI are in English. Match the language of the file you are editing.
+All site content and UI text is in Slovak. Chapters use impersonal phrasing, a decimal comma (`0{,}5` in math), unnumbered headings, and a common frame: "Ciele kapitoly" first, "Typické chyby" and "Zhrnutie" near the end (the appendix is exempt).

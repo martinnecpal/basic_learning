@@ -16,10 +16,10 @@
   {% assign next_chapter = chapters[next_index] %}
 {% endif %}
 
-<nav class="chapter-pager" aria-label="Chapter navigation">
+<nav class="chapter-pager" aria-label="Navigácia medzi kapitolami">
   {% if prev_chapter %}
     <a class="pager-link pager-prev" href="{{ prev_chapter.url | relative_url }}">
-      <span class="pager-label">← Previous</span>
+      <span class="pager-label">← Predchádzajúca</span>
       <span class="pager-title">{{ prev_chapter.title }}</span>
     </a>
   {% else %}
@@ -27,7 +27,7 @@
   {% endif %}
   {% if next_chapter %}
     <a class="pager-link pager-next" href="{{ next_chapter.url | relative_url }}">
-      <span class="pager-label">Next →</span>
+      <span class="pager-label">Nasledujúca →</span>
       <span class="pager-title">{{ next_chapter.title }}</span>
     </a>
   {% endif %}

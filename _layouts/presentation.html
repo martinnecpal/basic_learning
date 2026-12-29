@@ -2,7 +2,7 @@
 layout: default
 ---
 <article class="chapter presentation-chapter">
-  <p class="chapter-eyebrow">Chapter {{ page.order }}</p>
+  <p class="chapter-eyebrow">{% if page.appendix %}Príloha{% else %}Kapitola {{ page.order }}{% endif %}</p>
   <h1>{{ page.title }}</h1>
   {% if page.summary %}<p class="chapter-summary">{{ page.summary }}</p>{% endif %}
 

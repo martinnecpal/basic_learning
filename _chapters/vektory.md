@@ -3,11 +3,12 @@ title: Vektory
 slug: Vektory
 order: 1
 summary: >-
-  Tento dokument rozvíja obsah prezentácie *Vektory v 3D* do súvislého učebného textu. Je určený ako základ pre ďalšie témy, najmä matice, lineárne zobrazenia, tenzor napätia a tenzor deformácie.
+  Ako zapísať smer a veľkosť v priestore: dĺžka vektora, skalárny a vektorový
+  súčin, uhol medzi vektormi a normála roviny.
 mathjax: true
 sections:
-  - id: cieľ-štúdia
-    title: Cieľ štúdia
+  - id: ciele-kapitoly
+    title: Ciele kapitoly
   - id: prečo-začať-vektormi
     title: Prečo začať vektormi
   - id: definícia-vektora-v-3d
@@ -32,26 +33,28 @@ sections:
     title: "Príklad: normála na rovinu"
   - id: bod-polohový-vektor-a-vektor-medzi-bodmi
     title: Bod, polohový vektor a vektor medzi bodmi
-  - id: komplexný-riešený-príklad
-    title: Komplexný riešený príklad
+  - id: riešený-príklad-body-uhol-a-normála
+    title: "Riešený príklad: body, uhol a normála"
   - id: typické-chyby
     title: Typické chyby
-  - id: čo-je-potrebné-si-bezpodmienečne-pamätať
-    title: Čo je potrebné si bezpodmienečne pamätať
+  - id: zhrnutie
+    title: Zhrnutie
   - id: odporúčaný-spôsob-učenia
     title: Odporúčaný spôsob učenia
 ---
 
 
-# Vektory v 3D – študijný text a podrobný výklad
+Vektory opisujú veličiny, ktoré majú veľkosť aj smer. Sú základom pre [matice]({{ '/chapters/matice/' | relative_url }}) a [tenzory]({{ '/chapters/tenzory/' | relative_url }}), ktorými sa v mechanike opisuje napätie a deformácia.
 
+## Ciele kapitoly
 
+Cieľom kapitoly je:
 
-## Cieľ štúdia
-
-Po zvládnutí tejto kapitoly má študent vedieť čítať a zapisovať 3D vektory, počítať ich dĺžku, smer, skalárny a vektorový súčin, chápať rovinu a normálu a pripraviť sa na tenzorový opis mechanických veličín.
-
-Nestačí poznať iba vzorce. Potrebné je rozumieť aj geometrickému významu každého výpočtu, lebo v mechanike priestoru sa algebra a geometria stále dopĺňajú.
+- vedieť čítať a zapisovať vektory v 3D,
+- vedieť vypočítať dĺžku a smer vektora,
+- vedieť vypočítať skalárny a vektorový súčin a poznať ich geometrický význam,
+- vedieť určiť uhol medzi vektormi a normálu roviny,
+- pripraviť sa na tenzorový opis mechanických veličín.
 
 ## Prečo začať vektormi
 
@@ -77,7 +80,7 @@ Geometricky si vektor možno predstaviť ako orientovanú úsečku. Algebraicky 
 
 ### Dôležité rozlíšenie: bod a vektor
 
-Bod vyjadruje polohu v priestore, zatiaľ čo vektor vyjadruje zmenu polohy alebo smerovaný účinok. Toto rozlíšenie je nevyhnutné, pretože študenti si často zamieňajú súradnice bodu so zložkami vektora.
+Bod vyjadruje polohu v priestore, zatiaľ čo vektor vyjadruje zmenu polohy alebo smerovaný účinok. Toto rozlíšenie je dôležité, pretože súradnice bodu sa často zamieňajú so zložkami vektora.
 
 Príklad:
 
@@ -108,7 +111,7 @@ $$
 
 Báza je možné chápať ako „abecedu priestoru“. Bez nej sa nedá žiadny vektor spoľahlivo zapísať číselne ani porovnávať s inými objektmi.
 
-### Podrobnejší opis
+### Význam zložiek
 
 Každá zložka vektora hovorí, koľko sa objekt posunie alebo pôsobí v danom smere osi. Kladná hodnota znamená smer podľa kladnej orientácie osi, záporná opačný smer a nulová zložka znamená, že v danom smere vektor nepôsobí.
 
@@ -130,7 +133,7 @@ $$
 
 Teda veľkosť vektora je 7 jednotiek.
 
-### Prečo je dĺžka taká dôležitá
+### Kde sa dĺžka používa
 
 Dĺžka je potrebná pri normalizácii vektora, pri určovaní uhla medzi vektormi a pri fyzikálnej interpretácii výslednice síl alebo posunov. Bez správnej práce s normou nie je možné korektne určiť smerové kosíny ani jednotkové normály.
 
@@ -144,18 +147,17 @@ $$
 
 Takýto vektor má vždy dĺžku 1 a nesie iba informáciu o smere.
 
-Pre $$\mathbf{v}=(3,-2,6)$$ a 
-$${|\mathbf{v}|}=7$$ platí
+Pre $$\mathbf{v}=(3,-2,6)$$ a $$\lvert\mathbf{v}\rvert=7$$ platí
 
 $$
 \hat{\mathbf{v}}=(3/7,-2/7,6/7)
 $$
 
-### Podrobný význam
+### Význam jednotkového vektora
 
 Pri mnohých úlohách nie je dôležité, aký „silný“ je vektor, ale kam smeruje. Presne preto sa používa jednotkový vektor, napríklad pri normále roviny, kde treba jednoznačne určiť orientáciu plochy bez ohľadu na mierku obrázka alebo veľkosť pôvodného vektora.
 
-### Kritické upozornenie
+### Pozor na nulový vektor
 
 Nulový vektor sa nedá normalizovať, pretože jeho dĺžka je nulová a delenie nulou nie je dovolené.
 
@@ -189,7 +191,7 @@ Ak najprv vykoná objekt posun $$\mathbf{a}$$ a potom posun $$\mathbf{b}$$, výs
 
 ### Ako si to predstaviť
 
-Používa sa pravidlo trojuholníka alebo rovnobežníka. Keď sa začiatok druhého vektora priloží na koniec prvého, diagonála od začiatku prvého po koniec druhého dá výsledný vektor.
+Používa sa pravidlo trojuholníka alebo rovnobežníka. Keď sa začiatok druhého vektora priloží na koniec prvého, spojnica od začiatku prvého po koniec druhého dá výsledný vektor. V rovnobežníku je to jeho uhlopriečka.
 
 Tento princíp je základom pri:
 
@@ -253,11 +255,9 @@ $$
 - Ak je výsledok nulový, vektory sú kolmé.
 - Ak je výsledok záporný, vektory zvierajú tupý uhol.
 
-### Prečo je skalárny súčin zásadný
+### Využitie skalárneho súčinu
 
-Skalárny súčin slúži na výpočet uhla medzi vektormi a na výpočet projekcie jedného vektora do smeru druhého. V mechanike má zásadný význam napríklad pri rozklade síl alebo pri určovaní normálovej zložky účinku na ploche.
-
-[↗ Skalárny súčin a uhol medzi vektormi — otvoriť interaktívnu 3D vizualizáciu]({{ '/assets/interactive/vector-dot-product-angle-3d.html' | relative_url }}){:.interactive-cta target="_blank" rel="noopener"}
+Skalárny súčin slúži na výpočet uhla medzi vektormi a na výpočet projekcie jedného vektora do smeru druhého. V mechanike sa používa napríklad pri rozklade síl alebo pri určovaní normálovej zložky účinku na ploche.
 
 ## Uhol medzi dvoma vektormi
 
@@ -269,7 +269,7 @@ $$
 
 Na výpočet teda treba poznať skalárny súčin a dĺžky oboch vektorov.
 
-Príklad pre \(\mathbf{a}=(1,0,0)\) a \(\mathbf{b}=(1,1,0)\):
+Príklad pre $$\mathbf{a}=(1,0,0)$$ a $$\mathbf{b}=(1,1,0)$$:
 
 $$
 \cos\theta=\frac{1}{1\cdot\sqrt{2}}=\frac{1}{\sqrt{2}}
@@ -281,7 +281,7 @@ $$
 \theta=45^\circ
 $$
 
-### Podrobný opis významu
+### Kde sa uhol používa
 
 Uhol medzi vektormi je dôležitý všade tam, kde sa porovnáva smer jedného javu so smerom druhého. Môže ísť o smer sily voči rovine, smer posunu voči normále alebo smer rýchlosti voči osi súradnicovej sústavy.
 
@@ -300,15 +300,26 @@ b_x & b_y & b_z
 \end{vmatrix}
 $$
 
-Výsledkom je nový vektor kolmý na oba vstupné vektory.
+Po rozpísaní determinantu majú zložky výsledku tvar
+
+$$
+\mathbf{a}\times\mathbf{b}=(a_yb_z-a_zb_y,\ a_zb_x-a_xb_z,\ a_xb_y-a_yb_x)
+$$
+
+Výsledkom je nový vektor kolmý na oba vstupné vektory. Jeho veľkosť je
+
+$$
+|\mathbf{a}\times\mathbf{b}|=|\mathbf{a}|\,|\mathbf{b}|\sin\theta
+$$
 
 ### Význam vektorového súčinu
 
 Vektorový súčin:
 
 - dáva normálu na rovinu,
-- má veľkosť súvisiacu s obsahom rovnobežníka vytvoreného vektormi,
-- nesie orientáciu určenú pravidlom pravej ruky.
+- má veľkosť rovnú obsahu rovnobežníka určeného oboma vektormi,
+- má orientáciu určenú pravidlom pravej ruky,
+- používa sa aj na výpočet momentu sily $$\mathbf{M}=\mathbf{r}\times\mathbf{F}$$, kde $$\mathbf{r}$$ je rameno sily.
 
 ### Pravidlo pravej ruky
 
@@ -320,11 +331,9 @@ $$
 \mathbf{a}\times\mathbf{b}=-(\mathbf{b}\times\mathbf{a})
 $$
 
-[↗ Vektorový súčin a normála na rovinu — otvoriť interaktívnu 3D vizualizáciu]({{ '/assets/interactive/vector-cross-product-normal-3d.html' | relative_url }}){:.interactive-cta target="_blank" rel="noopener"}
-
 ## Príklad: normála na rovinu
 
-Majme dva vektory ležiace v rovine:
+Dané sú dva vektory ležiace v rovine:
 
 $$
 \mathbf{a}=(1,0,1),\qquad \mathbf{b}=(0,2,1)
@@ -338,9 +347,9 @@ $$
 
 Normála je kolmá na oba vektory ležiace v rovine. Nemusí byť jednotková; ak je potrebný iba smer normály, treba ju ešte znormalizovať.
 
-### Prečo je tento krok dôležitý
+### Kde sa normála používa
 
-Pri neskoršom štúdiu mechaniky kontinua bude normála základným vstupom pre určenie napätia na ľubovoľne orientovanej ploche. Preto je schopnosť určiť normálu z dvoch smerov v rovine úplne kľúčová.
+Pri neskoršom štúdiu mechaniky kontinua je normála základným vstupom pre určenie napätia na ľubovoľne orientovanej ploche. Preto je schopnosť určiť normálu z dvoch smerov v rovine dôležitá.
 
 [↗ Vektorový súčin a normála na rovinu — otvoriť interaktívnu 3D vizualizáciu]({{ '/assets/interactive/vector-cross-product-normal-3d.html' | relative_url }}){:.interactive-cta target="_blank" rel="noopener"}
 
@@ -372,9 +381,9 @@ Tento vzťah sa používa pri určovaní smeru hrany, posunu bodu, smeru segment
 
 [↗ Bod, polohový vektor a vektor medzi bodmi — otvoriť interaktívnu 3D vizualizáciu]({{ '/assets/interactive/vector-between-points-3d.html' | relative_url }}){:.interactive-cta target="_blank" rel="noopener"}
 
-## Komplexný riešený príklad
+## Riešený príklad: body, uhol a normála
 
-Majme body
+Dané sú body
 
 $$
 A=(1,0,2),\qquad B=(4,2,3),\qquad C=(2,5,1)
@@ -384,8 +393,9 @@ Cieľ:
 
 1. určiť $$\overrightarrow{AB}$$ a $$\overrightarrow{AC}$$,
 2. určiť ich dĺžky,
-3. vypočítať skalárny súčin a uhol medzi nimi,
-4. určiť normálu na rovinu \(ABC\).
+3. vypočítať ich skalárny súčin,
+4. určiť uhol medzi nimi,
+5. určiť normálu na rovinu $$ABC$$.
 
 ### Krok 1: vektory medzi bodmi
 
@@ -400,17 +410,17 @@ $$
 ### Krok 2: ich dĺžky
 
 $$
-|AB|=\sqrt{3^2+2^2+1^2}=\sqrt{14}
+|\overrightarrow{AB}|=\sqrt{3^2+2^2+1^2}=\sqrt{14}
 $$
 
 $$
-|AC|=\sqrt{1^2+5^2+(-1)^2}=\sqrt{27}
+|\overrightarrow{AC}|=\sqrt{1^2+5^2+(-1)^2}=\sqrt{27}
 $$
 
 ### Krok 3: skalárny súčin
 
 $$
-AB\cdot AC=3\cdot1+2\cdot5+1\cdot(-1)=12
+\overrightarrow{AB}\cdot\overrightarrow{AC}=3\cdot1+2\cdot5+1\cdot(-1)=12
 $$
 
 ### Krok 4: uhol medzi vektormi
@@ -420,18 +430,18 @@ $$
 $$
 
 $$
-\theta\approx 51.9^\circ
+\theta\approx 51{,}9^\circ
 $$
 
 ### Krok 5: normála na rovinu
 
 $$
-\mathbf{n}=AB\times AC=(-7,4,13)
+\mathbf{n}=\overrightarrow{AB}\times\overrightarrow{AC}=(-7,4,13)
 $$
 
-### Prečo je tento príklad výborný
+### Čo príklad ukazuje
 
-V jednej úlohe sa spojí rozdiel bodov, dĺžka vektora, skalárny súčin, výpočet uhla aj vektorový súčin. Presne tento typ úloh pripravuje študenta na priestorovú mechaniku a neskôr na tenzorové veličiny.
+Príklad spája rozdiel bodov, dĺžku vektora, skalárny súčin, výpočet uhla aj vektorový súčin. Rovnaký postup sa používa pri určovaní napätia na rovine v kapitole Tenzory.
 
 ## Typické chyby
 
@@ -447,24 +457,23 @@ Najčastejšie problémy pri tejto téme sú tieto:
 
 ### Ako sa chybám vyhnúť
 
-Pri každom príklade pomáha jednoduchý náčrt. Obrázok nie je dekorácia, ale kontrola, či algebraický výsledok dáva geometrický zmysel.
+Pri každom príklade pomáha jednoduchý náčrt. Obrázok slúži ako kontrola, či má výsledok výpočtu geometrický zmysel.
 
-## Čo je potrebné si bezpodmienečne pamätať
+## Zhrnutie
 
-Nasledujúce vzťahy treba ovládať naspamäť a vedieť ich použiť bez váhania:
+Základné vzťahy z tejto kapitoly:
 
-1. $$\mathbf{v}=(v_x,v_y,v_z)$$
-2. $$|\mathbf{v}|=\sqrt{v_x^2+v_y^2+v_z^2}$$
-3. $$\hat{\mathbf{v}}=\mathbf{v}/|\mathbf{v}|$$
-4. $$\mathbf{a}\cdot\mathbf{b}=a_xb_x+a_yb_y+a_zb_z$$
-5. $$\cos\theta=\dfrac{\mathbf{a}\cdot\mathbf{b}}{|\mathbf{a}||\mathbf{b}|}$$
-6. $$\mathbf{a}\times\mathbf{b}$$ dá normálu na rovinu
-7. vektor medzi bodmi je rozdiel bodov
-8. pri 3D úlohách je náčrt takmer nevyhnutný.
+1. Zápis vektora: $$\mathbf{v}=(v_x,v_y,v_z)$$
+2. Dĺžka: $$\lvert\mathbf{v}\rvert=\sqrt{v_x^2+v_y^2+v_z^2}$$
+3. Jednotkový vektor: $$\hat{\mathbf{v}}=\mathbf{v}/\lvert\mathbf{v}\rvert$$
+4. Skalárny súčin: $$\mathbf{a}\cdot\mathbf{b}=a_xb_x+a_yb_y+a_zb_z$$
+5. Uhol: $$\cos\theta=\dfrac{\mathbf{a}\cdot\mathbf{b}}{\lvert\mathbf{a}\rvert\,\lvert\mathbf{b}\rvert}$$
+6. Normála roviny: $$\mathbf{n}=\mathbf{a}\times\mathbf{b}$$
+7. Vektor medzi bodmi: $$\overrightarrow{AB}=B-A$$
 
 ## Odporúčaný spôsob učenia
 
-Najefektívnejší postup je tento:
+Odporúčaný postup:
 
 1. Najprv pochopiť význam každej operácie.
 2. Potom sa naučiť presný zápis vzorca.
@@ -472,4 +481,4 @@ Najefektívnejší postup je tento:
 4. Potom riešiť kombinované úlohy s bodmi, uhlom a normálou.
 5. Až nakoniec prejsť na matice a lineárne zobrazenia.
 
-Bez pevného zvládnutia vektorov v 3D bývajú ďalšie kapitoly z mechaniky a tenzorovej matematiky zbytočne ťažké. Naopak, keď je tento základ pevný, prechod na tenzor napätia a deformácie je oveľa prirodzenejší.
+Dobré zvládnutie vektorov výrazne uľahčí prechod na matice a na tenzory napätia a deformácie.

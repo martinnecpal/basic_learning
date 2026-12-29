@@ -1,115 +1,101 @@
 ---
-title: Algebra Basics
+title: Základy algebry
 slug: algebra
-order: 7
+order: 4
+appendix: true
 summary: >-
-  The symbols, rules, and equation-solving techniques that everything else in
-  this course is built on.
+  Stručné opakovanie počtových pravidiel, mocnín, lineárnych rovníc a funkcií,
+  ktoré sa používajú v ostatných kapitolách.
 mathjax: true
 sections:
-  - id: scalars-and-variables
-    title: Scalars and Variables
-  - id: basic-arithmetic-operations
-    title: Basic Arithmetic Operations
-  - id: exponents-and-roots
-    title: Exponents and Roots
-  - id: linear-equations
-    title: Linear Equations
-  - id: functions
-    title: Functions
+  - id: skaláre-a-premenné
+    title: Skaláre a premenné
+  - id: základné-počtové-operácie
+    title: Základné počtové operácie
+  - id: mocniny-a-odmocniny
+    title: Mocniny a odmocniny
+  - id: lineárne-rovnice
+    title: Lineárne rovnice
+  - id: funkcie
+    title: Funkcie
 ---
+Príloha stručne opakuje algebru potrebnú v ostatných kapitolách: prácu s číslami, pravidlá ich spájania a výpočet neznámej. Ak je toto učivo známe, možno ju preskočiť.
 
-Before working with vectors, tensors, and matrices, you need to be fluent
-with plain algebra: single numbers, the rules for combining them, and how
-to solve for an unknown. This chapter is a fast refresher, not a full
-course — skip ahead if it's already familiar.
+## Skaláre a premenné
 
-## Scalars and Variables
-
-A **scalar** is a single numeric quantity — a magnitude with no direction,
-such as a temperature, a mass, or a friction coefficient. We usually write
-scalars as lowercase italic letters:
+**Skalár** je veličina určená jediným číslom, teda veľkosťou bez smeru. Príkladom je teplota, hmotnosť alebo súčiniteľ trenia. Skaláre sa zvyčajne označujú kurzívou:
 
 $$
-a = 5, \quad t = 293\ \text{K}, \quad \mu = 0.15
+a = 5, \qquad T = 293\ \text{K}, \qquad \mu = 0{,}15
 $$
 
-A **variable** is a symbol that stands in for a scalar we don't know yet,
-or one that can change, such as the punch velocity \\(v\\) in a forming
-simulation.
+**Premenná** je symbol, ktorý zastupuje neznámu alebo meniacu sa hodnotu, napríklad rýchlosť lisovníka $$v$$ pri simulácii tvárnenia.
 
-## Basic Arithmetic Operations
+## Základné počtové operácie
 
-The four basic operations and the properties that let you rearrange them
-safely:
+Pri úprave vzorcov sa používajú tieto vlastnosti sčítania a násobenia:
 
-| Property | Example |
+| Vlastnosť | Zápis |
 |---|---|
-| Commutative (add/mul) | \\(a + b = b + a\\), \\(ab = ba\\) |
-| Associative (add/mul) | \\((a+b)+c = a+(b+c)\\) |
-| Distributive | \\(a(b+c) = ab + ac\\) |
-| Identity | \\(a + 0 = a\\), \\(a \cdot 1 = a\\) |
-| Inverse | \\(a + (-a) = 0\\), \\(a \cdot \tfrac{1}{a} = 1,\ a \ne 0\\) |
+| komutatívnosť | $$a + b = b + a$$, $$ab = ba$$ |
+| asociatívnosť | $$(a+b)+c = a+(b+c)$$, $$(ab)c = a(bc)$$ |
+| distributívnosť | $$a(b+c) = ab + ac$$ |
+| neutrálny prvok | $$a + 0 = a$$, $$a \cdot 1 = a$$ |
+| inverzný prvok | $$a + (-a) = 0$$, $$a \cdot \tfrac{1}{a} = 1$$ pre $$a \ne 0$$ |
 
-These rules are the ones you rely on, often without noticing, whenever you
-rearrange a formula.
+Pre násobenie matíc komutatívnosť vo všeobecnosti neplatí.
 
-## Exponents and Roots
+## Mocniny a odmocniny
 
-Exponents describe repeated multiplication:
+Mocnina s prirodzeným exponentom vyjadruje opakované násobenie:
 
 $$
-a^n = \underbrace{a \times a \times \dots \times a}_{n \text{ times}}
+a^n = \underbrace{a \cdot a \cdot \ldots \cdot a}_{n\text{-krát}}
 $$
 
-Key rules used constantly in engineering formulas:
+Pre $$a > 0$$ platia pravidlá
 
 $$
 a^m a^n = a^{m+n}, \qquad \frac{a^m}{a^n} = a^{m-n}, \qquad
 \left(a^m\right)^n = a^{mn}, \qquad a^{-n} = \frac{1}{a^n}
 $$
 
-A root is the inverse of a power. The square root of \\(a\\) is the value
-\\(x\\) such that \\(x^2 = a\\):
+Druhá odmocnina z nezáporného čísla $$a$$ je nezáporné číslo $$x$$, pre ktoré $$x^2 = a$$. Odmocniny možno zapísať ako mocniny:
 
 $$
 \sqrt{a} = a^{1/2}, \qquad \sqrt[n]{a} = a^{1/n}
 $$
 
-## Linear Equations
+## Lineárne rovnice
 
-A linear equation in one unknown can always be reduced to the form
-\\(ax + b = 0\\), solved by isolating \\(x\\):
+Lineárnu rovnicu s jednou neznámou možno upraviť na tvar $$ax + b = 0$$ a vyriešiť osamostatnením neznámej:
 
 $$
 ax + b = 0 \quad \Longrightarrow \quad x = -\frac{b}{a}, \qquad a \ne 0
 $$
 
-**Worked example.** Solve \\(3x - 7 = 11\\):
+Príklad:
 
 $$
-3x - 7 = 11 \;\Rightarrow\; 3x = 18 \;\Rightarrow\; x = 6
+3x - 7 = 11 \quad\Rightarrow\quad 3x = 18 \quad\Rightarrow\quad x = 6
 $$
 
-The same idea extends to *systems* of linear equations with several
-unknowns — this is exactly what matrices in [Chapter 2](
-{{ '/chapters/matice/' | relative_url }}) are built to solve
-efficiently.
+Sústavy lineárnych rovníc s viacerými neznámymi sa prehľadne zapisujú a riešia pomocou matíc, ktorým sa venuje kapitola [Matice]({{ '/chapters/matice/' | relative_url }}).
 
-## Functions
+## Funkcie
 
-A **function** \\(f\\) maps every input \\(x\\) to exactly one output
-\\(f(x)\\), written \\(f: x \mapsto f(x)\\). Two forms you'll meet
-constantly in mechanics and materials modeling:
+**Funkcia** $$f$$ priraďuje každému vstupu $$x$$ práve jeden výstup $$f(x)$$. V mechanike a pri modelovaní materiálov sa často používajú dva typy.
+
+Lineárna funkcia, napríklad Hookov zákon $$\sigma = E\varepsilon$$:
 
 $$
-f(x) = kx \quad \text{(linear, e.g. Hooke's law } \sigma = E\varepsilon\text{)}
+f(x) = kx
 $$
 
+Mocninová funkcia, napríklad krivka spevnenia $$\sigma = K\varepsilon^n$$:
+
 $$
-f(x) = x^n \quad \text{(power law, e.g. strain hardening } \sigma = K\varepsilon^n\text{)}
+f(x) = x^n
 $$
 
-Understanding a function as "a rule that takes a number in and returns a
-number out" is exactly the mental model you'll extend to vectors and
-tensors, where the input and output are no longer single numbers.
+Lineárne zobrazenia v kapitole Matice sú tiež funkcie, ich vstupom aj výstupom sú však vektory.

@@ -1,50 +1,71 @@
 ---
-title: Tensors
-slug: tensors
-order: 4
+title: Tenzory
+slug: tenzory
+order: 3
 summary: >-
-  The mathematical object that generalizes scalars and vectors, and the
-  language stress, strain, and material behavior are written in.
+  Ako tenzory zovšeobecňujú skaláre a vektory a ako sa nimi opisuje napätie,
+  deformácia a správanie materiálu.
 mathjax: true
 sections:
-  - id: from-scalars-to-tensors
-    title: From Scalars to Tensors
-  - id: tensor-rank-and-notation
-    title: Tensor Rank and Notation
-  - id: index-notation-and-einstein-summation
-    title: Index Notation and Einstein Summation
-  - id: tensor-operations
-    title: Tensor Operations
-  - id: tensors-in-forming-simulations
-    title: Tensors in Forming Simulations
+  - id: ciele-kapitoly
+    title: Ciele kapitoly
+  - id: od-skalára-k-tenzoru
+    title: Od skalára k tenzoru
+  - id: tenzor-a-matica
+    title: Tenzor a matica
+  - id: napätie-na-ľubovoľnej-rovine
+    title: Napätie na ľubovoľnej rovine
+  - id: indexový-zápis-a-einsteinova-sumačná-konvencia
+    title: Indexový zápis a Einsteinova sumačná konvencia
+  - id: operácie-s-tenzormi
+    title: Operácie s tenzormi
+  - id: tenzory-pri-simulácii-tvárnenia
+    title: Tenzory pri simulácii tvárnenia
+  - id: riešený-príklad-napätie-na-šikmej-rovine
+    title: "Riešený príklad: napätie na šikmej rovine"
+  - id: typické-chyby
+    title: Typické chyby
+  - id: zhrnutie
+    title: Zhrnutie
 ---
+Niektoré fyzikálne veličiny nemožno úplne opísať jediným smerom. Napätie v bode závisí od orientácie plochy *aj* od smeru sily, ktorá na túto plochu pôsobí. Na opis takých veličín slúžia tenzory. Kapitola nadväzuje na [Vektory]({{ '/chapters/vektory/' | relative_url }}) a [Matice]({{ '/chapters/matice/' | relative_url }}).
 
-Tensors show up the moment a physical quantity needs more than one
-direction to describe it fully — stress at a point, for instance, depends
-on *both* which face you're looking at *and* which direction the force on
-that face points.
+## Ciele kapitoly
 
-## From Scalars to Tensors
+Cieľom kapitoly je:
 
-There's a natural ladder of complexity:
+- pochopiť, čo je tenzor a čím sa líši od matice,
+- rozumieť zložkám tenzora napätia,
+- vedieť čítať indexový zápis,
+- poznať základné operácie s tenzormi,
+- vedieť určiť napätie na ľubovoľne orientovanej rovine.
 
-| Order (rank) | Object | Components (3D) | Example |
+## Od skalára k tenzoru
+
+Veličiny možno zoradiť podľa rádu, teda podľa počtu indexov potrebných na označenie jednej zložky:
+
+| Rád | Objekt | Počet zložiek v 3D | Príklad |
 |---|---|---|---|
-| 0 | Scalar | 1 | Temperature \\(T\\) |
-| 1 | Vector | 3 | Force \\(\mathbf{F}\\) |
-| 2 | Tensor | 9 | Stress \\(\boldsymbol{\sigma}\\) |
-| 3+ | Higher-order tensor | \\(3^n\\) | Stiffness tensor (rank 4) |
+| 0 | skalár | 1 | teplota $$T$$ |
+| 1 | vektor | 3 | sila $$\mathbf{F}$$ |
+| 2 | tenzor 2. rádu | 9 | napätie $$\boldsymbol{\sigma}$$ |
+| 4 | tenzor 4. rádu | 81 | tuhosť $$\mathbb{C}$$ |
 
-A scalar is a rank-0 tensor, a vector is a rank-1 tensor — "tensor" is the
-general word for all of these, distinguished by how many indices are
-needed to label a component.
+Tenzor rádu $$n$$ má v 3D vo všeobecnosti $$3^n$$ zložiek. Skalár je tenzor nultého rádu a vektor je tenzor prvého rádu. V technickej praxi sa slovom tenzor najčastejšie myslí tenzor 2. rádu.
 
-## Tensor Rank and Notation
+## Tenzor a matica
 
-A rank-2 tensor in 3D is naturally written as a 3×3 matrix, but the two
-should not be confused: a matrix is just a grid of numbers, while a tensor
-is a grid of numbers *that transforms in a specific way* when you rotate
-your coordinate system. The Cauchy stress tensor is the standard example:
+Zložky tenzora 2. rádu sa v 3D zapisujú do matice 3×3, tieto dva pojmy však nie sú totožné. Matica je pole čísel. Tenzor je fyzikálna veličina, ktorá nezávisí od voľby súradnicovej sústavy. Pri otočení sústavy sa zložky tenzora zmenia podľa presne daného pravidla
+
+$$
+\boldsymbol{\sigma}' = Q\,\boldsymbol{\sigma}\,Q^T
+$$
+
+kde $$Q$$ je ortogonálna matica prechodu do otočenej sústavy.
+
+### Tenzor napätia
+
+Základným príkladom je Cauchyho tenzor napätia:
 
 $$
 \boldsymbol{\sigma} =
@@ -55,54 +76,136 @@ $$
 \end{pmatrix}
 $$
 
-Each entry \\(\sigma_{ij}\\) is the force per unit area, in direction
-\\(j\\), acting on the face whose normal points in direction \\(i\\).
+Prvý index označuje smer normály plochy, druhý smer pôsobiacej zložky napätia. Na diagonále sú normálové napätia $$\sigma$$, mimo diagonály šmykové napätia $$\tau$$.
 
-## Index Notation and Einstein Summation
+Z rovnováhy momentov vyplýva $$\tau_{xy}=\tau_{yx}$$, $$\tau_{xz}=\tau_{zx}$$ a $$\tau_{yz}=\tau_{zy}$$. Tenzor napätia je preto symetrický a má iba šesť nezávislých zložiek.
 
-Writing every component out gets unwieldy fast, so tensor equations are
-usually written with subscript indices, using the **Einstein summation
-convention**: any index repeated in a term is summed over automatically,
-and the summation symbol is dropped.
+## Napätie na ľubovoľnej rovine
+
+Ak je známy tenzor napätia v bode, možno určiť napätie na každej rovine, ktorá týmto bodom prechádza. Pre rovinu s jednotkovou normálou $$\hat{\mathbf{n}}$$ platí Cauchyho vzťah
+
+$$
+\mathbf{t} = \boldsymbol{\sigma}\,\hat{\mathbf{n}}
+$$
+
+Vektor napätia $$\mathbf{t}$$ sa rozkladá na dve časti:
+
+- normálové napätie $$\sigma_n = \mathbf{t}\cdot\hat{\mathbf{n}}$$, ktoré pôsobí kolmo na rovinu,
+- šmykové napätie $$\tau = \sqrt{\lvert\mathbf{t}\rvert^2 - \sigma_n^2}$$, ktoré pôsobí v rovine.
+
+Tento vzťah spája všetky tri kapitoly: normála je vektor, výpočet je násobenie matice vektorom a napätie je tenzor.
+
+## Indexový zápis a Einsteinova sumačná konvencia
+
+Rozpisovanie všetkých zložiek je zdĺhavé, preto sa tenzorové rovnice často zapisujú pomocou indexov. Podľa **Einsteinovej sumačnej konvencie** sa cez index, ktorý sa v jednom člene vyskytuje dvakrát, automaticky sčítava a znak sumy sa vynecháva.
+
+Skalárny súčin:
 
 $$
 \mathbf{a} \cdot \mathbf{b} = a_i b_i = \sum_{i=1}^{3} a_i b_i
 $$
 
+Násobenie matice vektorom:
+
 $$
 c_i = A_{ij} b_j = \sum_{j=1}^{3} A_{ij} b_j
 $$
 
-This compact notation is what you'll see in most continuum mechanics and
-FEM literature, so it's worth getting comfortable reading it early.
+Index $$j$$ je sčítací a vo výsledku sa neobjaví. Index $$i$$ je voľný a určuje, o ktorú zložku výsledku ide. Tento zápis sa bežne používa v literatúre o mechanike kontinua a metóde konečných prvkov.
 
-## Tensor Operations
+## Operácie s tenzormi
 
-The operations you already know from vectors extend naturally:
+- **Súčet** sa počíta po zložkách: $$(A + B)_{ij} = A_{ij} + B_{ij}$$.
+- **Násobenie skalárom** zmení každú zložku: $$(kA)_{ij} = k A_{ij}$$.
+- **Stopa** je súčet diagonálnych prvkov: $$\mathrm{tr}(A) = A_{ii} = A_{11} + A_{22} + A_{33}$$. Výsledkom je skalár.
+- **Dvojité zúženie** dvoch tenzorov 2. rádu je skalár: $$A:B = A_{ij}B_{ij}$$.
 
-- **Addition**: component-wise, \\((A + B)_{ij} = A_{ij} + B_{ij}\\)
-- **Scalar multiplication**: \\((kA)_{ij} = k A_{ij}\\)
-- **Contraction**: summing over a repeated index reduces the rank, e.g.
-  the *trace* of a rank-2 tensor, \\(\mathrm{tr}(A) = A_{ii}\\), is a
-  scalar
-- **Double contraction**: \\(A:B = A_{ij}B_{ij}\\), used to compute scalar
-  quantities like strain energy density from stress and strain tensors
+Stopa tenzora napätia určuje stredné napätie $$\sigma_m = \tfrac{1}{3}\,\mathrm{tr}(\boldsymbol{\sigma})$$. Dvojité zúženie sa používa pri výpočte energie, napríklad hustota deformačnej energie lineárne pružného materiálu je $$w = \tfrac{1}{2}\,\boldsymbol{\sigma}:\boldsymbol{\varepsilon}$$.
 
-## Tensors in Forming Simulations
+## Tenzory pri simulácii tvárnenia
 
-In metal forming simulation, tensors are not optional bookkeeping — they
-*are* the physics:
+Pri simulácii tvárnenia kovov opisujú tenzory stav materiálu v každom bode:
 
-- The **stress tensor** \\(\boldsymbol{\sigma}\\) and **strain tensor**
-  \\(\boldsymbol{\varepsilon}\\) describe the internal state of the
-  material at every point.
-- The **stiffness tensor** (rank 4) relates them through the material's
-  constitutive law, the tensor generalization of Hooke's law:
-  \\(\sigma_{ij} = C_{ijkl}\,\varepsilon_{kl}\\).
-- The **deformation gradient tensor** \\(\mathbf{F}\\) tracks how a small
-  material element stretches and rotates as a die pushes into it.
+- **Tenzor napätia** $$\boldsymbol{\sigma}$$ opisuje vnútorné sily pripadajúce na jednotku plochy.
+- **Tenzor deformácie** $$\boldsymbol{\varepsilon}$$ opisuje zmenu dĺžok a uhlov.
+- **Tenzor tuhosti** $$\mathbb{C}$$ spája napätie s pružnou deformáciou. Ide o zovšeobecnený Hookov zákon $$\sigma_{ij} = C_{ijkl}\,\varepsilon_{kl}$$.
+- **Deformačný gradient** $$\mathbf{F}$$ opisuje, ako sa malý úsek materiálu natiahne a otočí: $$\mathrm{d}\mathbf{x} = \mathbf{F}\,\mathrm{d}\mathbf{X}$$.
 
-Every one of these is built from the same vector and matrix operations
-covered in the previous chapters — a rank-2 tensor is stored and
-manipulated exactly like the [matrices](
-{{ '/chapters/matice/' | relative_url }}) in the Matice chapter.
+Determinant deformačného gradientu udáva pomer konečného a pôvodného objemu. Pri plastickej deformácii kovov sa objem takmer nemení, preto pri veľkých plastických deformáciách platí $$\det\mathbf{F} \approx 1$$.
+
+## Riešený príklad: napätie na šikmej rovine
+
+V bode telesa je daný tenzor napätia
+
+$$
+\boldsymbol{\sigma} =
+\begin{pmatrix}
+90 & 30 & 0 \\
+30 & 60 & 0 \\
+0 & 0 & 30
+\end{pmatrix}\ \text{MPa}
+$$
+
+Úlohou je určiť normálové a šmykové napätie na rovine, v ktorej ležia vektory $$\mathbf{a}=(1,0,1)$$ a $$\mathbf{b}=(0,2,1)$$.
+
+### Krok 1: jednotková normála
+
+Normála tejto roviny je vypočítaná v kapitole Vektory:
+
+$$
+\mathbf{n}=\mathbf{a}\times\mathbf{b}=(-2,-1,2), \qquad |\mathbf{n}|=\sqrt{4+1+4}=3
+$$
+
+$$
+\hat{\mathbf{n}}=\tfrac{1}{3}(-2,-1,2)
+$$
+
+### Krok 2: vektor napätia
+
+$$
+\mathbf{t} = \boldsymbol{\sigma}\,\hat{\mathbf{n}} =
+\frac{1}{3}
+\begin{pmatrix}
+90\cdot(-2) + 30\cdot(-1) + 0\cdot2 \\
+30\cdot(-2) + 60\cdot(-1) + 0\cdot2 \\
+0\cdot(-2) + 0\cdot(-1) + 30\cdot2
+\end{pmatrix}
+=
+\begin{pmatrix} -70 \\ -40 \\ 20 \end{pmatrix}\ \text{MPa}
+$$
+
+### Krok 3: normálové napätie
+
+$$
+\sigma_n = \mathbf{t}\cdot\hat{\mathbf{n}} = \frac{(-70)(-2) + (-40)(-1) + 20\cdot2}{3} = \frac{220}{3} \approx 73{,}3\ \text{MPa}
+$$
+
+### Krok 4: šmykové napätie
+
+$$
+|\mathbf{t}|^2 = 70^2 + 40^2 + 20^2 = 6900\ \text{MPa}^2
+$$
+
+$$
+\tau = \sqrt{|\mathbf{t}|^2 - \sigma_n^2} = \sqrt{6900 - \left(\tfrac{220}{3}\right)^2} \approx 39{,}0\ \text{MPa}
+$$
+
+### Interpretácia
+
+Normálové napätie je kladné, na rovinu teda pôsobí ťah. Šmykové napätie nie je nulové, preto táto rovina nie je hlavnou rovinou.
+
+## Typické chyby
+
+- stotožňovanie tenzora s maticou jeho zložiek,
+- použitie normály, ktorá nie je jednotková, vo vzťahu $$\mathbf{t} = \boldsymbol{\sigma}\,\hat{\mathbf{n}}$$,
+- zámena vektora napätia $$\mathbf{t}$$ s normálovým napätím $$\sigma_n$$,
+- zámena sčítacieho a voľného indexu.
+
+## Zhrnutie
+
+1. Rád tenzora je počet indexov potrebných na označenie jeho zložky.
+2. Matica obsahuje zložky tenzora v konkrétnej súradnicovej sústave.
+3. Tenzor napätia je symetrický a má šesť nezávislých zložiek.
+4. Napätie na rovine s jednotkovou normálou určuje vzťah $$\mathbf{t} = \boldsymbol{\sigma}\,\hat{\mathbf{n}}$$.
+5. Cez opakovaný index sa podľa Einsteinovej konvencie sčítava.
+6. Vlastné čísla tenzora napätia sú hlavné napätia.

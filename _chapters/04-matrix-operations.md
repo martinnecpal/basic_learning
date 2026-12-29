@@ -3,53 +3,55 @@ title: Matice
 slug: Matice
 order: 2
 summary: >-
-  Tento dokument nadväzuje na časť o vektoroch v 3D a rozvíja pojem matice a lineárneho zobrazenia
-  ako ďalší krok smerom k tenzorom napätia a deformácie.
+  Čo je matica a lineárne zobrazenie, ako sa s maticami počíta a prečo sú
+  vlastné čísla a vlastné vektory základom pre hlavné napätia.
 mathjax: true
 sections:
-  - id: ciele-učenia
-    title: Ciele učenia
-  - id: 1-matica-ako-usporiadané-pole-čísel
+  - id: ciele-kapitoly
+    title: Ciele kapitoly
+  - id: matica-ako-usporiadané-pole-čísel
     title: Matica ako usporiadané pole čísel
-  - id: 2-lineárne-zobrazenie
+  - id: lineárne-zobrazenie
     title: Lineárne zobrazenie
-  - id: 3-násobenie-matice-vektorom
+  - id: násobenie-matice-vektorom
     title: Násobenie matice vektorom
-  - id: 4-typy-lineárnych-máp-v-3d
-    title: Typy lineárnych máp v 3D
-  - id: 5-symetrická-matica
+  - id: násobenie-matíc
+    title: Násobenie matíc
+  - id: transponovaná-matica
+    title: Transponovaná matica
+  - id: determinant-a-inverzná-matica
+    title: Determinant a inverzná matica
+  - id: typy-lineárnych-zobrazení-v-3d
+    title: Typy lineárnych zobrazení v 3D
+  - id: symetrická-matica
     title: Symetrická matica
-  - id: 6-vlastné-čísla-a-vlastné-vektory
+  - id: vlastné-čísla-a-vlastné-vektory
     title: Vlastné čísla a vlastné vektory
-  - id: 7-komplexný-príklad--kombinácia-škálovania-a-rotácie
-    title: Komplexný príklad – kombinácia škálovania a rotácie
-  - id: 8-komplexný-príklad--symetrická-matica
-    title: Komplexný príklad – symetrická matica
-  - id: 9-čo-si-bezpodmienečne-pamätať
-    title: Čo si bezpodmienečne pamätať
+  - id: riešený-príklad-škálovanie-a-rotácia
+    title: "Riešený príklad: škálovanie a rotácia"
+  - id: riešený-príklad-symetrická-matica
+    title: "Riešený príklad: symetrická matica"
+  - id: typické-chyby
+    title: Typické chyby
+  - id: zhrnutie
+    title: Zhrnutie
 ---
-# Matice a lineárne zobrazenia v 3D – študijný text
+Kapitola nadväzuje na [Vektory]({{ '/chapters/vektory/' | relative_url }}) a vysvetľuje, ako matice opisujú zmenu vektorov v priestore. Na jej poznatkoch stojí kapitola [Tenzory]({{ '/chapters/tenzory/' | relative_url }}).
 
-Tento dokument nadväzuje na časť o vektoroch v 3D a rozvíja pojem matice a lineárneho zobrazenia
-ako ďalší krok smerom k tenzorom napätia a deformácie.
+## Ciele kapitoly
 
-## Ciele učenia
+Cieľom kapitoly je:
 
-Po preštudovaní tejto kapitoly by si mal vedieť:
+- pochopiť, čo je matica a čo je lineárne zobrazenie,
+- vedieť násobiť maticu vektorom aj maticou a poznať geometrický význam výsledku,
+- vedieť určiť transponovanú maticu, determinant a inverznú maticu,
+- rozlišovať škálovanie, rotáciu a šmyk,
+- rozumieť pojmom symetrická matica, vlastné číslo a vlastný vektor,
+- vidieť súvislosť s hlavnými napätiami a hlavnými smermi v mechanike kontinua.
 
-- čo je matica a čo je lineárne zobrazenie,
-- ako sa násobí matica vektorom a čo to znamená geometricky,
-- rozumieť rozdielu medzi škálovaním, rotáciou a šmykom,
-- chápať pojem symetrickej matice, vlastného čísla a vlastného vektora,
-- vidieť prepojenie na hlavné napätia a hlavné smery v mechanike kontinua.
+## Matica ako usporiadané pole čísel
 
----
-
-## 1. Matica ako usporiadané pole čísel
-
-Matica je usporiadané obdĺžnikové pole čísel zapísané v riadkoch a stĺpcoch.
-
-Príklad 3×3 matice:
+Matica je obdĺžnikové pole čísel usporiadaných do riadkov a stĺpcov. Matica 3×3 má tvar
 
 $$
 A = \begin{pmatrix}
@@ -59,47 +61,41 @@ A = \begin{pmatrix}
 \end{pmatrix}
 $$
 
-Každý prvok $$a_{ij}$$ je komponenta matice v $$i$$-tom riadku a $$j$$-tom stĺpci.
+Prvok $$a_{ij}$$ leží v $$i$$-tom riadku a $$j$$-tom stĺpci.
 
-V mechanike kontinua sa matice používajú ako reprezentácie lineárnych zobrazení na vektorovom
-priestore – typicky ako zápis tenzora (napätia, deformácie, tuhosti) v zvolenej báze.
+V mechanike kontinua sa maticami 3×3 zapisujú zložky tenzorov 2. rádu, napríklad tenzora napätia a tenzora deformácie, v zvolenej báze.
 
----
+## Lineárne zobrazenie
 
-## 2. Lineárne zobrazenie
-
-Lineárne zobrazenie je funkcia medzi dvoma vektorovými priestormi $$T : V \to W$$,
-ktorá spĺňa podmienku linearity:
+Lineárne zobrazenie $$L$$ priraďuje vektoru iný vektor a spĺňa podmienku linearity
 
 $$
-T(\alpha \mathbf{u} + \beta \mathbf{v}) = \alpha T(\mathbf{u}) + \beta T(\mathbf{v})
+L(\alpha \mathbf{u} + \beta \mathbf{v}) = \alpha L(\mathbf{u}) + \beta L(\mathbf{v})
 $$
 
-pre všetky vektory $$\mathbf{u}, \mathbf{v}$$ a skaláre $$\alpha, \beta$$.
+pre všetky vektory $$\mathbf{u}, \mathbf{v}$$ a skaláre $$\alpha, \beta$$. V tejto kapitole sú vzor aj obraz vektory v priestore $$\mathbb{R}^3$$.
 
-V našom kontexte pracujeme s $$V = W = \mathbb{R}^3$$.
-Typickými príkladmi lineárnych zobrazení v 3D sú:
+Typické lineárne zobrazenia v 3D sú:
 
-- rotácia okolo osi,
 - škálovanie v jednom alebo viacerých smeroch,
-- šmyk (shear).
+- rotácia okolo osi prechádzajúcej počiatkom,
+- šmyk.
 
-Každé lineárne zobrazenie možno v zvolenej báze zapísať maticou $$A$$, takže píšeme jednoducho:
+Každé lineárne zobrazenie možno v zvolenej báze zapísať maticou $$A$$:
 
 $$
-T(\mathbf{x}) = A \mathbf{x}
+L(\mathbf{x}) = A \mathbf{x}
 $$
 
-Matica je teda len konkrétny zápis operátora v zvolenej súradnicovej sústave.
+Matica je teda zápis zobrazenia v konkrétnej súradnicovej sústave. V inej báze má to isté zobrazenie vo všeobecnosti inú maticu.
 
----
+## Násobenie matice vektorom
 
-## 3. Násobenie matice vektorom
+Pri násobení maticou sa vektor chápe ako stĺpec. V texte sa pre úsporu miesta zapisuje do riadka, napríklad $$\mathbf{x} = (x_1, x_2, x_3)$$.
 
-Nech \(A\) je matica 3×3 a \(\mathbf{x} = (x_1, x_2, x_3)\) vektor.
-Obraz \(\mathbf{y} = A\mathbf{x}\) je definovaný ako:
+Obraz $$\mathbf{y} = A\mathbf{x}$$ je definovaný ako
 
-\[
+$$
 \mathbf{y} =
 \begin{pmatrix}
 y_1 \\
@@ -112,28 +108,26 @@ y_3
  a_{21}x_1 + a_{22}x_2 + a_{23}x_3 \\
  a_{31}x_1 + a_{32}x_2 + a_{33}x_3
 \end{pmatrix}
-\]
+$$
 
-Každá zložka výsledného vektora je lineárna kombinácia zložiek pôvodného vektora.
+Každá zložka výsledku je skalárny súčin príslušného riadka matice s vektorom $$\mathbf{x}$$.
 
-### Príklad
+Príklad pre
 
-Nech
-
-\[
+$$
 A =
 \begin{pmatrix}
  2 & 0 & 0 \\
  0 & 1 & 0 \\
  0 & 0 & 1
 \end{pmatrix},
-\quad
+\qquad
 \mathbf{x} = (1,2,3)
-\]
+$$
 
-Potom
+Platí
 
-\[
+$$
 A\mathbf{x} =
 \begin{pmatrix}
  2\cdot1 + 0\cdot2 + 0\cdot3 \\
@@ -141,224 +135,273 @@ A\mathbf{x} =
  0\cdot1 + 0\cdot2 + 1\cdot3
 \end{pmatrix}
 =
-(2,2,3)
-\]
+\begin{pmatrix} 2 \\ 2 \\ 3 \end{pmatrix}
+$$
 
-Interpretácia: x-zložka vektora sa zdvojnásobila, y a z zostali rovnaké.
+Zložka x sa zdvojnásobila, zložky y a z zostali rovnaké.
 
 ### Geometrický význam
 
-Matica „zoberie“ vektor a zmení ho – natiahne, otočí, zdeformuje.
-V mechanike to znamená napríklad:
+Matica môže vektor natiahnuť, skrátiť, otočiť alebo skosiť. V mechanike napríklad:
 
-- zmena posunu na lokálnu deformáciu (tenzor deformácie),
-- z menu normály na trakčný vektor (tenzor napätia).
+- tenzor napätia priradí normále plochy vektor napätia na tejto ploche,
+- deformačný gradient priradí malému úseku materiálu jeho smer a dĺžku po deformácii.
 
----
+## Násobenie matíc
 
-## 4. Typy lineárnych máp v 3D
+Súčin $$C = AB$$ má prvky
 
-### 4.1 Škálovanie (scaling)
+$$
+c_{ij} = a_{i1}b_{1j} + a_{i2}b_{2j} + a_{i3}b_{3j}
+$$
+
+Prvok $$c_{ij}$$ je teda skalárny súčin $$i$$-teho riadka matice $$A$$ a $$j$$-teho stĺpca matice $$B$$.
+
+Geometricky súčin znamená skladanie zobrazení. Keďže $$(AB)\mathbf{x} = A(B\mathbf{x})$$, ako prvé pôsobí zobrazenie $$B$$, ktoré stojí bližšie k vektoru.
+
+### Záleží na poradí
+
+Vo všeobecnosti $$AB \neq BA$$. Príkladom je rotácia $$R$$ o 90° okolo osi z a škálovanie $$D$$, ktoré zdvojnásobí zložku x:
+
+$$
+R = \begin{pmatrix} 0 & -1 & 0 \\ 1 & 0 & 0 \\ 0 & 0 & 1 \end{pmatrix},
+\qquad
+D = \begin{pmatrix} 2 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{pmatrix}
+$$
+
+$$
+RD = \begin{pmatrix} 0 & -1 & 0 \\ 2 & 0 & 0 \\ 0 & 0 & 1 \end{pmatrix},
+\qquad
+DR = \begin{pmatrix} 0 & -2 & 0 \\ 1 & 0 & 0 \\ 0 & 0 & 1 \end{pmatrix}
+$$
+
+Natiahnuť a potom otočiť nie je to isté ako otočiť a potom natiahnuť.
+
+## Transponovaná matica
+
+Transponovaná matica $$A^T$$ vznikne výmenou riadkov a stĺpcov:
+
+$$
+(A^T)_{ij} = a_{ji}
+$$
+
+Príklad:
+
+$$
+A = \begin{pmatrix} 1 & 2 & 3 \\ 4 & 5 & 6 \\ 7 & 8 & 9 \end{pmatrix}
+\quad\Rightarrow\quad
+A^T = \begin{pmatrix} 1 & 4 & 7 \\ 2 & 5 & 8 \\ 3 & 6 & 9 \end{pmatrix}
+$$
+
+Pri transponovaní súčinu sa poradie obráti: $$(AB)^T = B^T A^T$$.
+
+## Determinant a inverzná matica
+
+### Determinant
+
+Determinant matice 3×3 sa vypočíta rozvojom podľa prvého riadka:
+
+$$
+\det A = a_{11}(a_{22}a_{33}-a_{23}a_{32}) - a_{12}(a_{21}a_{33}-a_{23}a_{31}) + a_{13}(a_{21}a_{32}-a_{22}a_{31})
+$$
+
+Jeho absolútna hodnota udáva, koľkokrát zobrazenie zväčší objem. Ak je determinant nulový, zobrazenie „sploští“ priestor do roviny, priamky alebo bodu.
+
+Príklad:
+
+$$
+S = \begin{pmatrix} 4 & 1 & 0 \\ 1 & 3 & 0 \\ 0 & 0 & 2 \end{pmatrix},
+\qquad
+\det S = 4\cdot(3\cdot2-0) - 1\cdot(1\cdot2-0) + 0 = 22
+$$
+
+### Inverzná matica
+
+Inverzná matica $$A^{-1}$$ vráti pôsobenie matice $$A$$ späť:
+
+$$
+A^{-1}A = AA^{-1} = I
+$$
+
+kde $$I$$ je jednotková matica. Inverzná matica existuje práve vtedy, keď $$\det A \neq 0$$. Sústava rovníc $$A\mathbf{x} = \mathbf{b}$$ má potom jediné riešenie $$\mathbf{x} = A^{-1}\mathbf{b}$$.
+
+Pre maticu $$S$$ z predchádzajúceho príkladu platí
+
+$$
+S^{-1} = \begin{pmatrix} 3/11 & -1/11 & 0 \\ -1/11 & 4/11 & 0 \\ 0 & 0 & 1/2 \end{pmatrix}
+$$
+
+Správnosť možno overiť vynásobením $$S^{-1}S = I$$.
+
+## Typy lineárnych zobrazení v 3D
+
+### Škálovanie
 
 Diagonálna matica
 
-\[
+$$
 D =
 \begin{pmatrix}
  d_1 & 0 & 0 \\
  0 & d_2 & 0 \\
  0 & 0 & d_3
 \end{pmatrix}
-\]
+$$
 
-vykoná škálovanie v jednotlivých osiach:
+škáluje priestor v smeroch jednotlivých osí:
 
-\[
-D(x,y,z) = (d_1 x, d_2 y, d_3 z)
-\]
+$$
+D\mathbf{x} = (d_1 x,\ d_2 y,\ d_3 z)
+$$
 
-Ak \(d_1, d_2, d_3 > 1\), priestor sa „nafúkne“, ak sú medzi 0 a 1, „stlačí“ sa.
+Ak je koeficient väčší ako 1, priestor sa v danom smere natiahne. Ak leží medzi 0 a 1, priestor sa v tomto smere stlačí.
 
-### Príklad
+Príklad pre $$d_1 = 2$$, $$d_2 = 1$$, $$d_3 = 0{,}5$$ a $$\mathbf{x} = (1,2,2)$$:
 
-Nech
-
-\[
-D = \mathrm{diag}(2,1,0.5),
-\quad
-\mathbf{x} = (1,2,2)
-\]
-
-Potom
-
-\[
+$$
 D\mathbf{x} = (2,2,1)
-\]
+$$
 
-X-zložka je dvojnásobná, y-sa nezmenila, z je polovičná.
+Zložka x je dvojnásobná, zložka y sa nezmenila a zložka z je polovičná.
 
-### Prepojenie na mechaniku
+V mechanike takto vyzerá deformácia bez šmyku: koeficienty $$d_1, d_2, d_3$$ sú pomery konečnej a pôvodnej dĺžky v smeroch osí.
 
-Takéto škálovanie je analóg k materiálu, ktorý má rozdielnu tuhosť
-v rôznych smeroch – natiahne sa viac v jednom smere, menej v inom.
+### Rotácia
 
----
+Rotáciu okolo osi z o uhol $$\varphi$$ opisuje matica
 
-### 4.2 Rotácia (rotation)
-
-Rotačná matica okolo osi z:
-
-\[
+$$
 R_z(\varphi) =
 \begin{pmatrix}
  \cos\varphi & -\sin\varphi & 0 \\
  \sin\varphi & \cos\varphi & 0 \\
  0 & 0 & 1
 \end{pmatrix}
-\]
+$$
 
-Vlastnosti:
+Táto matica:
 
-- zachová dĺžku vektora (ortogonálna matica),
-- otočí vektor v rovine \(x-y\) o uhol \(\varphi\),
-- z-zložka ostáva nezmenená.
+- zachováva dĺžky vektorov aj uhly medzi nimi,
+- otočí priemet vektora do roviny xy o uhol $$\varphi$$,
+- nemení zložku z.
 
-Platí:
+Rotačná matica je ortogonálna, preto sa jej inverzná matica rovná transponovanej:
 
-\[
-R_z^T R_z = I, \quad R_z^{-1} = R_z^T
-\]
+$$
+R_z^T R_z = I, \qquad R_z^{-1} = R_z^T
+$$
 
-### Príklad
+Príklad pre $$\varphi = 90^\circ$$ a $$\mathbf{x} = (1,0,0)$$:
 
-Nech \(\varphi = 90^\circ\), \(\mathbf{x} = (1,0,0)\).
-Potom
+$$
+R_z(90^\circ)\,\mathbf{x} = (0,1,0)
+$$
 
-\[
-R_z(90^\circ)\mathbf{x} = (0,1,0)
-\]
+### Šmyk
 
----
+Šmyk v rovine xy opisuje napríklad matica
 
-### 4.3 Šmyk (shear)
-
-Šmyková matica napríklad v rovine \(x-y\):
-
-\[
+$$
 H =
 \begin{pmatrix}
  1 & k & 0 \\
  0 & 1 & 0 \\
  0 & 0 & 1
 \end{pmatrix}
-\]
+$$
 
-Transformuje vektor
+Vektor sa zmení takto:
 
-\[
-H(x,y,z) = (x + k y, y, z)
-\]
+$$
+H\mathbf{x} = (x + k y,\ y,\ z)
+$$
 
-Ak máš mriežku štvorcov, po pôsobení šmyku sa zmení na kosoštvorce.
-Dĺžky a uhly sa môžu meniť, ale „paralelné“ línie ostávajú paralelné.
+Štvorcová mriežka sa šmykom zmení na mriežku z kosodĺžnikov. Dĺžky a uhly sa môžu meniť, ale rovnobežné priamky zostanú rovnobežné. Keďže $$\det H = 1$$, objem sa nemení.
 
----
+## Symetrická matica
 
-## 5. Symetrická matica
+Matica $$A$$ je symetrická, ak platí
 
-Matica \(A\) je symetrická, ak platí
+$$
+A^T = A, \qquad \text{t. j.} \qquad a_{ij} = a_{ji}
+$$
 
-\[
-A^T = A
-\quad \text{t.j.} \quad
-a_{ij} = a_{ji}
-\]
-
-Toto znamená, že prvky nad diagonálou a pod diagonálou sú rovnaké.
+Prvky súmerné podľa hlavnej diagonály sú teda rovnaké.
 
 ### Prečo sú symetrické matice dôležité
 
-- Tenzor napätia (Cauchyho napätie) je symetrický – z rovnováhy momentov.
-- Tenzor malých deformácií je symetrický – odfiltrovali sme rotáciu.
+- Cauchyho tenzor napätia je symetrický, čo vyplýva z rovnováhy momentov.
+- Tenzor malých deformácií je symetrický, pretože neobsahuje rotáciu.
 
-Na symetrické matice sa vzťahuje silný výsledok (Spektrálna veta):
+Pre reálne symetrické matice platí spektrálna veta:
 
 - všetky vlastné čísla sú reálne,
-- existuje ortogonálna báza vlastných vektorov (vlastné smery sú navzájom kolmé).
+- existuje báza z navzájom kolmých vlastných vektorov.
 
-To umožňuje „diagonalizovať“ tenzor napätia – prejsť do sústavy, kde matica
-má len diagonálne prvky a šmykové zložky sú nulové. Tieto diagonálne prvky sú
-hlavné napätia.
+Tenzor napätia preto možno vyjadriť v sústave, v ktorej má jeho matica nenulové prvky iba na diagonále a šmykové zložky sú nulové. Diagonálne prvky sú vtedy hlavné napätia.
 
----
+## Vlastné čísla a vlastné vektory
 
-## 6. Vlastné čísla a vlastné vektory
+Vlastný vektor $$\mathbf{v} \neq \mathbf{0}$$ a vlastné číslo $$\lambda$$ matice $$A$$ spĺňajú rovnicu
 
-Vlastný vektor \(\mathbf{v} \neq \mathbf{0}\) a vlastné číslo \(\lambda\) matice \(A\) spĺňajú:
-
-\[
+$$
 A\mathbf{v} = \lambda \mathbf{v}
-\]
+$$
 
-Význam:
+Vlastný vektor teda pri zobrazení zostane na tej istej priamke:
 
-- vektor \(\mathbf{v}\) sa pri pôsobení \(A\) nemení smerovo,
-- mení sa len jeho dĺžka (je naškálovaný faktorom \(\lambda\)).
+- jeho dĺžka sa zmení $$\lvert\lambda\rvert$$-krát,
+- ak je $$\lambda$$ záporné, jeho orientácia sa obráti.
 
-Pri symetrických maticiach:
+Vlastné čísla sú riešeniami charakteristickej rovnice
 
-- všetky \(\lambda\) sú reálne,
-- príslušné vlastné vektory sú navzájom kolmé,
-- vlastné vektory tvoria bázu priestoru, takže každé napätie
-  sa dá zapísať v „hlavnej“ báze.
+$$
+\det(A - \lambda I) = 0
+$$
 
-### Prepojenie na tenzor napätia
+### Súvislosť s tenzorom napätia
 
-Ak \(\boldsymbol{\sigma}\) je matica komponent tenzora napätia:
+Ak je $$\boldsymbol{\sigma}$$ matica zložiek tenzora napätia, potom:
 
-- jej vlastné čísla \(\sigma_1, \sigma_2, \sigma_3\) sú hlavné napätia,
-- vlastné vektory \(\mathbf{n}_1, \mathbf{n}_2, \mathbf{n}_3\) sú hlavné smery,
-- roviny kolmého na tieto smery sú hlavné roviny, na ktorých je šmykové napätie nulové.
+- vlastné čísla $$\sigma_1, \sigma_2, \sigma_3$$ sú hlavné napätia,
+- vlastné vektory $$\mathbf{n}_1, \mathbf{n}_2, \mathbf{n}_3$$ určujú hlavné smery,
+- roviny kolmé na hlavné smery sú hlavné roviny, na ktorých je šmykové napätie nulové.
 
----
+## Riešený príklad: škálovanie a rotácia
 
-## 7. Komplexný príklad – kombinácia škálovania a rotácie
+Daný je vektor $$\mathbf{x} = (1,2,0)$$ a matice
 
-Majme vektor \(\mathbf{x} = (1,2,0)\) a matice
-
-\[
-D = \mathrm{diag}(2,1,1), \quad
+$$
+D =
+\begin{pmatrix}
+ 2 & 0 & 0 \\
+ 0 & 1 & 0 \\
+ 0 & 0 & 1
+\end{pmatrix},
+\qquad
 R_z(30^\circ) =
 \begin{pmatrix}
- \cos 30^\circ & -\sin 30^\circ & 0 \\
- \sin 30^\circ & \cos 30^\circ & 0 \\
+ \sqrt{3}/2 & -1/2 & 0 \\
+ 1/2 & \sqrt{3}/2 & 0 \\
  0 & 0 & 1
 \end{pmatrix}
-\]
+$$
 
-Definujme \(A = R_z(30^\circ) D\).
+Úlohou je určiť obraz vektora pri zobrazení $$A = R_z(30^\circ)\,D$$.
 
-### Výpočet
+### Krok 1: škálovanie
 
-1. Škálovanie:
+$$
+\mathbf{y} = D\mathbf{x} = (2\cdot1,\ 1\cdot2,\ 1\cdot0) = (2,2,0)
+$$
 
-\[
-\mathbf{y} = D\mathbf{x} = (2\cdot1, 1\cdot2, 1\cdot0) = (2,2,0)
-\]
+### Krok 2: rotácia
 
-2. Rotácia:
-
-\[
-\mathbf{z} = R_z(30^\circ)\mathbf{y}
-\]
-
-Po dosadení \(\cos 30^\circ = \sqrt{3}/2\), \(\sin 30^\circ = 1/2\):
-
-\[
-\mathbf{z} =
+$$
+\mathbf{z} = R_z(30^\circ)\,\mathbf{y} =
 \begin{pmatrix}
- \sqrt{3}/2\cdot2 - 1/2\cdot2 \\
- 1/2\cdot2 + \sqrt{3}/2\cdot2 \\
+ \frac{\sqrt{3}}{2}\cdot2 - \frac{1}{2}\cdot2 \\
+ \frac{1}{2}\cdot2 + \frac{\sqrt{3}}{2}\cdot2 \\
  0
 \end{pmatrix}
 =
@@ -367,60 +410,78 @@ Po dosadení \(\cos 30^\circ = \sqrt{3}/2\), \(\sin 30^\circ = 1/2\):
  1 + \sqrt{3} \\
  0
 \end{pmatrix}
-\]
+\approx
+\begin{pmatrix}
+ 0{,}73 \\
+ 2{,}73 \\
+ 0
+\end{pmatrix}
+$$
 
-Interpretácia:
+### Interpretácia
 
-- najprv sme vektor natiahli v smere x,
-- potom sme celý výsledok otočili.
+Vektor sa najprv natiahol v smere osi x a výsledok sa potom otočil o 30° okolo osi z. Rotácia nezmenila dĺžku: vektory $$\mathbf{y}$$ aj $$\mathbf{z}$$ majú dĺžku $$\sqrt{8}$$.
 
----
+## Riešený príklad: symetrická matica
 
-## 8. Komplexný príklad – symetrická matica
+Úlohou je určiť vlastné čísla a vlastné vektory matice
 
-Uvažujme symetrickú maticu
-
-\[
+$$
 S =
 \begin{pmatrix}
  4 & 1 & 0 \\
  1 & 3 & 0 \\
  0 & 0 & 2
 \end{pmatrix}
-\]
+$$
 
-Úloha:
+### Krok 1: charakteristická rovnica
 
-1. nájsť vlastné čísla \(\lambda_i\),
-2. nájsť vlastné vektory \(\mathbf{v}_i\),
-3. interpretovať výsledok.
+$$
+\det(S - \lambda I) = (2-\lambda)\left[(4-\lambda)(3-\lambda) - 1\right] = (2-\lambda)(\lambda^2 - 7\lambda + 11) = 0
+$$
 
-### Postup (náčrt)
+### Krok 2: vlastné čísla
 
-- vypočítaš \(\det(S - \lambda I) = 0\),
-- dostaneš kubickú rovnicu v \(\lambda\), ktorá má tri reálne korene,
-- pre každý \(\lambda_i\) riešiš systém \((S - \lambda_i I)\mathbf{v}_i = \mathbf{0}\),
-- výsledné vlastné vektory sú navzájom kolmé.
+$$
+\lambda_1 = \frac{7+\sqrt{5}}{2} \approx 4{,}62, \qquad
+\lambda_2 = \frac{7-\sqrt{5}}{2} \approx 2{,}38, \qquad
+\lambda_3 = 2
+$$
 
-Interpretácia v mechanike:
+Kontrola: súčet vlastných čísel je 9, čo je súčet diagonálnych prvkov. Ich súčin je 22, čo je determinant matice $$S$$.
 
-- smery \(\mathbf{v}_i\) sú „čisté“ smery ťahu/tlaku bez šmyku,
-- hodnoty \(\lambda_i\) sú intenzity napätí v týchto smeroch.
+### Krok 3: vlastné vektory
 
----
+Pre každé vlastné číslo sa rieši sústava $$(S - \lambda_i I)\,\mathbf{v}_i = \mathbf{0}$$. Pre $$\lambda_1$$ a $$\lambda_2$$ vyplýva z prvého riadka $$v_y = (\lambda_i - 4)\,v_x$$, a teda
 
-## 9. Čo si bezpodmienečne pamätať
+$$
+\mathbf{v}_1 \approx (1;\ 0{,}618;\ 0), \qquad
+\mathbf{v}_2 \approx (1;\ -1{,}618;\ 0), \qquad
+\mathbf{v}_3 = (0;\ 0;\ 1)
+$$
 
-Zhrnutie kľúčových bodov:
+Vektory sú navzájom kolmé, napríklad $$\mathbf{v}_1\cdot\mathbf{v}_2 \approx 1 - 1 = 0$$.
 
-1. Matica je reprezentácia lineárneho zobrazenia v zvolenej báze.
-2. Násobenie matice vektorom \(A\mathbf{x}\) vždy dáva nový vektor – obraz pôvodného vektora.
-3. Diagonálne matice reprezentujú škálovanie v jednotlivých osiach.
-4. Rotačné matice sú ortogonálne (\(R^T R = I\)) a zachovávajú dĺžku vektora.
-5. Symetrické matice majú reálne vlastné čísla a ortogonálne vlastné vektory.
-6. Tenzor napätia v mechanike je práve takáto symetrická 3×3 matica;
-   jeho vlastné čísla sú hlavné napätia, vlastné vektory sú hlavné smery.
-7. Bez pochopenia týchto bodov je ďalšia práca s tenzormi (napätie, deformácia, konštitutívne zákony)
-   oveľa ťažšia. Ak sú jasné, tenzorový aparát je len prirodzené rozšírenie týchto myšlienok.
+### Interpretácia v mechanike
 
----
+Ak by matica $$S$$ opisovala napätie, vlastné vektory by určovali hlavné smery, v ktorých pôsobí iba ťah alebo tlak bez šmyku. Vlastné čísla by boli hlavné napätia. Všetky sú kladné, takže by išlo o ťah vo všetkých troch smeroch.
+
+## Typické chyby
+
+- zámena poradia pri násobení matíc,
+- zámena riadkov a stĺpcov pri násobení matice vektorom,
+- predpoklad, že inverzná matica existuje vždy,
+- použitie vzťahu $$A^{-1} = A^T$$ pre maticu, ktorá nie je ortogonálna,
+- považovanie nulového vektora za vlastný vektor.
+
+## Zhrnutie
+
+1. Matica je zápis lineárneho zobrazenia v zvolenej báze.
+2. Súčin $$A\mathbf{x}$$ je obraz vektora $$\mathbf{x}$$ a súčin matíc znamená skladanie zobrazení.
+3. Pri násobení matíc záleží na poradí.
+4. Inverzná matica existuje iba pri nenulovom determinante.
+5. Diagonálna matica opisuje škálovanie v smeroch osí.
+6. Rotačná matica je ortogonálna a zachováva dĺžky.
+7. Symetrická matica má reálne vlastné čísla a navzájom kolmé vlastné smery.
+8. Vlastné čísla tenzora napätia sú hlavné napätia, vlastné vektory určujú hlavné smery.

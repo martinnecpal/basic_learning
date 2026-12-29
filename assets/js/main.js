@@ -95,7 +95,7 @@
   }
   if (openBtn) {
     openBtn.setAttribute("aria-expanded", startCollapsed ? "false" : "true");
-    openBtn.setAttribute("aria-label", startCollapsed ? "Show menu" : "Hide menu");
+    openBtn.setAttribute("aria-label", startCollapsed ? "Zobraziť menu" : "Skryť menu");
   }
 
   function openSidebar() {
@@ -107,7 +107,7 @@
     }
     if (openBtn) {
       openBtn.setAttribute("aria-expanded", "true");
-      openBtn.setAttribute("aria-label", "Hide menu");
+      openBtn.setAttribute("aria-label", "Skryť menu");
     }
   }
   function closeSidebar() {
@@ -119,7 +119,7 @@
     }
     if (openBtn) {
       openBtn.setAttribute("aria-expanded", "false");
-      openBtn.setAttribute("aria-label", "Show menu");
+      openBtn.setAttribute("aria-label", "Zobraziť menu");
     }
   }
   function toggleSidebar() {
