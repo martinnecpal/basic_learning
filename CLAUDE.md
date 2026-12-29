@@ -37,7 +37,7 @@ There are no tests or linters. Verify a change by building and checking the affe
 
 - Chapters link to them with `{:.interactive-cta target="_blank" rel="noopener"}`; each page has a hardcoded back link to its chapter (`../../chapters/<slug>/`).
 - `toThree()` maps math coordinates (x, y, z) to three.js as (x, z, -y), so z points up and the system stays right-handed. Keep the minus sign: without it the scene is mirrored and the right-hand rule fails.
-- Start a new page by copying a `matrix-*` page.
+- Start a new page by copying a `matrix-*` or `tensor-*` page.
 
 **Presentations** (`assets/presentations/`) are standalone HTML slide decks. `_layouts/presentation.html` embeds one in an iframe when a chapter sets `layout: presentation` and `embed: /assets/presentations/<file>.html`. No chapter currently uses this layout.
 

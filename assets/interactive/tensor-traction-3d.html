@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Napätie na rovine — interaktívna vizualizácia</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📐</text></svg>">
+<script>
+  // Match the theme the user chose on the main site (localStorage is shared, same origin).
+  (function () {
+    var saved = localStorage.getItem('theme');
+    if (saved) document.documentElement.setAttribute('data-theme', saved);
+  })();
+</script>
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg-elevated: #f6f7f9;
+    --text: #1c1f24;
+    --text-muted: #5b6270;
+    --border: #e3e5e9;
+    --accent: #2b6cb0;
+    --accent-soft: #e8f0fb;
+    --shadow: 0 4px 16px rgba(20, 22, 30, 0.08);
+    --axis-x: #d9534f;
+    --axis-y: #3f9142;
+    --axis-z: #2b6cb0;
+    --vector-color: #a94bd1;
+    --hit-color: #1f9d6b;
+    --normal-color: #0f8f8f;
+    --shear-color: #e0701e;
+  }
+  :root[data-theme="dark"] {
+    --bg: #14161b;
+    --bg-elevated: #1b1e25;
+    --text: #e7e9ee;
+    --text-muted: #9aa2b1;
+    --border: #2a2e37;
+    --accent: #6ea8e8;
+    --accent-soft: #1e2a3d;
+    --shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #14161b;
+      --bg-elevated: #1b1e25;
+      --text: #e7e9ee;
+      --text-muted: #9aa2b1;
+      --border: #2a2e37;
+      --accent: #6ea8e8;
+      --accent-soft: #1e2a3d;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .app { position: relative; width: 100vw; height: 100vh; }
+  #scene { position: absolute; inset: 0; }
+  #labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+
+  header {
+    position: absolute; top: 0; left: 0; right: 0; z-index: 10;
+    display: flex; align-items: center; justify-content: space-between; gap: 0.6rem;
+    padding: 0.7rem 1rem;
+    background: linear-gradient(to bottom, var(--bg) 0%, transparent 100%);
+    pointer-events: none;
+  }
+  header a, header .title, header button { pointer-events: auto; }
+  .back-link {
+    flex-shrink: 0;
+    color: var(--text-muted); text-decoration: none; font-size: 0.85rem;
+    background: var(--bg-elevated); border: 1px solid var(--border);
+    padding: 0.35rem 0.7rem; border-radius: 20px;
+  }
+  .back-link:hover { color: var(--accent); border-color: var(--accent); }
+  .title {
+    font-size: 0.95rem; font-weight: 600; text-align: right;
+    min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  }
+  .title small { display: block; font-weight: 400; color: var(--text-muted); font-size: 0.72rem; }
+
+  #panel-toggle {
+    display: none;
+    flex-shrink: 0;
+    background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text);
+    border-radius: 20px; padding: 0.35rem 0.8rem; font-size: 0.85rem; cursor: pointer;
+    pointer-events: auto;
+  }
+
+  aside#panel {
+    position: absolute; top: 3.2rem; right: 1rem; z-index: 10;
+    width: 268px; max-height: calc(100vh - 4.4rem); overflow-y: auto;
+    background: var(--bg-elevated); border: 1px solid var(--border);
+    border-radius: 14px; box-shadow: var(--shadow);
+    padding: 0.9rem 1rem 1.1rem;
+    font-size: 0.85rem;
+  }
+  aside#panel h2 {
+    margin: 0 0 0.6rem; font-size: 0.78rem; text-transform: uppercase;
+    letter-spacing: 0.04em; color: var(--text-muted); font-weight: 700;
+  }
+  .row { display: flex; align-items: center; gap: 0.5rem; margin: 0.35rem 0; }
+  .row label { flex: 0 0 1.1rem; font-weight: 700; }
+  .row.x label { color: var(--axis-x); }
+  .row.y label { color: var(--axis-y); }
+  .row.z label { color: var(--axis-z); }
+  .row input[type="range"] { flex: 1; }
+  .row input[type="number"] {
+    width: 3.4rem; background: var(--bg); color: var(--text);
+    border: 1px solid var(--border); border-radius: 6px; padding: 0.15rem 0.3rem;
+    font-size: 0.85rem;
+  }
+
+  .presets { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.5rem 0 0.9rem; }
+  .presets button {
+    background: var(--bg); border: 1px solid var(--border); color: var(--text);
+    border-radius: 8px; padding: 0.3rem 0.5rem; font-size: 0.76rem; cursor: pointer;
+  }
+  .presets button:hover { border-color: var(--accent); color: var(--accent); }
+
+  .toggles { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 0.9rem; }
+  .toggles label { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; }
+
+  .stats { border-top: 1px solid var(--border); padding-top: 0.7rem; line-height: 1.55; }
+  .stats .k { color: var(--text-muted); }
+  .stats .formula { font-family: "Cambria Math", Cambria, Georgia, serif; }
+
+  #reset-view {
+    width: 100%; margin-top: 0.8rem;
+    background: var(--accent-soft); color: var(--accent); border: none;
+    border-radius: 8px; padding: 0.4rem 0.6rem; font-size: 0.8rem; cursor: pointer;
+    font-weight: 600;
+  }
+  #reset-view:hover { filter: brightness(0.95); }
+
+  footer {
+    position: absolute; bottom: 0.7rem; left: 50%; transform: translateX(-50%); z-index: 10;
+    color: var(--text-muted); font-size: 0.74rem; text-align: center;
+    background: var(--bg-elevated); border: 1px solid var(--border);
+    padding: 0.3rem 0.8rem; border-radius: 20px; white-space: nowrap;
+  }
+
+  .axis-label {
+    position: absolute; font-weight: 700; font-size: 0.85rem;
+    transform: translate(-50%, -50%);
+    text-shadow: 0 0 4px var(--bg), 0 0 4px var(--bg), 0 0 8px var(--bg);
+  }
+  .vec-label {
+    position: absolute; font-weight: 600; font-size: 0.8rem;
+    background: var(--bg-elevated); border: 1px solid var(--border);
+    padding: 0.1rem 0.4rem; border-radius: 6px;
+    transform: translate(8px, -50%);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 640px) {
+    #panel-toggle { display: block; }
+    .title small { display: none; }
+    aside#panel { display: none; width: calc(100vw - 2rem); right: 1rem; left: 1rem; }
+    aside#panel.is-open { display: block; }
+    footer { max-width: calc(100vw - 2rem); white-space: normal; }
+  }
+
+  .matrix { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.3rem; margin: 0.4rem 0 0.8rem; padding: 0 0.5rem; border-left: 2px solid var(--text-muted); border-right: 2px solid var(--text-muted); border-radius: 8px; }
+  .matrix input, .matrix span, .vec-inputs input {
+    width: 100%; min-width: 0; background: var(--bg); border: 1px solid var(--border); border-radius: 6px;
+    padding: 0.2rem; font-size: 0.85rem; text-align: center; color: var(--text);
+  }
+  .matrix > :nth-child(3n+1) { color: var(--axis-x); }
+  .matrix > :nth-child(3n+2) { color: var(--axis-y); }
+  .matrix > :nth-child(3n) { color: var(--axis-z); }
+  .vec-inputs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.3rem; margin: 0.4rem 0 0.8rem; }
+  .row input[type="range"] { min-width: 0; }
+  .row label.wide { flex: 0 0 auto; min-width: 1.4rem; white-space: nowrap; }
+  [data-for] { margin-bottom: 0.8rem; }
+  #stats { margin-bottom: 0.9rem; }
+  .row output { flex: 0 0 2.9rem; text-align: right; font-variant-numeric: tabular-nums; }
+  .presets button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .action { width: 100%; margin: 0.2rem 0 0.8rem; background: var(--accent-soft); color: var(--accent); border: none; border-radius: 8px; padding: 0.4rem 0.6rem; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+  .hint { color: var(--text-muted); font-size: 0.78rem; line-height: 1.4; margin: 0 0 0.8rem; }
+  .verdict { margin: 0 0 0.5rem; padding: 0.45rem 0.6rem; border-radius: 8px; border: 1px solid var(--border); }
+  .verdict.hit { border-color: var(--hit-color); color: var(--hit-color); font-weight: 700; }
+  aside#panel .row + h2 { margin-top: 0.8rem; }
+  .action:disabled { opacity: 0.5; cursor: not-allowed; }
+  .matrix > * { color: var(--shear-color) !important; }
+  .matrix > :nth-child(4n+1) { color: var(--normal-color) !important; font-weight: 700; }
+  .matrix span { font-variant-numeric: tabular-nums; }
+  .swatch { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 50%; margin-right: 0.3rem; vertical-align: -0.05rem; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div id="scene"></div>
+  <div id="labels"></div>
+
+  <header>
+    <a class="back-link" href="../../chapters/tenzory/">← Späť do kapitoly</a>
+    <span class="title">Napätie na rovine<small>interaktívna vizualizácia</small></span>
+    <button id="panel-toggle" aria-controls="panel" aria-expanded="false">Nastavenia</button>
+  </header>
+
+  <aside id="panel">
+    <h2>Tenzor napätia</h2>
+    <div class="presets" id="presets">
+      <button data-s="solved">Riešený príklad</button>
+      <button data-s="tension">Jednoosový ťah</button>
+      <button data-s="shear">Čistý šmyk</button>
+      <button data-s="pressure">Všestranný tlak</button>
+    </div>
+    <div class="matrix" id="matrix">
+      <input type="number" step="10" aria-label="σxx">
+      <input type="number" step="10" aria-label="σxy">
+      <input type="number" step="10" aria-label="σxz">
+      <input type="number" step="10" aria-label="σyx">
+      <input type="number" step="10" aria-label="σyy">
+      <input type="number" step="10" aria-label="σyz">
+      <input type="number" step="10" aria-label="σzx">
+      <input type="number" step="10" aria-label="σzy">
+      <input type="number" step="10" aria-label="σzz">
+    </div>
+    <p class="hint">Hodnoty σ sú v MPa a možno ich prepísať. Tenzor je symetrický, preto sa protiľahlé šmykové zložky menia spolu.</p>
+
+    <h2>Smer normály roviny</h2>
+      <div class="row"><label class="wide" for="az">v rovine xy</label><input type="range" id="az" min="-180" max="180" step="1" value="0"><output id="az-out"></output></div>
+      <div class="row"><label class="wide" for="el">sklon</label><input type="range" id="el" min="-90" max="90" step="1" value="0"><output id="el-out"></output></div>
+    <div class="presets" id="planes">
+      <button data-n="-2,-1,2">Rovina z príkladu</button>
+      <button data-n="1,0,0">kolmá na x</button>
+      <button data-n="0,1,0">kolmá na y</button>
+      <button data-n="0,0,1">kolmá na z</button>
+      <button data-p="0">Hlavná rovina σ₁</button>
+    </div>
+
+    <div class="verdict" id="verdict" aria-live="polite"></div>
+    <div class="stats" id="stats"></div>
+
+    <h2>Zobrazenie</h2>
+    <div class="toggles">
+      <label><input type="checkbox" id="show-parts" checked> Rozklad na σₙ a τ</label>
+      <label><input type="checkbox" id="show-surface"> Koncové body t pre všetky roviny</label>
+      <label><input type="checkbox" id="auto-rotate"> Automatická rotácia</label>
+    </div>
+
+    <button id="reset-view">Reset pohľadu</button>
+  </aside>
+
+  <footer>Rotácia: ťahanie ľavým tlačidlom · Zoom: koliesko myši · Posun: pravé tlačidlo</footer>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const $ = (id) => document.getElementById(id);
+const sceneEl = $('scene');
+const labelsEl = $('labels');
+const css = getComputedStyle(document.documentElement);
+const color = (name) => css.getPropertyValue(name).trim();
+const colorX = color('--axis-x');
+const colorY = color('--axis-y');
+const colorZ = color('--axis-z');
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+sceneEl.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.minDistance = 3;
+controls.maxDistance = 30;
+controls.autoRotateSpeed = 1.4;
+
+// Math (x, y, z) -> three.js (x, z, -y): z points up and the system stays
+// right-handed, so a positive rotation about z looks counter-clockwise from above.
+function toThree([x, y, z]) {
+  return new THREE.Vector3(x, z, -y);
+}
+
+// The same change of axes applied to a 3x3 matrix (rows in math coordinates).
+function toThreeMatrix(m) {
+  const col = (j, s = 1) => toThree([s * m[0][j], s * m[1][j], s * m[2][j]]);
+  return new THREE.Matrix4().makeBasis(col(0), col(2), col(1, -1));
+}
+
+const mul = (m, v) => m.map((r) => r[0] * v[0] + r[1] * v[1] + r[2] * v[2]);
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const norm = (v) => Math.sqrt(dot(v, v));
+
+function fmt(n) {
+  const r = Math.round(n * 100) / 100;
+  return Object.is(r, -0) ? '0' : r.toString().replace('.', ',').replace('-', '−');
+}
+const fmtVec = (v) => `(${v.map(fmt).join('; ')})`;
+
+function makeLine(points, lineColor, opacity, dashed = false) {
+  const geom = new THREE.BufferGeometry().setFromPoints(points);
+  const mat = dashed
+    ? new THREE.LineDashedMaterial({ color: lineColor, dashSize: 0.15, gapSize: 0.1, transparent: true, opacity })
+    : new THREE.LineBasicMaterial({ color: lineColor, transparent: true, opacity });
+  const line = new THREE.LineSegments(geom, mat);
+  if (dashed) line.computeLineDistances();
+  return line;
+}
+
+// --- HTML labels (projected each frame) ---
+const labels = [];
+function addLabel(text, className, labelColor) {
+  const el = document.createElement('div');
+  el.className = className;
+  el.textContent = text;
+  if (labelColor) el.style.color = labelColor;
+  labelsEl.appendChild(el);
+  const entry = { el, position: new THREE.Vector3() };
+  labels.push(entry);
+  return entry;
+}
+
+// --- Arrows are created once and only updated, so animation allocates nothing big ---
+const ORIGIN = new THREE.Vector3(0, 0, 0);
+function makeArrow(arrowColor) {
+  const arrow = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), ORIGIN, 1, arrowColor);
+  scene.add(arrow);
+  return arrow;
+}
+function setArrow(arrow, v, label) {
+  const tip = toThree(v);
+  const len = tip.length();
+  arrow.visible = len > 1e-6;
+  if (label) label.el.style.display = arrow.visible ? '' : 'none';
+  if (!arrow.visible) return;
+  arrow.setDirection(tip.clone().normalize());
+  arrow.setLength(len, Math.min(0.32, len * 0.25), Math.min(0.17, len * 0.14));
+  if (label) label.position.copy(tip);
+}
+
+// --- Axes and floor grid ---
+const AXIS_LEN = 4;
+[['x', [1, 0, 0], colorX], ['y', [0, 1, 0], colorY], ['z', [0, 0, 1], colorZ]].forEach(([name, dir, c]) => {
+  const d = toThree(dir);
+  scene.add(makeLine([d.clone().multiplyScalar(-AXIS_LEN * 0.6), d.clone().multiplyScalar(AXIS_LEN)], c, 0.55));
+  addLabel(name, 'axis-label', c).position.copy(d.multiplyScalar(AXIS_LEN + 0.35));
+});
+const grid = new THREE.GridHelper(AXIS_LEN * 2, AXIS_LEN * 2, 0x888888, 0x888888);
+grid.material.transparent = true;
+grid.material.opacity = 0.12;
+scene.add(grid);
+
+const colorNormal = color('--normal-color');
+const colorShear = color('--shear-color');
+const colorMuted = color('--text-muted');
+const colorHit = color('--hit-color');
+
+const fmt1 = (n) => fmt(Math.round(n * 10) / 10);
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const scaled = (v, k) => v.map((c) => c * k);
+const plus = (a, b) => a.map((c, i) => c + b[i]);
+const deg = (r) => (r * 180) / Math.PI;
+const rad = (d) => (d * Math.PI) / 180;
+// Shortest signed difference of two angles in degrees.
+const wrap = (d) => ((((d + 180) % 360) + 360) % 360) - 180;
+
+const PRESETS = {
+  solved: [[90, 30, 0], [30, 60, 0], [0, 0, 30]],
+  tension: [[100, 0, 0], [0, 0, 0], [0, 0, 0]],
+  shear: [[0, 60, 0], [60, 0, 0], [0, 0, 0]],
+  pressure: [[-80, 0, 0], [0, -80, 0], [0, 0, -80]]
+};
+
+// Eigenpairs of a symmetric matrix (Jacobi rotations), sorted from the largest value.
+function principal(s) {
+  const a = s.map((r) => r.slice());
+  const v = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+  for (let sweep = 0; sweep < 30; sweep++) {
+    for (const [p, q] of [[0, 1], [0, 2], [1, 2]]) {
+      if (Math.abs(a[p][q]) < 1e-12) continue;
+      const f = 0.5 * Math.atan2(2 * a[p][q], a[p][p] - a[q][q]);
+      const c = Math.cos(f);
+      const n = Math.sin(f);
+      for (let k = 0; k < 3; k++) {
+        const x = a[k][p], y = a[k][q];
+        a[k][p] = c * x + n * y;
+        a[k][q] = c * y - n * x;
+      }
+      for (let k = 0; k < 3; k++) {
+        const x = a[p][k], y = a[q][k];
+        a[p][k] = c * x + n * y;
+        a[q][k] = c * y - n * x;
+        const vx = v[k][p], vy = v[k][q];
+        v[k][p] = c * vx + n * vy;
+        v[k][q] = c * vy - n * vx;
+      }
+    }
+  }
+  return [0, 1, 2].map((j) => ({ value: a[j][j], dir: v.map((r) => r[j]) })).sort((m, n) => n.value - m.value);
+}
+const largest = (pairs) => Math.max(...pairs.map((p) => Math.abs(p.value)));
+
+const matrixInputs = [...document.querySelectorAll('#matrix input')];
+function bindTensor(apply) {
+  matrixInputs.forEach((el, n) => {
+    el.addEventListener('input', () => {
+      const v = parseFloat(el.value);
+      if (!Number.isFinite(v)) return;
+      const s = state.s.map((r) => r.slice());
+      const i = Math.floor(n / 3), j = n % 3;
+      s[i][j] = v;
+      s[j][i] = v;
+      apply(s, null);
+    });
+    el.addEventListener('blur', update);
+  });
+  document.querySelectorAll('#presets button').forEach((b) => b.addEventListener('click', () => apply(PRESETS[b.dataset.s], b.dataset.s)));
+}
+function showTensor() {
+  matrixInputs.forEach((el, n) => { if (el !== document.activeElement) el.value = state.s[Math.floor(n / 3)][n % 3]; });
+  document.querySelectorAll('#presets button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.s === state.preset)));
+}
+const principalText = (pairs) => pairs.map((p, i) => `<span class="k">σ${'₁₂₃'[i]}</span> = ${fmt1(p.value)}`).join(', ') + ' MPa';
+const narrow = window.matchMedia('(max-width: 640px)').matches;
+
+const DEFAULT_CAMERA = narrow ? new THREE.Vector3(3, 8.5, 17) : new THREE.Vector3(3.2, 6, 11.5);
+const DEFAULT_TARGET = narrow ? new THREE.Vector3(0, 0, 0) : new THREE.Vector3(1.3, 0.2, 0);
+camera.position.copy(DEFAULT_CAMERA);
+controls.target.copy(DEFAULT_TARGET);
+
+const colorT = color('--vector-color');
+const colorPlane = color('--accent');
+
+// --- Plane, its normal and the stress vector with its two components ---
+const HALF = 2.4;
+const plane = new THREE.Mesh(
+  new THREE.BufferGeometry(),
+  new THREE.MeshBasicMaterial({ color: colorPlane, transparent: true, opacity: 0.2, side: THREE.DoubleSide, depthWrite: false })
+);
+scene.add(plane);
+const planeEdge = makeLine([ORIGIN, ORIGIN], colorPlane, 0.9);
+const normalLine = makeLine([ORIGIN, ORIGIN], colorMuted, 1, true);
+const partLines = makeLine([ORIGIN, ORIGIN], colorMuted, 0.9, true);
+scene.add(planeEdge, normalLine, partLines);
+const normalLabel = addLabel('n̂', 'vec-label', colorMuted);
+
+const tArrow = makeArrow(colorT);
+const sArrow = makeArrow(colorNormal);
+const tauArrow = makeArrow(colorShear);
+const tLabel = addLabel('t', 'vec-label', colorT);
+const sLabel = addLabel('σₙ', 'vec-label', colorNormal);
+const tauLabel = addLabel('τ', 'vec-label', colorShear);
+
+// The tips of t over all planes form the image of the unit sphere under the tensor.
+const surface = new THREE.LineSegments(
+  new THREE.WireframeGeometry(new THREE.SphereGeometry(1, 24, 14)),
+  new THREE.LineBasicMaterial({ color: colorT, transparent: true, opacity: 0.22 })
+);
+surface.matrixAutoUpdate = false;
+scene.add(surface);
+
+const toAngles = (n) => {
+  const u = scaled(n, 1 / norm(n));
+  const el = deg(Math.asin(Math.min(1, Math.max(-1, u[2]))));
+  return { az: Math.abs(el) > 89.9 ? state.az : deg(Math.atan2(u[1], u[0])), el };
+};
+const state = { s: PRESETS.solved, preset: 'solved', az: 0, el: 0 };
+Object.assign(state, toAngles([-2, -1, 2]));
+let pairs = principal(state.s);
+
+const SNAP_COS = Math.cos(rad(2));
+function normal() {
+  const az = rad(state.az), el = rad(state.el);
+  const n = [Math.cos(el) * Math.cos(az), Math.cos(el) * Math.sin(az), Math.sin(el)];
+  for (const { dir } of pairs) {
+    const c = dot(n, dir);
+    if (Math.abs(c) > SNAP_COS) return scaled(dir, Math.sign(c));
+  }
+  return n;
+}
+
+function setPoints(line, points) {
+  line.geometry.setFromPoints(points);
+  line.geometry.computeBoundingSphere();
+  if (line.material.isLineDashedMaterial) line.computeLineDistances();
+}
+
+function update() {
+  const n = normal();
+  const t = mul(state.s, n);
+  const sn = dot(t, n);
+  const shear = plus(t, scaled(n, -sn));
+  const tau = norm(shear);
+  const max = largest(pairs);
+  const k = max > 1e-9 ? 3.2 / max : 0;
+
+  const helper = Math.abs(n[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0];
+  let u = cross(helper, n);
+  u = scaled(u, HALF / norm(u));
+  const w = cross(n, u);
+  const q = [plus(u, w), plus(scaled(u, -1), w), plus(scaled(u, -1), scaled(w, -1)), plus(u, scaled(w, -1))].map(toThree);
+  plane.geometry.setFromPoints([q[0], q[1], q[2], q[0], q[2], q[3]]);
+  plane.geometry.computeBoundingSphere();
+  setPoints(planeEdge, [q[0], q[1], q[1], q[2], q[2], q[3], q[3], q[0]]);
+  setPoints(normalLine, [ORIGIN, toThree(scaled(n, 4))]);
+  normalLabel.position.copy(toThree(scaled(n, 4)));
+
+  const principalPlane = tau < 1e-6 * Math.max(max, 1);
+  setArrow(tArrow, scaled(t, k), tLabel);
+  setArrow(sArrow, scaled(n, sn * k), sLabel);
+  setArrow(tauArrow, principalPlane ? [0, 0, 0] : scaled(shear, k), tauLabel);
+  const showParts = $('show-parts').checked;
+  if (!showParts) {
+    sArrow.visible = false;
+    tauArrow.visible = false;
+    sLabel.el.style.display = 'none';
+    tauLabel.el.style.display = 'none';
+  } else if (principalPlane && tArrow.visible) {
+    // t and its normal part coincide, one label is enough
+    tLabel.el.style.display = 'none';
+  }
+  sLabel.el.textContent = principalPlane ? 't = σₙ n̂' : 'σₙ';
+  partLines.visible = showParts && !principalPlane;
+  if (partLines.visible) {
+    const tip = toThree(scaled(t, k));
+    setPoints(partLines, [toThree(scaled(n, sn * k)), tip, toThree(scaled(shear, k)), tip]);
+  }
+  surface.visible = $('show-surface').checked;
+  surface.matrix.copy(toThreeMatrix(state.s.map((r) => scaled(r, k))));
+  surface.matrixWorldNeedsUpdate = true;
+
+  showTensor();
+  $('az').value = state.az; $('az-out').textContent = fmt(Math.round(state.az)) + '°';
+  $('el').value = state.el; $('el-out').textContent = fmt(Math.round(state.el)) + '°';
+  const kind = Math.abs(sn) < 1e-6 * Math.max(max, 1) ? 'normálové napätie je nulové' : sn > 0 ? 'na rovinu pôsobí ťah' : 'na rovinu pôsobí tlak';
+  $('verdict').className = principalPlane ? 'verdict hit' : 'verdict';
+  $('verdict').textContent = principalPlane ? `Hlavná rovina: τ = 0, σₙ = ${fmt1(sn)} MPa` : `Rovina so šmykom, ${kind}`;
+  $('stats').innerHTML =
+    `<div><span class="k">n̂</span> = ${fmtVec(n)}</div>` +
+    `<div><span class="k">t = σn̂</span> = (${t.map(fmt1).join('; ')}) MPa</div>` +
+    `<div><span class="k">|t|</span> = ${fmt1(norm(t))} MPa</div>` +
+    `<div><span class="swatch" style="background:${colorNormal}"></span><span class="k">σₙ = t·n̂</span> = <strong>${fmt1(sn)} MPa</strong></div>` +
+    `<div><span class="swatch" style="background:${colorShear}"></span><span class="k">τ = √(|t|² − σₙ²)</span> = <strong>${fmt1(tau)} MPa</strong></div>` +
+    `<div style="margin-top:0.4rem">${principalText(pairs)}</div>` +
+    `<div><span class="k">najväčšie τ</span> = ${fmt1((pairs[0].value - pairs[2].value) / 2)} MPa</div>`;
+}
+
+// --- Smooth turn of the plane ---
+let turn = null;
+function turnTo(target) {
+  const { az, el } = toAngles(target);
+  if (reduceMotion) { Object.assign(state, { az, el }); update(); return; }
+  turn = { from: [state.az, state.el], by: [wrap(az - state.az), el - state.el], to: { az, el }, start: performance.now() };
+}
+function step(now) {
+  if (!turn) return;
+  const s = Math.min(Math.max((now - turn.start) / 1000, 0), 1);
+  const q = s * s * (3 - 2 * s);
+  state.az = wrap(turn.from[0] + turn.by[0] * q);
+  state.el = turn.from[1] + turn.by[1] * q;
+  if (s === 1) { Object.assign(state, turn.to); turn = null; }
+  update();
+}
+
+bindTensor((s, preset) => {
+  turn = null;
+  Object.assign(state, { s, preset });
+  pairs = principal(s);
+  update();
+});
+['az', 'el'].forEach((id) => $(id).addEventListener('input', (e) => {
+  turn = null;
+  state[id] = parseFloat(e.target.value);
+  update();
+}));
+document.querySelectorAll('#planes button').forEach((b) => b.addEventListener('click', () => {
+  if (b.dataset.n) { turnTo(b.dataset.n.split(',').map(Number)); return; }
+  const { dir } = pairs[Number(b.dataset.p)];
+  turnTo(dot(dir, normal()) < 0 ? scaled(dir, -1) : dir);
+}));
+['show-parts', 'show-surface'].forEach((id) => $(id).addEventListener('change', update));
+
+update();
+
+$('auto-rotate').addEventListener('change', (e) => { controls.autoRotate = e.target.checked; });
+$('reset-view').addEventListener('click', () => {
+  camera.position.copy(DEFAULT_CAMERA);
+  controls.target.copy(DEFAULT_TARGET);
+  controls.update();
+});
+$('panel-toggle').addEventListener('click', () => {
+  const open = $('panel').classList.toggle('is-open');
+  $('panel-toggle').setAttribute('aria-expanded', open ? 'true' : 'false');
+});
+
+function resize() {
+  const w = sceneEl.clientWidth || window.innerWidth;
+  const h = sceneEl.clientHeight || window.innerHeight;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+}
+window.addEventListener('resize', resize);
+resize();
+
+const tmpVec = new THREE.Vector3();
+function projectLabel(entry) {
+  tmpVec.copy(entry.position).project(camera);
+  entry.el.style.left = (tmpVec.x * 0.5 + 0.5) * sceneEl.clientWidth + 'px';
+  entry.el.style.top = (-tmpVec.y * 0.5 + 0.5) * sceneEl.clientHeight + 'px';
+  entry.el.style.visibility = tmpVec.z > 1 ? 'hidden' : 'visible';
+}
+
+function animate(now) {
+  requestAnimationFrame(animate);
+  step(now);
+  controls.update();
+  renderer.render(scene, camera);
+  labels.forEach(projectLabel);
+}
+requestAnimationFrame(animate);
+</script>
+</body>
+</html>

@@ -15,6 +15,8 @@ sections:
     title: Tenzor a matica
   - id: napätie-na-ľubovoľnej-rovine
     title: Napätie na ľubovoľnej rovine
+  - id: hlavné-napätia
+    title: Hlavné napätia
   - id: indexový-zápis-a-einsteinova-sumačná-konvencia
     title: Indexový zápis a Einsteinova sumačná konvencia
   - id: operácie-s-tenzormi
@@ -38,7 +40,8 @@ Cieľom kapitoly je:
 - rozumieť zložkám tenzora napätia,
 - vedieť čítať indexový zápis,
 - poznať základné operácie s tenzormi,
-- vedieť určiť napätie na ľubovoľne orientovanej rovine.
+- vedieť určiť napätie na ľubovoľne orientovanej rovine,
+- rozumieť hlavným napätiam a vedieť ich vypočítať.
 
 ## Od skalára k tenzoru
 
@@ -95,6 +98,49 @@ Vektor napätia $$\mathbf{t}$$ sa rozkladá na dve časti:
 
 Tento vzťah spája všetky tri kapitoly: normála je vektor, výpočet je násobenie matice vektorom a napätie je tenzor.
 
+[↗ Napätie na rovine — otvoriť interaktívnu 3D vizualizáciu]({{ '/assets/interactive/tensor-traction-3d.html' | relative_url }}){:.interactive-cta target="_blank" rel="noopener"}
+
+## Hlavné napätia
+
+Pri otáčaní roviny sa mení normálové aj šmykové napätie. V každom bode však existujú tri navzájom kolmé roviny, na ktorých je šmykové napätie nulové. Nazývajú sa **hlavné roviny**, ich normály určujú **hlavné smery** a normálové napätia na nich sú **hlavné napätia**.
+
+Na hlavnej rovine má vektor napätia smer normály, preto platí
+
+$$
+\boldsymbol{\sigma}\,\hat{\mathbf{n}} = \sigma\,\hat{\mathbf{n}}
+$$
+
+To je rovnica pre vlastné čísla a vlastné vektory z kapitoly [Matice]({{ '/chapters/matice/' | relative_url }}). Hlavné napätia sú teda vlastné čísla tenzora napätia a hlavné smery určujú jeho vlastné vektory. Zvyčajne sa zoraďujú podľa veľkosti:
+
+$$
+\sigma_1 \ge \sigma_2 \ge \sigma_3
+$$
+
+V sústave otočenej do hlavných smerov má tenzor napätia tvar
+
+$$
+\boldsymbol{\sigma}' =
+\begin{pmatrix}
+\sigma_1 & 0 & 0 \\
+0 & \sigma_2 & 0 \\
+0 & 0 & \sigma_3
+\end{pmatrix}
+$$
+
+Otočením sa zmenili iba zložky, napätie v bode zostáva rovnaké. Od voľby sústavy nezávisia ani hlavné napätia, ani súčet diagonálnych prvkov.
+
+### Najväčšie šmykové napätie
+
+Najväčšie normálové napätie v bode je $$\sigma_1$$ a najmenšie $$\sigma_3$$. Najväčšie šmykové napätie je
+
+$$
+\tau_{\max} = \frac{\sigma_1 - \sigma_3}{2}
+$$
+
+Pôsobí na rovinách, ktorých normála zviera uhol 45° so smermi $$\sigma_1$$ a $$\sigma_3$$.
+
+[↗ Hlavné napätia — otvoriť interaktívnu 3D vizualizáciu]({{ '/assets/interactive/tensor-principal-stresses-3d.html' | relative_url }}){:.interactive-cta target="_blank" rel="noopener"}
+
 ## Indexový zápis a Einsteinova sumačná konvencia
 
 Rozpisovanie všetkých zložiek je zdĺhavé, preto sa tenzorové rovnice často zapisujú pomocou indexov. Podľa **Einsteinovej sumačnej konvencie** sa cez index, ktorý sa v jednom člene vyskytuje dvakrát, automaticky sčítava a znak sumy sa vynecháva.
@@ -146,7 +192,7 @@ $$
 \end{pmatrix}\ \text{MPa}
 $$
 
-Úlohou je určiť normálové a šmykové napätie na rovine, v ktorej ležia vektory $$\mathbf{a}=(1,0,1)$$ a $$\mathbf{b}=(0,2,1)$$.
+Úlohou je určiť normálové a šmykové napätie na rovine, v ktorej ležia vektory $$\mathbf{a}=(1,0,1)$$ a $$\mathbf{b}=(0,2,1)$$, a porovnať ich s hlavnými napätiami.
 
 ### Krok 1: jednotková normála
 
@@ -190,9 +236,35 @@ $$
 \tau = \sqrt{|\mathbf{t}|^2 - \sigma_n^2} = \sqrt{6900 - \left(\tfrac{220}{3}\right)^2} \approx 39{,}0\ \text{MPa}
 $$
 
+### Krok 5: hlavné napätia
+
+Os z je hlavný smer, lebo na rovine kolmej na ňu nepôsobí šmyk. Jedno hlavné napätie je preto 30 MPa. Ostatné dve sú vlastné čísla zvyšnej časti matice:
+
+$$
+\frac{90+60}{2} \pm \sqrt{\left(\frac{90-60}{2}\right)^2 + 30^2} = 75 \pm \sqrt{1125}
+$$
+
+Po zoradení
+
+$$
+\sigma_1 \approx 108{,}5\ \text{MPa}, \qquad \sigma_2 \approx 41{,}5\ \text{MPa}, \qquad \sigma_3 = 30\ \text{MPa}
+$$
+
+Hlavné smery v rovine xy sú otočené okolo osi z o uhol $$\varphi$$:
+
+$$
+\tan 2\varphi = \frac{2\cdot30}{90-60} = 2 \quad\Rightarrow\quad \varphi \approx 31{,}7^\circ
+$$
+
+Najväčšie šmykové napätie v bode je
+
+$$
+\tau_{\max} = \frac{108{,}5 - 30}{2} \approx 39{,}3\ \text{MPa}
+$$
+
 ### Interpretácia
 
-Normálové napätie je kladné, na rovinu teda pôsobí ťah. Šmykové napätie nie je nulové, preto táto rovina nie je hlavnou rovinou.
+Normálové napätie je kladné, na rovinu teda pôsobí ťah. Šmykové napätie nie je nulové, preto táto rovina nie je hlavnou rovinou. Hodnota 39,0 MPa je blízka najväčšiemu šmykovému napätiu 39,3 MPa, rovina teda patrí medzi najviac šmykovo namáhané.
 
 ## Typické chyby
 
@@ -208,4 +280,5 @@ Normálové napätie je kladné, na rovinu teda pôsobí ťah. Šmykové napäti
 3. Tenzor napätia je symetrický a má šesť nezávislých zložiek.
 4. Napätie na rovine s jednotkovou normálou určuje vzťah $$\mathbf{t} = \boldsymbol{\sigma}\,\hat{\mathbf{n}}$$.
 5. Cez opakovaný index sa podľa Einsteinovej konvencie sčítava.
-6. Vlastné čísla tenzora napätia sú hlavné napätia.
+6. Hlavné napätia sú vlastné čísla tenzora napätia. Na hlavných rovinách je šmykové napätie nulové.
+7. Najväčšie šmykové napätie je $$\tau_{\max} = (\sigma_1 - \sigma_3)/2$$.

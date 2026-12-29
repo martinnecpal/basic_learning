@@ -381,6 +381,8 @@ Ak je $$\boldsymbol{\sigma}$$ matica zložiek tenzora napätia, potom:
 - vlastné vektory $$\mathbf{n}_1, \mathbf{n}_2, \mathbf{n}_3$$ určujú hlavné smery,
 - roviny kolmé na hlavné smery sú hlavné roviny, na ktorých je šmykové napätie nulové.
 
+Podrobnejšie sa im venuje časť [Hlavné napätia]({{ '/chapters/tenzory/' | relative_url }}#hlavné-napätia) v kapitole Tenzory.
+
 ## Riešený príklad: škálovanie a rotácia
 
 Daný je vektor $$\mathbf{x} = (1,2,0)$$ a matice
