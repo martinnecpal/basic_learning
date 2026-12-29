@@ -33,6 +33,8 @@ sections:
     title: Typické chyby
   - id: zhrnutie
     title: Zhrnutie
+  - id: úlohy-na-precvičenie
+    title: Úlohy na precvičenie
 ---
 Niektoré fyzikálne veličiny nemožno úplne opísať jediným smerom. Napätie v bode závisí od orientácie plochy *aj* od smeru sily, ktorá na túto plochu pôsobí. Na opis takých veličín slúžia tenzory. Kapitola nadväzuje na [Vektory]({{ '/chapters/vektory/' | relative_url }}) a [Matice]({{ '/chapters/matice/' | relative_url }}).
 
@@ -388,3 +390,157 @@ Normálové napätie je kladné, na rovinu teda pôsobí ťah. Šmykové napäti
 7. Najväčšie šmykové napätie je $$\tau_{\max} = (\sigma_1 - \sigma_3)/2$$.
 8. Deformačný gradient opisuje deformáciu aj otočenie. Pri stálom objeme je jeho determinant rovný 1.
 9. Stredné napätie súvisí so zmenou objemu, deviátor so zmenou tvaru. Ekvivalentné napätie podľa von Misesa závisí iba od deviátora.
+
+## Úlohy na precvičenie
+
+Pri každej úlohe je vhodné najprv vypočítať výsledok na papieri a až potom otvoriť riešenie.
+
+### Úloha 1: napätie na rovine
+
+Určiť vektor napätia, normálové a šmykové napätie na rovine s normálou $$\mathbf{n}=(1,2,2)$$, ak
+
+$$
+\boldsymbol{\sigma} =
+\begin{pmatrix}
+60 & 30 & 0 \\
+30 & 0 & 0 \\
+0 & 0 & 30
+\end{pmatrix}\ \text{MPa}
+$$
+
+<details markdown="1">
+<summary>Riešenie</summary>
+
+Normála nie je jednotková. Jej veľkosť je $$\sqrt{1+4+4}=3$$, preto $$\hat{\mathbf{n}}=\tfrac{1}{3}(1,2,2)$$.
+
+$$
+\mathbf{t} = \boldsymbol{\sigma}\,\hat{\mathbf{n}} = \tfrac{1}{3}(120,\ 30,\ 60) = (40,\ 10,\ 20)\ \text{MPa}
+$$
+
+$$
+\sigma_n = \mathbf{t}\cdot\hat{\mathbf{n}} = \frac{40\cdot1 + 10\cdot2 + 20\cdot2}{3} = \frac{100}{3} \approx 33{,}3\ \text{MPa}
+$$
+
+$$
+\tau = \sqrt{40^2 + 10^2 + 20^2 - \left(\tfrac{100}{3}\right)^2} \approx 31{,}4\ \text{MPa}
+$$
+
+</details>
+
+### Úloha 2: hlavné napätia
+
+Určiť hlavné napätia, uhol otočenia hlavných smerov v rovine xy a najväčšie šmykové napätie pre tenzor
+
+$$
+\boldsymbol{\sigma} =
+\begin{pmatrix}
+70 & 40 & 0 \\
+40 & 10 & 0 \\
+0 & 0 & -20
+\end{pmatrix}\ \text{MPa}
+$$
+
+Výsledok možno overiť vo [vizualizácii hlavných napätí]({{ '/assets/interactive/tensor-principal-stresses-3d.html' | relative_url }}){:target="_blank" rel="noopener"} po prepísaní zložiek a otočení kocky do hlavných smerov.
+
+<details markdown="1">
+<summary>Riešenie</summary>
+
+Os z je hlavný smer s hlavným napätím −20 MPa. Pre rovinu xy platí
+
+$$
+\frac{70+10}{2} \pm \sqrt{\left(\frac{70-10}{2}\right)^2 + 40^2} = 40 \pm 50
+$$
+
+Po zoradení je $$\sigma_1 = 90\ \text{MPa}$$, $$\sigma_2 = -10\ \text{MPa}$$ a $$\sigma_3 = -20\ \text{MPa}$$. Kontrola: súčet hlavných napätí 60 MPa sa rovná stope tenzora $$70+10-20$$.
+
+$$
+\tan 2\varphi = \frac{2\cdot40}{70-10} = \frac{4}{3} \quad\Rightarrow\quad \varphi \approx 26{,}6^\circ
+$$
+
+$$
+\tau_{\max} = \frac{90-(-20)}{2} = 55\ \text{MPa}
+$$
+
+</details>
+
+### Úloha 3: najväčší šmyk pri jednoosovom tlaku
+
+Valec sa stláča v smere osi z napätím $$\sigma_{zz} = -100\ \text{MPa}$$, ostatné zložky sú nulové. Vo [vizualizácii napätia na rovine]({{ '/assets/interactive/tensor-traction-3d.html' | relative_url }}){:target="_blank" rel="noopener"} zadať tento tenzor a zmenou sklonu normály nájsť rovinu s najväčším šmykovým napätím. Výsledok potvrdiť výpočtom.
+
+<details markdown="1">
+<summary>Riešenie</summary>
+
+Najväčšie šmykové napätie je na rovinách, ktorých normála zviera s osou z uhol 45°. Vo vizualizácii tomu zodpovedá sklon 45° alebo −45°, smer v rovine xy môže byť ľubovoľný.
+
+Hlavné napätia sú $$\sigma_1 = \sigma_2 = 0$$ a $$\sigma_3 = -100\ \text{MPa}$$, preto
+
+$$
+\tau_{\max} = \frac{0-(-100)}{2} = 50\ \text{MPa}
+$$
+
+Na týchto rovinách pôsobí aj normálové napätie $$\sigma_n = -50\ \text{MPa}$$. Rovina s najväčším šmykom teda nemusí byť bez normálového napätia.
+
+</details>
+
+### Úloha 4: ubíjanie valca
+
+Valec s výškou $$h_0 = 50\ \text{mm}$$ a priemerom $$d_0 = 40\ \text{mm}$$ sa rovnomerne ubije na výšku $$h = 32\ \text{mm}$$. Objem sa nemení. Určiť deformačný gradient, konečný priemer a logaritmickú deformáciu v osovom a radiálnom smere.
+
+<details markdown="1">
+<summary>Riešenie</summary>
+
+$$
+\lambda_z = \frac{32}{50} = 0{,}64, \qquad \lambda_r = \frac{1}{\sqrt{0{,}64}} = 1{,}25, \qquad d = 1{,}25\cdot40 = 50\ \text{mm}
+$$
+
+$$
+\mathbf{F} =
+\begin{pmatrix}
+1{,}25 & 0 & 0 \\
+0 & 1{,}25 & 0 \\
+0 & 0 & 0{,}64
+\end{pmatrix},
+\qquad
+\det\mathbf{F} = 1{,}25^2\cdot0{,}64 = 1
+$$
+
+$$
+\ln\lambda_z \approx -0{,}446, \qquad \ln\lambda_r \approx 0{,}223
+$$
+
+Kontrola: $$-0{,}446 + 2\cdot0{,}223 = 0$$.
+
+</details>
+
+### Úloha 5: začiatok plastickej deformácie
+
+Materiál s medzou klzu 320 MPa je v zápustke stláčaný v smere osi z napätím −400 MPa. Steny zápustky vyvolávajú v smeroch x a y napätie −100 MPa. Šmykové napätia sú nulové.
+
+1. Určiť stredné napätie, deviátor a ekvivalentné napätie. Začne sa materiál plasticky deformovať?
+2. Pri akom napätí v smeroch x a y by sa plastická deformácia začala?
+3. Ako sa zmení ekvivalentné napätie, ak bude vo všetkých troch smeroch −400 MPa?
+
+<details markdown="1">
+<summary>Riešenie</summary>
+
+**1.** Stredné napätie je $$\sigma_m = (-100-100-400)/3 = -200\ \text{MPa}$$. Deviátor má na diagonále hodnoty 100, 100 a −200 MPa, ostatné zložky sú nulové.
+
+$$
+\sigma_{eq} = \sqrt{\tfrac{3}{2}\left(100^2 + 100^2 + 200^2\right)} = 300\ \text{MPa}
+$$
+
+Ekvivalentné napätie je menšie ako medza klzu, materiál sa plasticky nedeformuje, hoci osové napätie má väčšiu veľkosť ako medza klzu.
+
+**2.** Ak je v smeroch x a y rovnaké napätie $$\sigma_r$$, vzťah sa zjednoduší na $$\sigma_{eq} = \lvert\sigma_z - \sigma_r\rvert$$. Z podmienky
+
+$$
+\lvert-400 - \sigma_r\rvert = 320
+$$
+
+vyplýva $$\sigma_r = -80\ \text{MPa}$$. Druhé riešenie $$\sigma_r = -720\ \text{MPa}$$ zodpovedá bočnému tlaku väčšiemu ako osový.
+
+**3.** Deviátor je nulový, preto $$\sigma_{eq} = 0$$. Podľa von Misesovej podmienky sa materiál plasticky nedeformuje.
+
+Výsledky možno overiť vo [vizualizácii deviátora]({{ '/assets/interactive/tensor-mean-deviator-3d.html' | relative_url }}){:target="_blank" rel="noopener"}.
+
+</details>

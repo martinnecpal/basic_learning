@@ -446,6 +446,23 @@ a:hover { text-decoration: underline; }
   text-decoration: none;
 }
 
+.chapter-body details {
+  margin: 1rem 0 1.5rem;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-elevated);
+}
+.chapter-body details mjx-container[display="true"] {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.chapter-body summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 600;
+}
+
 .presentation-embed {
   margin: 1.5rem 0 1rem;
   border-radius: 16px;
