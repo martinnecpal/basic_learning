@@ -283,6 +283,8 @@ $$
 
 Sila rastie z dvoch dôvodov: materiál sa spevňuje a zväčšuje sa prierez. Skutočná sila je väčšia, lebo trenie medzi valcom a nástrojmi bráni rozširovaniu materiálu.
 
+[↗ Krivka spevnenia a sila pri ubíjaní — otvoriť interaktívnu vizualizáciu]({{ '/assets/interactive/plasticity-hardening-force.html' | relative_url }}){:.interactive-cta target="_blank" rel="noopener"}
+
 ## Typické chyby
 
 - použitie zmluvného napätia a pomernej deformácie namiesto skutočného napätia a logaritmickej deformácie,
@@ -377,6 +379,8 @@ Pomer je $$2^{0{,}25} \approx 1{,}19$$, medza klzu teda vzrastie približne o 19
 ### Úloha 4: sila pri ubíjaní
 
 Valec z materiálu z úlohy 3 má výšku 50 mm a priemer 40 mm. Určiť silu potrebnú na ubitie na výšku 32 mm bez trenia.
+
+Výsledok možno overiť vo [vizualizácii sily pri ubíjaní]({{ '/assets/interactive/plasticity-hardening-force.html' | relative_url }}){:target="_blank" rel="noopener"}.
 
 <details markdown="1">
 <summary>Riešenie</summary>

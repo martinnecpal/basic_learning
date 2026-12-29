@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Krivka spevnenia a sila pri ubíjaní — interaktívna vizualizácia</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📐</text></svg>">
+<script>
+  // Match the theme the user chose on the main site (localStorage is shared, same origin).
+  (function () {
+    var saved = localStorage.getItem('theme');
+    if (saved) document.documentElement.setAttribute('data-theme', saved);
+  })();
+</script>
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg-elevated: #f6f7f9;
+    --text: #1c1f24;
+    --text-muted: #5b6270;
+    --border: #e3e5e9;
+    --accent: #2b6cb0;
+    --accent-soft: #e8f0fb;
+    --shadow: 0 4px 16px rgba(20, 22, 30, 0.08);
+    --stress: #2b6cb0;
+    --force: #e0701e;
+  }
+  :root[data-theme="dark"] {
+    --bg: #14161b;
+    --bg-elevated: #1b1e25;
+    --text: #e7e9ee;
+    --text-muted: #9aa2b1;
+    --border: #2a2e37;
+    --accent: #6ea8e8;
+    --accent-soft: #1e2a3d;
+    --stress: #4a8fdc;
+    --shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #14161b;
+      --bg-elevated: #1b1e25;
+      --text: #e7e9ee;
+      --text-muted: #9aa2b1;
+      --border: #2a2e37;
+      --accent: #6ea8e8;
+      --accent-soft: #1e2a3d;
+      --stress: #4a8fdc;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .app { position: relative; width: 100vw; height: 100vh; }
+  header {
+    position: absolute; top: 0; left: 0; right: 0; z-index: 10;
+    display: flex; align-items: center; justify-content: space-between; gap: 0.6rem;
+    padding: 0.7rem 1rem;
+    background: linear-gradient(to bottom, var(--bg) 0%, transparent 100%);
+    pointer-events: none;
+  }
+  header a, header .title, header button { pointer-events: auto; }
+  .back-link {
+    flex-shrink: 0;
+    color: var(--text-muted); text-decoration: none; font-size: 0.85rem;
+    background: var(--bg-elevated); border: 1px solid var(--border);
+    padding: 0.35rem 0.7rem; border-radius: 20px;
+  }
+  .back-link:hover { color: var(--accent); border-color: var(--accent); }
+  .title {
+    font-size: 0.95rem; font-weight: 600; text-align: right;
+    min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  }
+  .title small { display: block; font-weight: 400; color: var(--text-muted); font-size: 0.72rem; }
+
+  #panel-toggle {
+    display: none;
+    flex-shrink: 0;
+    background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text);
+    border-radius: 20px; padding: 0.35rem 0.8rem; font-size: 0.85rem; cursor: pointer;
+    pointer-events: auto;
+  }
+
+  aside#panel {
+    position: absolute; top: 3.2rem; right: 1rem; z-index: 10;
+    width: 268px; max-height: calc(100vh - 4.4rem); overflow-y: auto;
+    background: var(--bg-elevated); border: 1px solid var(--border);
+    border-radius: 14px; box-shadow: var(--shadow);
+    padding: 0.9rem 1rem 1.1rem;
+    font-size: 0.85rem;
+  }
+  aside#panel h2 {
+    margin: 0 0 0.6rem; font-size: 0.78rem; text-transform: uppercase;
+    letter-spacing: 0.04em; color: var(--text-muted); font-weight: 700;
+  }
+  .row { display: flex; align-items: center; gap: 0.5rem; margin: 0.35rem 0; }
+  .row label { flex: 0 0 1.1rem; font-weight: 700; }
+  .row.x label { color: var(--axis-x); }
+  .row.y label { color: var(--axis-y); }
+  .row.z label { color: var(--axis-z); }
+  .row input[type="range"] { flex: 1; }
+  .row input[type="number"] {
+    width: 3.4rem; background: var(--bg); color: var(--text);
+    border: 1px solid var(--border); border-radius: 6px; padding: 0.15rem 0.3rem;
+    font-size: 0.85rem;
+  }
+
+  .presets { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.5rem 0 0.9rem; }
+  .presets button {
+    background: var(--bg); border: 1px solid var(--border); color: var(--text);
+    border-radius: 8px; padding: 0.3rem 0.5rem; font-size: 0.76rem; cursor: pointer;
+  }
+  .presets button:hover { border-color: var(--accent); color: var(--accent); }
+
+  .toggles { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 0.9rem; }
+  .toggles label { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; }
+
+  .stats { border-top: 1px solid var(--border); padding-top: 0.7rem; line-height: 1.55; }
+  .stats .k { color: var(--text-muted); }
+  .stats .formula { font-family: "Cambria Math", Cambria, Georgia, serif; }
+
+  #reset-view {
+    width: 100%; margin-top: 0.8rem;
+    background: var(--accent-soft); color: var(--accent); border: none;
+    border-radius: 8px; padding: 0.4rem 0.6rem; font-size: 0.8rem; cursor: pointer;
+    font-weight: 600;
+  }
+  #reset-view:hover { filter: brightness(0.95); }
+
+  .row { flex-wrap: nowrap; }
+  .row label { flex: 0 0 auto; min-width: 1.4rem; white-space: nowrap; }
+  .row input[type="range"] { min-width: 0; }
+  .row output { flex: 0 0 4.2rem; text-align: right; font-variant-numeric: tabular-nums; }
+  .presets button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .action { width: 100%; margin: 0.2rem 0 0; background: var(--accent-soft); color: var(--accent); border: none; border-radius: 8px; padding: 0.45rem 0.6rem; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+  .hint { color: var(--text-muted); font-size: 0.78rem; line-height: 1.4; margin: 0 0 0.8rem; }
+  #stats { margin-bottom: 0.9rem; }
+  aside#panel .row + h2 { margin-top: 0.8rem; }
+
+  main {
+    position: absolute; top: 3.2rem; left: 1rem; bottom: 1rem; right: calc(268px + 2rem);
+    display: grid; grid-template: 1fr 1fr / minmax(0, 2fr) minmax(0, 3fr); gap: 1rem;
+  }
+  .billet { grid-row: 1 / 3; display: flex; flex-direction: column; min-height: 0; font-size: 0.85rem; }
+  .billet svg { flex: 1; min-height: 0; width: 100%; }
+  .chart { display: flex; flex-direction: column; min-width: 0; min-height: 0; margin: 0; position: relative; }
+  .chart h2, .billet h2 { margin: 0; font-size: 0.95rem; }
+  .chart .sub { margin: 0.1rem 0 0.2rem; font-size: 0.78rem; color: var(--text-muted); }
+  .legend { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; margin: 0 0 0.2rem; font-size: 0.78rem; }
+  .legend i { display: inline-block; width: 1.4rem; border-top: 2px solid var(--force); vertical-align: 0.25rem; margin-right: 0.35rem; }
+  .legend i.ref { border-top: 2px dashed var(--text-muted); }
+  .plot { flex: 1; min-height: 0; position: relative; }
+  .plot svg { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; touch-action: pan-y; }
+  .tip {
+    position: absolute; z-index: 5; pointer-events: none; white-space: nowrap; font-size: 0.78rem; line-height: 1.4;
+    background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow); padding: 0.3rem 0.5rem;
+  }
+  svg text { fill: var(--text-muted); font-size: 12px; font-family: inherit; }
+  svg text.value { fill: var(--text); font-weight: 600; font-size: 13px; }
+  .grid { stroke: var(--border); stroke-width: 1; }
+  .base { stroke: var(--text-muted); stroke-width: 1; }
+  .guide { stroke: var(--text-muted); stroke-width: 1; stroke-dasharray: 3 3; }
+  .hover { stroke: var(--text-muted); stroke-width: 1; }
+  .line { fill: none; stroke-width: 2; stroke-linejoin: round; }
+  .line.stress { stroke: var(--stress); }
+  .line.force { stroke: var(--force); }
+  .line.ref { stroke: var(--text-muted); stroke-dasharray: 6 4; }
+  .rest { opacity: 0.3; }
+  .dot { stroke: var(--bg); stroke-width: 2; }
+  .dot.stress { fill: var(--stress); }
+  .dot.force { fill: var(--force); }
+  .die { fill: var(--border); stroke: var(--text-muted); stroke-width: 0.3; }
+  .body { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 0.5; }
+  .original { fill: none; stroke: var(--text-muted); stroke-width: 0.35; stroke-dasharray: 1.5 1; }
+  .billet svg text { font-size: 4px; }
+  .billet svg text.value { font-size: 4.2px; }
+  details { border-top: 1px solid var(--border); padding-top: 0.6rem; }
+  summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+  table { width: 100%; margin-top: 0.5rem; border-collapse: collapse; font-size: 0.78rem; font-variant-numeric: tabular-nums; }
+  th, td { padding: 0.2rem 0.15rem; text-align: right; border-bottom: 1px solid var(--border); font-weight: 400; }
+  th { color: var(--text-muted); }
+
+  /* On a narrow screen everything is stacked and the page scrolls. */
+  @media (max-width: 900px) {
+    html, body { height: auto; overflow: auto; }
+    .app { height: auto; width: auto; padding: 3.4rem 1rem 1rem; }
+    header { position: fixed; background: var(--bg); }
+    .title small { display: none; }
+    main { position: static; display: block; }
+    .billet svg { flex: none; height: 250px; }
+    .chart { margin-top: 1.4rem; }
+    .plot { flex: none; height: 230px; }
+    aside#panel { position: static; width: auto; max-height: none; margin-top: 1.4rem; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <a class="back-link" href="../../chapters/plasticita/">← Späť do kapitoly</a>
+    <span class="title">Krivka spevnenia a sila pri ubíjaní<small>interaktívna vizualizácia</small></span>
+  </header>
+
+  <main>
+    <section class="billet">
+      <h2>Ubíjanie valca bez trenia</h2>
+      <svg id="billet" viewBox="0 0 100 112" role="img" aria-label="Valec medzi dvoma nástrojmi"></svg>
+      <div class="row"><label for="h">výška h</label><input type="range" id="h" min="12" max="40" step="0.5"><output id="h-out"></output></div>
+      <button class="action" id="play">Prehrať ubíjanie</button>
+    </section>
+    <figure class="chart">
+      <h2>Krivka spevnenia</h2>
+      <p class="sub">medza klzu σₖ (MPa) v závislosti od deformácie ε̄</p>
+      <div class="plot" id="stress"></div>
+    </figure>
+    <figure class="chart">
+      <h2>Sila</h2>
+      <p class="sub">sila F (kN) v závislosti od stlačenia h₀ − h (mm)</p>
+      <div class="legend"><span><i></i>skutočný prierez S</span><span><i class="ref"></i>pôvodný prierez S₀ (iba vplyv spevnenia)</span></div>
+      <div class="plot" id="force"></div>
+    </figure>
+  </main>
+
+  <aside id="panel">
+    <h2>Príklady</h2>
+    <div class="presets" id="presets">
+      <button data-p="solved">Riešený príklad</button>
+      <button data-p="task">Úloha 4</button>
+      <button data-p="flat">Bez spevnenia</button>
+      <button data-p="strong">Výrazné spevnenie</button>
+    </div>
+
+    <h2>Materiál</h2>
+    <div class="row"><label for="K">K</label><input type="range" id="K" min="200" max="800" step="10"><output id="K-out"></output></div>
+    <div class="row"><label for="n">n</label><input type="range" id="n" min="0" max="0.5" step="0.01"><output id="n-out"></output></div>
+    <p class="hint">K je medza klzu pri ε̄ = 1. Pri rovnakom K znamená väčšie n strmší rast, ale pri malých deformáciách menšie napätie. Hodnoty sú ilustračné.</p>
+
+    <h2>Valec pred ubíjaním</h2>
+    <div class="row"><label for="h0">h₀</label><input type="range" id="h0" min="20" max="60" step="1"><output id="h0-out"></output></div>
+    <div class="row"><label for="d0">d₀</label><input type="range" id="d0" min="20" max="40" step="1"><output id="d0-out"></output></div>
+
+    <h2>Výpočet</h2>
+    <div class="stats" id="stats" aria-live="polite"></div>
+    <p class="hint">Skutočná sila je väčšia, lebo trenie bráni rozširovaniu valca. Kliknutím do grafu sa nastaví výška.</p>
+    <details>
+      <summary>Hodnoty v tabuľke</summary>
+      <table>
+        <thead><tr><th>h (mm)</th><th>ε̄</th><th>σₖ (MPa)</th><th>F (kN)</th></tr></thead>
+        <tbody id="table"></tbody>
+      </table>
+    </details>
+  </aside>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const PRESETS = {
+  solved: { K: 500, n: 0.2, h0: 40, d0: 30, h: 20 },
+  task: { K: 600, n: 0.25, h0: 50, d0: 40, h: 32 },
+  flat: { K: 500, n: 0, h0: 40, d0: 30, h: 20 },
+  strong: { K: 500, n: 0.45, h0: 40, d0: 30, h: 20 }
+};
+const MIN_RATIO = 0.3; // lowest h / h0
+const EPS_MAX = 1.25;
+const STRESS_MAX = 1000;
+const state = { ...PRESETS.solved, preset: 'solved' };
+
+const fmt = (v, digits = 0) => v.toLocaleString('sk-SK', { minimumFractionDigits: 0, maximumFractionDigits: digits }).replace('-', '−');
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+// Uniform upsetting without friction: hardening curve sigma = K * eps^n, constant volume.
+const stressAt = (eps) => state.K * Math.pow(eps, state.n);
+function at(h) {
+  const eps = Math.abs(Math.log(h / state.h0));
+  const s0 = (Math.PI * state.d0 ** 2) / 4;
+  const area = (s0 * state.h0) / h;
+  const stress = stressAt(eps);
+  return { h, eps, stress, area, d: state.d0 * Math.sqrt(state.h0 / h), force: (stress * area) / 1000, forceRef: (stress * s0) / 1000 };
+}
+const minHeight = () => Math.ceil(state.h0 * MIN_RATIO * 2) / 2;
+
+// --- Billet: drawing units are millimetres ---
+function drawBillet(now) {
+  const cx = 50, floor = 98, tilt = 0.13;
+  const cylinder = (d, h, cls) => {
+    const r = d / 2, ry = r * tilt, top = floor - h;
+    return `<path class="${cls}" d="M${cx - r} ${top} V${floor} A${r} ${ry} 0 0 0 ${cx + r} ${floor} V${top}"/><ellipse class="${cls}" cx="${cx}" cy="${top}" rx="${r}" ry="${ry}"/>`;
+  };
+  const top = floor - now.h;
+  const arrow = 6 + 14 * clamp(now.force / at(minHeight()).force, 0, 1);
+  const die = (y) => `<rect class="die" x="6" y="${y}" width="88" height="7" rx="1"/>`;
+  const tip = top - 7.6;
+  const viewTop = floor - state.h0 - 36;
+  $('billet').setAttribute('viewBox', `0 ${viewTop} 100 ${112 - viewTop}`);
+  $('billet').innerHTML =
+    die(floor + 0.4) +
+    cylinder(state.d0, state.h0, 'original') +
+    cylinder(now.d, now.h, 'body') +
+    `<g>${die(top - 7.4)}</g>` +
+    `<path d="M${cx} ${tip - arrow} V${tip - 3}" stroke="var(--force)" stroke-width="1.4"/><path d="M${cx - 2.4} ${tip - 4} h4.8 L${cx} ${tip} Z" fill="var(--force)"/>` +
+    `<text class="value" x="${cx + state.d0 / 2 + 1.5}" y="${tip - 3}">F = ${fmt(now.force)} kN</text>` +
+    `<text class="value" x="${cx}" y="${floor - now.h / 2 + 1.5}" text-anchor="middle">h = ${fmt(now.h, 1)} mm</text>` +
+    `<text class="value" x="${cx}" y="${floor + 12}" text-anchor="middle">d = ${fmt(now.d, 1)} mm</text>`;
+}
+
+// --- Charts ---
+function niceStep(max, count) {
+  const raw = max / count;
+  const p = 10 ** Math.floor(Math.log10(raw));
+  return [1, 2, 2.5, 5, 10].find((m) => m * p >= raw - 1e-9) * p;
+}
+const M = { top: 14, right: 18, bottom: 26, left: 46 };
+function makeChart(id, options) {
+  const box = $(id);
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', options.name);
+  const tip = document.createElement('div');
+  tip.className = 'tip';
+  tip.hidden = true;
+  box.append(svg, tip);
+  let scale = null;
+  let hoverAt = null;
+
+  function draw() {
+    const w = box.clientWidth, h = box.clientHeight;
+    if (!w || !h) return;
+    const { xMax, xStep, yMax, yStep } = options.axes();
+    const x = (v) => M.left + (v / xMax) * (w - M.left - M.right);
+    const y = (v) => h - M.bottom - (v / yMax) * (h - M.top - M.bottom);
+    scale = { w, h, xMax };
+    let out = '';
+    for (let v = 0; v <= yMax + 1e-9; v += yStep) {
+      out += `<line class="${v ? 'grid' : 'base'}" x1="${M.left}" x2="${w - M.right}" y1="${y(v)}" y2="${y(v)}"/><text x="${M.left - 7}" y="${y(v) + 4}" text-anchor="end">${fmt(v)}</text>`;
+    }
+    for (let v = 0; v <= xMax + 1e-9; v += xStep) out += `<text x="${x(v)}" y="${h - 8}" text-anchor="middle">${fmt(v, 2)}</text>`;
+
+    // The part already travelled is drawn in full, the rest of the curve is faded.
+    const now = at(state.h);
+    const end = at(minHeight());
+    const path = (from, to, key) => {
+      const a = options.xOf(from), b = options.xOf(to);
+      return Array.from({ length: 81 }, (_, i) => {
+        // Denser near the start, where the curve is steepest.
+        const p = at(options.heightAt(a + (b - a) * (i / 80) ** 2));
+        return `${i ? 'L' : 'M'}${x(options.xOf(p)).toFixed(2)} ${y(p[key]).toFixed(2)}`;
+      }).join('');
+    };
+    const start = at(state.h0);
+    options.series.forEach(({ key, cls }) => {
+      out += `<path class="line ${cls} rest" d="${path(start, end, key)}"/>`;
+      if (now.eps > 0) out += `<path class="line ${cls}" d="${path(start, now, key)}"/>`;
+    });
+    const main = options.series[options.series.length - 1];
+    const px = x(options.xOf(now)), py = y(now[main.key]);
+    out += `<path class="guide" fill="none" d="M${M.left} ${py} H${px} V${y(0)}"/><circle class="dot ${main.cls}" cx="${px}" cy="${py}" r="6"/>`;
+    // The label keeps clear of the curve: below a flattening one, above and left of a rising one.
+    const below = options.labelBelow && py < y(0) - 40 && px < w - 90;
+    const left = !below && px > 110;
+    out += `<text class="value" x="${px + (left ? -10 : 10)}" y="${py + (below ? 22 : -10)}" text-anchor="${left ? 'end' : 'start'}">${options.label(now)}</text>`;
+    if (hoverAt) {
+      const p = at(hoverAt);
+      const hx = x(options.xOf(p));
+      out += `<line class="hover" x1="${hx}" x2="${hx}" y1="${M.top}" y2="${y(0)}"/>`;
+      options.series.forEach(({ key, cls }) => { out += `<circle class="dot ${cls}" ${cls === 'ref' ? 'fill="var(--text-muted)"' : ''} cx="${hx}" cy="${y(p[key])}" r="4"/>`; });
+      tip.innerHTML = options.tip(p);
+      tip.hidden = false;
+      tip.style.top = '4px';
+      tip.style.left = clamp(hx + (hx > w / 2 ? -tip.offsetWidth - 10 : 10), 0, w - tip.offsetWidth) + 'px';
+    } else {
+      tip.hidden = true;
+    }
+    svg.innerHTML = out;
+  }
+
+  const heightFromEvent = (e) => {
+    const r = svg.getBoundingClientRect();
+    const v = ((e.clientX - r.left - M.left) / (scale.w - M.left - M.right)) * scale.xMax;
+    return clamp(options.heightAt(Math.max(0, v)), minHeight(), state.h0);
+  };
+  svg.addEventListener('pointermove', (e) => { hoverAt = heightFromEvent(e); draw(); });
+  svg.addEventListener('pointerleave', () => { hoverAt = null; draw(); });
+  svg.addEventListener('click', (e) => { stop(); setState({ h: Math.round(heightFromEvent(e) * 2) / 2 }); });
+  new ResizeObserver(draw).observe(box);
+  return draw;
+}
+
+const drawStress = makeChart('stress', {
+  name: 'Krivka spevnenia: medza klzu v závislosti od deformácie',
+  axes: () => ({ xMax: EPS_MAX, xStep: 0.25, yMax: STRESS_MAX, yStep: 200 }),
+  xOf: (p) => p.eps,
+  heightAt: (eps) => state.h0 * Math.exp(-eps),
+  series: [{ key: 'stress', cls: 'stress' }],
+  labelBelow: true,
+  label: (p) => `${fmt(p.stress)} MPa`,
+  tip: (p) => `ε̄ = ${fmt(p.eps, 3)}<br>σₖ = <strong>${fmt(p.stress)} MPa</strong>`
+});
+const drawForce = makeChart('force', {
+  name: 'Sila v závislosti od stlačenia',
+  axes: () => {
+    const end = at(minHeight());
+    const yStep = niceStep(end.force * 1.05, 5);
+    const xStep = niceStep(state.h0 - minHeight(), 6);
+    return { xMax: Math.ceil((state.h0 - minHeight()) / xStep) * xStep, xStep, yMax: Math.ceil((end.force * 1.05) / yStep) * yStep, yStep };
+  },
+  xOf: (p) => state.h0 - p.h,
+  heightAt: (dh) => state.h0 - dh,
+  series: [{ key: 'forceRef', cls: 'ref' }, { key: 'force', cls: 'force' }],
+  label: (p) => `${fmt(p.force)} kN`,
+  tip: (p) => `h = ${fmt(p.h, 1)} mm<br>F = <strong>${fmt(p.force)} kN</strong><br>s prierezom S₀: ${fmt(p.forceRef)} kN`
+});
+
+// --- Controls ---
+const DIGITS = { K: 0, n: 2, h0: 0, d0: 0, h: 1 };
+const UNITS = { K: ' MPa', n: '', h0: ' mm', d0: ' mm', h: ' mm' };
+function update() {
+  state.h = clamp(state.h, minHeight(), state.h0);
+  $('h').min = minHeight();
+  $('h').max = state.h0;
+  Object.keys(DIGITS).forEach((id) => {
+    $(id).value = state[id];
+    $(id + '-out').textContent = fmt(state[id], DIGITS[id]) + UNITS[id];
+  });
+  document.querySelectorAll('#presets button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.p === state.preset)));
+
+  const now = at(state.h);
+  drawBillet(now);
+  drawStress();
+  drawForce();
+  $('stats').innerHTML =
+    `<div><span class="k">ε̄</span> = |ln(${fmt(now.h, 1)} / ${fmt(state.h0)})| = ${fmt(now.eps, 3)}</div>` +
+    `<div><span class="k">σₖ</span> = K · ε̄ⁿ = ${fmt(now.stress)} MPa</div>` +
+    `<div><span class="k">S</span> = S₀ · h₀ / h = ${fmt(now.area)} mm²</div>` +
+    `<div><span class="k">F</span> = σₖ · S = <strong>${fmt(now.force)} kN</strong></div>` +
+    `<div class="k">S pôvodným prierezom by vyšlo iba ${fmt(now.forceRef)} kN.</div>`;
+  const rows = [0.9, 0.8, 0.7, 0.6, 0.5, 0.4, MIN_RATIO].map((ratio) => at(state.h0 * ratio));
+  $('table').innerHTML = rows.map((p) => `<tr><td>${fmt(p.h, 1)}</td><td>${fmt(p.eps, 3)}</td><td>${fmt(p.stress)}</td><td>${fmt(p.force)}</td></tr>`).join('');
+}
+function setState(change) {
+  Object.assign(state, { preset: null }, change);
+  update();
+}
+
+let frame = null;
+function stop() {
+  cancelAnimationFrame(frame);
+  frame = null;
+  $('play').textContent = 'Prehrať ubíjanie';
+}
+$('play').addEventListener('click', () => {
+  if (frame) { stop(); return; }
+  const target = state.h < state.h0 ? state.h : minHeight();
+  const { preset } = state;
+  if (reduceMotion) { setState({ h: target, preset }); return; }
+  $('play').textContent = 'Zastaviť';
+  const begin = performance.now();
+  const step = (now) => {
+    const s = clamp((now - begin) / 2500, 0, 1);
+    setState({ h: state.h0 + (target - state.h0) * s, preset });
+    if (s < 1) frame = requestAnimationFrame(step);
+    else stop();
+  };
+  frame = requestAnimationFrame(step);
+});
+['K', 'n', 'h0', 'd0', 'h'].forEach((id) => $(id).addEventListener('input', (e) => {
+  stop();
+  const v = parseFloat(e.target.value);
+  // A new initial height keeps the same relative upsetting.
+  setState(id === 'h0' ? { h0: v, h: Math.round((state.h / state.h0) * v * 2) / 2 } : { [id]: v });
+}));
+document.querySelectorAll('#presets button').forEach((b) => b.addEventListener('click', () => { stop(); setState({ ...PRESETS[b.dataset.p], preset: b.dataset.p }); }));
+
+update();
+</script>
+</body>
+</html>
