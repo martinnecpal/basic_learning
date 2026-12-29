@@ -39,6 +39,8 @@ sections:
     title: Typické chyby
   - id: zhrnutie
     title: Zhrnutie
+  - id: úlohy-na-precvičenie
+    title: Úlohy na precvičenie
   - id: odporúčaný-spôsob-učenia
     title: Odporúčaný spôsob učenia
 ---
@@ -470,6 +472,157 @@ Základné vzťahy z tejto kapitoly:
 5. Uhol: $$\cos\theta=\dfrac{\mathbf{a}\cdot\mathbf{b}}{\lvert\mathbf{a}\rvert\,\lvert\mathbf{b}\rvert}$$
 6. Normála roviny: $$\mathbf{n}=\mathbf{a}\times\mathbf{b}$$
 7. Vektor medzi bodmi: $$\overrightarrow{AB}=B-A$$
+
+## Úlohy na precvičenie
+
+Pri každej úlohe je vhodné najprv vypočítať výsledok na papieri a až potom otvoriť riešenie.
+
+### Úloha 1: dĺžka a smer
+
+Daný je vektor $$\mathbf{v}=(2,-3,6)$$.
+
+1. Určiť jeho dĺžku a jednotkový vektor.
+2. Určiť vektor s opačným smerom a dĺžkou 21.
+
+Dĺžku a jednotkový vektor možno overiť vo [vizualizácii vektora]({{ '/assets/interactive/vector-3d.html' | relative_url }}){:target="_blank" rel="noopener"}.
+
+<details markdown="1">
+<summary>Riešenie</summary>
+
+**1.** Dĺžka je $$\lvert\mathbf{v}\rvert=\sqrt{4+9+36}=7$$, preto
+
+$$
+\hat{\mathbf{v}}=\left(\tfrac{2}{7},\ {-\tfrac{3}{7}},\ \tfrac{6}{7}\right)
+$$
+
+**2.** Dĺžka 21 je trojnásobok dĺžky 7 a opačný smer znamená záporný násobok:
+
+$$
+-3\mathbf{v}=(-6,\ 9,\ {-18})
+$$
+
+</details>
+
+### Úloha 2: výslednica síl
+
+Na teleso pôsobia v jednom bode sily $$\mathbf{F}_1=(3,-1,2)\ \text{kN}$$ a $$\mathbf{F}_2=(-1,4,2)\ \text{kN}$$.
+
+1. Určiť výslednicu a jej veľkosť.
+2. Určiť tretiu silu, ktorá uvedie sily do rovnováhy.
+
+Výslednicu možno overiť vo [vizualizácii sčítania vektorov]({{ '/assets/interactive/vector-addition-3d.html' | relative_url }}){:target="_blank" rel="noopener"}.
+
+<details markdown="1">
+<summary>Riešenie</summary>
+
+**1.** Sily sa sčítajú po zložkách:
+
+$$
+\mathbf{F}=\mathbf{F}_1+\mathbf{F}_2=(2,3,4)\ \text{kN}
+$$
+
+$$
+|\mathbf{F}|=\sqrt{4+9+16}=\sqrt{29}\approx 5{,}39\ \text{kN}
+$$
+
+Súčet veľkostí oboch síl je približne 8,32 kN. Veľkosti sa teda nesmú sčítať priamo, lebo sily nemajú rovnaký smer.
+
+**2.** V rovnováhe je súčet všetkých síl nulový, preto
+
+$$
+\mathbf{F}_3=-\mathbf{F}=(-2,-3,-4)\ \text{kN}
+$$
+
+</details>
+
+### Úloha 3: uhol a kolmosť
+
+Daný je vektor $$\mathbf{a}=(2,1,-2)$$.
+
+1. Určiť uhol, ktorý zviera s vektorom $$\mathbf{b}=(0,3,-4)$$.
+2. Určiť číslo $$p$$ tak, aby bol vektor $$\mathbf{c}=(1,p,3)$$ kolmý na $$\mathbf{a}$$.
+
+Oba výsledky možno overiť vo [vizualizácii skalárneho súčinu]({{ '/assets/interactive/vector-dot-product-angle-3d.html' | relative_url }}){:target="_blank" rel="noopener"}.
+
+<details markdown="1">
+<summary>Riešenie</summary>
+
+**1.** Skalárny súčin je $$\mathbf{a}\cdot\mathbf{b}=0+3+8=11$$ a dĺžky sú $$\lvert\mathbf{a}\rvert=3$$ a $$\lvert\mathbf{b}\rvert=5$$. Potom
+
+$$
+\cos\theta=\frac{11}{3\cdot5}\approx 0{,}733 \quad\Rightarrow\quad \theta\approx 42{,}8^\circ
+$$
+
+**2.** Kolmé vektory majú nulový skalárny súčin:
+
+$$
+\mathbf{a}\cdot\mathbf{c}=2+p-6=0 \quad\Rightarrow\quad p=4
+$$
+
+</details>
+
+### Úloha 4: normálová a dotyková zložka sily
+
+Na rovinu s normálou $$\mathbf{n}=(1,2,2)$$ pôsobí sila $$\mathbf{F}=(4,-1,8)\ \text{kN}$$. Rozložiť ju na normálovú zložku $$\mathbf{F}_n$$, ktorá je kolmá na rovinu, a dotykovú zložku $$\mathbf{F}_t$$, ktorá leží v rovine. Určiť veľkosti oboch zložiek.
+
+<details markdown="1">
+<summary>Riešenie</summary>
+
+Normála má dĺžku 3, preto $$\hat{\mathbf{n}}=\tfrac{1}{3}(1,2,2)$$. Veľkosť priemetu sily do smeru normály je
+
+$$
+F_n=\mathbf{F}\cdot\hat{\mathbf{n}}=\frac{4-2+16}{3}=6\ \text{kN}
+$$
+
+Zložky sú
+
+$$
+\mathbf{F}_n=F_n\,\hat{\mathbf{n}}=(2,4,4)\ \text{kN}
+$$
+
+$$
+\mathbf{F}_t=\mathbf{F}-\mathbf{F}_n=(2,-5,4)\ \text{kN}
+$$
+
+$$
+|\mathbf{F}_t|=\sqrt{4+25+16}=\sqrt{45}\approx 6{,}71\ \text{kN}
+$$
+
+Kontrola: $$\mathbf{F}_t\cdot\mathbf{n}=2-10+8=0$$, dotyková zložka teda leží v rovine. Rovnakým spôsobom sa v kapitole [Tenzory]({{ '/chapters/tenzory/' | relative_url }}#napätie-na-ľubovoľnej-rovine) rozkladá vektor napätia na normálové a šmykové napätie.
+
+</details>
+
+### Úloha 5: trojuholníkový prvok
+
+Trojuholníkový prvok siete má vrcholy $$A=(1,0,2)$$, $$B=(5,2,2)$$ a $$C=(1,1,3)$$, súradnice sú v mm.
+
+1. Určiť jednotkovú normálu prvku a jeho obsah.
+2. Čo sa zmení, ak sa vymení poradie vrcholov $$B$$ a $$C$$?
+
+Vektory $$\overrightarrow{AB}$$ a $$\overrightarrow{AC}$$ možno zadať do [vizualizácie vektorového súčinu]({{ '/assets/interactive/vector-cross-product-normal-3d.html' | relative_url }}){:target="_blank" rel="noopener"} a potom vyskúšať ich výmenu.
+
+<details markdown="1">
+<summary>Riešenie</summary>
+
+**1.** Hrany prvku sú $$\overrightarrow{AB}=(4,2,0)$$ a $$\overrightarrow{AC}=(0,1,1)$$. Potom
+
+$$
+\mathbf{n}=\overrightarrow{AB}\times\overrightarrow{AC}=(2,-4,4), \qquad |\mathbf{n}|=6
+$$
+
+$$
+\hat{\mathbf{n}}=\tfrac{1}{3}(1,-2,2)
+$$
+
+Veľkosť vektorového súčinu je obsah rovnobežníka. Trojuholník je jeho polovica:
+
+$$
+S=\tfrac{1}{2}\,|\mathbf{n}|=3\ \text{mm}^2
+$$
+
+**2.** Normála zmení orientáciu na opačnú, obsah zostane rovnaký. V sieti konečných prvkov preto poradie vrcholov určuje, ktorá strana plochy je vonkajšia.
+
+</details>
 
 ## Odporúčaný spôsob učenia
 

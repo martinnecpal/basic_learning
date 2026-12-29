@@ -35,6 +35,8 @@ sections:
     title: Typické chyby
   - id: zhrnutie
     title: Zhrnutie
+  - id: úlohy-na-precvičenie
+    title: Úlohy na precvičenie
 ---
 Kapitola nadväzuje na [Vektory]({{ '/chapters/vektory/' | relative_url }}) a vysvetľuje, ako matice opisujú zmenu vektorov v priestore. Na jej poznatkoch stojí kapitola [Tenzory]({{ '/chapters/tenzory/' | relative_url }}).
 
@@ -501,3 +503,205 @@ Ak by matica $$S$$ opisovala napätie, vlastné vektory by určovali hlavné sme
 6. Rotačná matica je ortogonálna a zachováva dĺžky.
 7. Symetrická matica má reálne vlastné čísla a navzájom kolmé vlastné smery.
 8. Vlastné čísla tenzora napätia sú hlavné napätia, vlastné vektory určujú hlavné smery.
+
+## Úlohy na precvičenie
+
+Pri každej úlohe je vhodné najprv vypočítať výsledok na papieri a až potom otvoriť riešenie.
+
+### Úloha 1: násobenie matice vektorom
+
+Dané sú
+
+$$
+A = \begin{pmatrix} 1 & 2 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 3 \end{pmatrix},
+\qquad
+\mathbf{x} = (2,1,1)
+$$
+
+1. Určiť obraz $$A\mathbf{x}$$.
+2. Bez ďalšieho násobenia určiť obraz bázového vektora $$\mathbf{e}_y$$.
+
+Výsledok možno overiť vo [vizualizácii matice]({{ '/assets/interactive/matrix-transformation-3d.html' | relative_url }}){:target="_blank" rel="noopener"} po prepísaní prvkov matice a vektora.
+
+<details markdown="1">
+<summary>Riešenie</summary>
+
+**1.** Každá zložka je skalárny súčin riadka matice s vektorom:
+
+$$
+A\mathbf{x} =
+\begin{pmatrix}
+1\cdot2 + 2\cdot1 + 0\cdot1 \\
+0\cdot2 + 1\cdot1 + 0\cdot1 \\
+0\cdot2 + 0\cdot1 + 3\cdot1
+\end{pmatrix}
+=
+\begin{pmatrix} 4 \\ 1 \\ 3 \end{pmatrix}
+$$
+
+**2.** Obrazom $$\mathbf{e}_y$$ je druhý stĺpec matice, teda $$(2,1,0)$$.
+
+</details>
+
+### Úloha 2: poradie zobrazení
+
+Dané sú rotácia $$R$$ o 90° okolo osi z a šmyk $$H$$:
+
+$$
+R = \begin{pmatrix} 0 & -1 & 0 \\ 1 & 0 & 0 \\ 0 & 0 & 1 \end{pmatrix},
+\qquad
+H = \begin{pmatrix} 1 & 1 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{pmatrix}
+$$
+
+1. Ktorý zo súčinov $$RH$$ a $$HR$$ znamená, že sa priestor najprv skosí a potom otočí?
+2. Vypočítať oba súčiny a obraz vektora $$\mathbf{x}=(1,0,0)$$ pri každom z nich.
+
+Výsledok možno overiť vo [vizualizácii poradia zobrazení]({{ '/assets/interactive/matrix-order-3d.html' | relative_url }}){:target="_blank" rel="noopener"} s voľbou „Šmyk“.
+
+<details markdown="1">
+<summary>Riešenie</summary>
+
+**1.** Ako prvá pôsobí matica, ktorá stojí bližšie k vektoru. Najprv skosiť a potom otočiť preto znamená $$RH$$.
+
+**2.** Súčiny sú
+
+$$
+RH = \begin{pmatrix} 0 & -1 & 0 \\ 1 & 1 & 0 \\ 0 & 0 & 1 \end{pmatrix}
+$$
+
+$$
+HR = \begin{pmatrix} 1 & -1 & 0 \\ 1 & 0 & 0 \\ 0 & 0 & 1 \end{pmatrix}
+$$
+
+Obraz vektora $$\mathbf{x}$$ je prvý stĺpec súčinu:
+
+$$
+RH\mathbf{x} = (0,1,0), \qquad HR\mathbf{x} = (1,1,0)
+$$
+
+Pri prvom poradí šmyk vektor v smere osi x nezmení, iba sa otočí. Pri druhom sa vektor najprv otočí do smeru osi y a potom ho šmyk skosí.
+
+</details>
+
+### Úloha 3: determinant a inverzná matica
+
+Daná je matica
+
+$$
+A = \begin{pmatrix} 2 & 1 & 0 \\ 1 & 1 & 0 \\ 0 & 0 & 2 \end{pmatrix}
+$$
+
+1. Určiť, na aký objem sa zobrazí teleso s objemom 10 mm³.
+2. Overiť, že inverzná matica je
+
+   $$
+   A^{-1} = \begin{pmatrix} 1 & -1 & 0 \\ -1 & 2 & 0 \\ 0 & 0 & 1/2 \end{pmatrix}
+   $$
+
+3. Pomocou nej vyriešiť sústavu $$A\mathbf{x} = \mathbf{b}$$ pre $$\mathbf{b}=(4,3,2)$$.
+
+Determinant možno overiť vo [vizualizácii determinantu]({{ '/assets/interactive/matrix-determinant-3d.html' | relative_url }}){:target="_blank" rel="noopener"}.
+
+<details markdown="1">
+<summary>Riešenie</summary>
+
+**1.** Determinant je
+
+$$
+\det A = 2\cdot(1\cdot2-0) - 1\cdot(1\cdot2-0) + 0 = 2
+$$
+
+Objem sa zdvojnásobí na 20 mm³.
+
+**2.** Treba vypočítať súčin $$A^{-1}A$$. Jeho prvý riadok je
+
+$$
+(1\cdot2 - 1\cdot1,\ \ 1\cdot1 - 1\cdot1,\ \ 0) = (1,\ 0,\ 0)
+$$
+
+Druhý riadok je
+
+$$
+(-1\cdot2 + 2\cdot1,\ \ {-1}\cdot1 + 2\cdot1,\ \ 0) = (0,\ 1,\ 0)
+$$
+
+Tretí riadok je $$(0,\ 0,\ \tfrac{1}{2}\cdot2) = (0,\ 0,\ 1)$$. Výsledkom je jednotková matica.
+
+**3.** Riešenie sústavy je
+
+$$
+\mathbf{x} = A^{-1}\mathbf{b} =
+\begin{pmatrix} 4-3 \\ -4+6 \\ 1 \end{pmatrix}
+=
+\begin{pmatrix} 1 \\ 2 \\ 1 \end{pmatrix}
+$$
+
+Kontrola: $$A\mathbf{x} = (2+2,\ 1+2,\ 2) = (4,3,2)$$.
+
+</details>
+
+### Úloha 4: rozpoznanie zobrazenia
+
+Pre každú z matíc určiť typ zobrazenia a determinant. Ktoré z nich zachovávajú dĺžky vektorov?
+
+$$
+P = \begin{pmatrix} 0{,}6 & -0{,}8 & 0 \\ 0{,}8 & 0{,}6 & 0 \\ 0 & 0 & 1 \end{pmatrix}
+$$
+
+$$
+Q = \begin{pmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & -1 \end{pmatrix}
+$$
+
+$$
+T = \begin{pmatrix} 1 & 0 & 0{,}5 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{pmatrix}
+$$
+
+<details markdown="1">
+<summary>Riešenie</summary>
+
+- $$P$$ je rotácia okolo osi z. Z rovníc $$\cos\varphi=0{,}6$$ a $$\sin\varphi=0{,}8$$ vyplýva $$\varphi\approx53{,}1^\circ$$. Determinant je $$0{,}36+0{,}64=1$$.
+- $$Q$$ je zrkadlenie podľa roviny xy, ktoré obráti smer osi z. Determinant je −1.
+- $$T$$ je šmyk, pri ktorom sa zložka x zmení o polovicu zložky z. Determinant je 1.
+
+Dĺžky zachovávajú $$P$$ a $$Q$$, lebo sú ortogonálne: $$P^TP=I$$ a $$Q^TQ=I$$. Matica $$T$$ ortogonálna nie je. Napríklad vektor $$\mathbf{e}_z$$ s dĺžkou 1 zobrazí na $$(0{,}5;\ 0;\ 1)$$ s dĺžkou približne 1,12.
+
+Determinant 1 teda znamená iba zachovanie objemu, nie dĺžok.
+
+</details>
+
+### Úloha 5: vlastné čísla a vlastné vektory
+
+Určiť vlastné čísla a vlastné vektory matice
+
+$$
+A = \begin{pmatrix} 5 & 2 & 0 \\ 2 & 2 & 0 \\ 0 & 0 & 3 \end{pmatrix}
+$$
+
+Matica je symetrická, možno ju preto zadať ako tenzor do [vizualizácie hlavných napätí]({{ '/assets/interactive/tensor-principal-stresses-3d.html' | relative_url }}){:target="_blank" rel="noopener"} a porovnať vlastné čísla s hlavnými napätiami.
+
+<details markdown="1">
+<summary>Riešenie</summary>
+
+Charakteristická rovnica je
+
+$$
+(3-\lambda)\left[(5-\lambda)(2-\lambda)-4\right] = (3-\lambda)(\lambda^2-7\lambda+6) = 0
+$$
+
+Vlastné čísla po zoradení sú
+
+$$
+\lambda_1 = 6, \qquad \lambda_2 = 3, \qquad \lambda_3 = 1
+$$
+
+Kontrola: súčet 10 sa rovná súčtu diagonálnych prvkov a súčin 18 sa rovná determinantu.
+
+Pre $$\lambda_1=6$$ vyplýva z prvého riadka $$-v_x+2v_y=0$$, pre $$\lambda_3=1$$ zasa $$4v_x+2v_y=0$$. Vlastné vektory sú
+
+$$
+\mathbf{v}_1=(2,1,0), \qquad \mathbf{v}_2=(0,0,1), \qquad \mathbf{v}_3=(1,-2,0)
+$$
+
+Sú navzájom kolmé, napríklad $$\mathbf{v}_1\cdot\mathbf{v}_3=2-2=0$$. Vlastným vektorom je aj každý ich nenulový násobok.
+
+</details>
