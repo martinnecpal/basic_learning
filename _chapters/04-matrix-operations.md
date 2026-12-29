@@ -7,16 +7,26 @@ summary: >-
   ako ďalší krok smerom k tenzorom napätia a deformácie.
 mathjax: true
 sections:
-  - id: matrix-basics
-    title: Matrix Basics
-  - id: matrix-addition-and-multiplication
-    title: Matrix Addition and Multiplication
-  - id: transpose-and-symmetric-matrices
-    title: Transpose and Symmetric Matrices
-  - id: determinant-and-inverse
-    title: Determinant and Inverse
-  - id: eigenvalues-and-eigenvectors
-    title: Eigenvalues and Eigenvectors
+  - id: ciele-učenia
+    title: Ciele učenia
+  - id: 1-matica-ako-usporiadané-pole-čísel
+    title: Matica ako usporiadané pole čísel
+  - id: 2-lineárne-zobrazenie
+    title: Lineárne zobrazenie
+  - id: 3-násobenie-matice-vektorom
+    title: Násobenie matice vektorom
+  - id: 4-typy-lineárnych-máp-v-3d
+    title: Typy lineárnych máp v 3D
+  - id: 5-symetrická-matica
+    title: Symetrická matica
+  - id: 6-vlastné-čísla-a-vlastné-vektory
+    title: Vlastné čísla a vlastné vektory
+  - id: 7-komplexný-príklad--kombinácia-škálovania-a-rotácie
+    title: Komplexný príklad – kombinácia škálovania a rotácie
+  - id: 8-komplexný-príklad--symetrická-matica
+    title: Komplexný príklad – symetrická matica
+  - id: 9-čo-si-bezpodmienečne-pamätať
+    title: Čo si bezpodmienečne pamätať
 ---
 # Matice a lineárne zobrazenia v 3D – študijný text
 

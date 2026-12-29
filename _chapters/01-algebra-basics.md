@@ -92,8 +92,8 @@ $$
 $$
 
 The same idea extends to *systems* of linear equations with several
-unknowns — this is exactly what matrices in [Chapter 5](
-{{ '/chapters/matrix-operations/' | relative_url }}) are built to solve
+unknowns — this is exactly what matrices in [Chapter 2](
+{{ '/chapters/matice/' | relative_url }}) are built to solve
 efficiently.
 
 ## Functions

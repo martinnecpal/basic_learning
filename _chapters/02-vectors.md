@@ -108,7 +108,7 @@ vector as a linear combination:
 \\(\mathbf{v} = v_x\hat{\mathbf i} + v_y\hat{\mathbf j} + v_z\hat{\mathbf k}\\).
 Stacking several vectors together as rows or columns is exactly how a
 [matrix](
-{{ '/chapters/matrix-operations/' | relative_url }}) is formed, and
+{{ '/chapters/matice/' | relative_url }}) is formed, and
 generalizing a vector to more directions and more indices is how you get a
 [tensor](
 {{ '/chapters/tensors/' | relative_url }}).

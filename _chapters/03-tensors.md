@@ -105,4 +105,4 @@ In metal forming simulation, tensors are not optional bookkeeping — they
 Every one of these is built from the same vector and matrix operations
 covered in the previous chapters — a rank-2 tensor is stored and
 manipulated exactly like the [matrices](
-{{ '/chapters/matrix-operations/' | relative_url }}) in the next chapter.
+{{ '/chapters/matice/' | relative_url }}) in the Matice chapter.
