@@ -1,6 +1,6 @@
-<div class="python-window" data-worker="{{ '/assets/js/python-worker.js' | relative_url }}" data-visual="{{ include.visual | relative_url }}" data-vectors="{{ include.vectors }}">
-<label class="python-title" for="{{ include.id }}">Python: {{ include.title }}</label>
-<textarea id="{{ include.id }}" class="python-code" rows="{{ include.rows }}" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off">
+<details class="python-window" data-worker="{{ '/assets/js/python-worker.js' | relative_url }}" data-visual="{{ include.visual | relative_url }}" data-vectors="{{ include.vectors }}">
+<summary>Python: {{ include.title }}</summary>
+<textarea id="{{ include.id }}" class="python-code" aria-label="Program: {{ include.title }}" rows="{{ include.rows }}" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off">
 {{ include.code | strip | escape }}</textarea>
 <div class="python-actions">
 <button type="button" class="python-run">▶ Spustiť</button>
@@ -9,4 +9,4 @@
 </div>
 <p class="python-status" role="status"><noscript>Na spustenie programu treba mať v prehliadači zapnutý JavaScript.</noscript></p>
 <pre class="python-output" aria-label="Výstup programu" hidden></pre>
-</div>
+</details>

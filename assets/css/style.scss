@@ -455,18 +455,7 @@ a:hover { text-decoration: underline; }
   font-weight: 600;
 }
 
-.python-window {
-  margin: 1rem 0 1.5rem;
-  padding: 0.9rem 1rem;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--bg-elevated);
-}
-.python-title {
-  display: block;
-  margin-bottom: 0.6rem;
-  font-weight: 600;
-}
+.python-window[open] > summary { margin-bottom: 0.6rem; }
 .python-code, .chapter-body .python-output {
   width: 100%;
   margin: 0;

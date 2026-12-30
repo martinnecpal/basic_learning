@@ -1,10 +1,10 @@
 // All Python windows on a page share one interpreter (one web worker). It starts
-// loading with the page. Every run gets fresh variables, see python-worker.js.
+// loading when the first window is opened, to save data. Every run gets fresh variables, see python-worker.js.
 (function () {
   "use strict";
 
   var LIMIT = 6; // range of the component inputs in the 3D pages
-  var LOADING = "Načítava sa Python a NumPy (pri prvej návšteve asi 9 MB)…";
+  var LOADING = "Načítava sa Python a NumPy (pri prvom otvorení asi 9 MB)…";
   var READY = "Python je pripravený. Desatinné čísla sa v ňom píšu s bodkou.";
   var FAILED = "Python sa nepodarilo načítať. Treba skontrolovať pripojenie na internet a znova kliknúť na Spustiť.";
 
@@ -41,10 +41,10 @@
     setActive(null);
   }
 
-  // Replaces the loading message in windows that show nothing more important.
+  // Updates the windows that show nothing more important than the loading state.
   function setIdleStatus(text) {
     windows.forEach(function (w) {
-      if (w.statusEl.textContent === LOADING) w.statusEl.textContent = text;
+      if (w.statusEl.textContent === LOADING || w.statusEl.textContent === FAILED) w.statusEl.textContent = text;
     });
   }
 
@@ -128,6 +128,11 @@
       output: root.querySelector(".python-output")
     };
     win.statusEl.textContent = LOADING;
+    root.addEventListener("toggle", function () {
+      if (!root.open || worker) return;
+      setIdleStatus(LOADING);
+      startWorker();
+    });
     win.runBtn.addEventListener("click", function () { if (active === win) stop(); else run(win); });
     root.querySelector(".python-reset").addEventListener("click", function () {
       win.code.value = win.code.defaultValue;
@@ -149,6 +154,4 @@
   }
 
   windows = Array.from(document.querySelectorAll(".python-window"), setUp);
-  // Deferred scripts run before "load"; wait for it so the text and math come first.
-  window.addEventListener("load", function () { if (!worker) startWorker(); });
 })();
