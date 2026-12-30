@@ -217,6 +217,7 @@
     </div>
 
     <h2>Deformácia valca</h2>
+    <p class="hint" id="linked-hint" hidden>Zobrazuje sa F z Pythonu. Zmenou posuvníka alebo výberom príkladu sa nahradí.</p>
       <div class="row"><label class="wide" for="lz">výška h/h₀</label><input type="range" id="lz" min="0.3" max="1.8" step="0.05" value="0.5"><output id="lz-out"></output></div>
       <div class="row"><label class="wide" for="lr">priemer d/d₀</label><input type="range" id="lr" min="0.5" max="2" step="0.05" value="1"><output id="lr-out"></output></div>
     <div class="toggles"><label><input type="checkbox" id="constant" checked> Stály objem (priemer sa dopočíta)</label></div>
@@ -459,13 +460,30 @@ const EXAMPLES = {
   turn: { lz: 1, lr: 1, k: 0, theta: 30, constant: true },
   squash: { lz: 0.5, lr: 1, k: 0, theta: 0, constant: false }
 };
-const state = { ...EXAMPLES.upset, phi: 45 };
+// f: a gradient from the link that the sliders cannot describe, otherwise null.
+const state = { ...EXAMPLES.upset, phi: 45, f: null };
+
+// A link can set the values, e.g. ?F=1.25,0,0,0,1.25,0,0,0,0.64 (used by the Python window in the
+// chapter). Matrices are written row by row.
+const params = new URLSearchParams(location.search);
+function linkedNumbers(name, count, limit) {
+  const values = (params.get(name) || '').split(',').map(parseFloat);
+  return values.length === count && values.every((c) => Math.abs(c) <= limit) ? values : null;
+}
+const linkedF = linkedNumbers('F', 9, 6);
+if (linkedF) {
+  const [lr, , , , ly, , , , lz] = linkedF;
+  const upsetting = lr === ly && lr > 0 && lz > 0 && linkedF.every((v, i) => i % 4 === 0 || v === 0);
+  if (upsetting) Object.assign(state, { lr, lz, constant: Math.abs(lr * lr * lz - 1) < 1e-6 });
+  else Object.assign(state, EXAMPLES.none, { f: [0, 3, 6].map((i) => linkedF.slice(i, i + 3)) });
+}
 
 const matMul = (a, b) => a.map((r) => [0, 1, 2].map((j) => r[0] * b[0][j] + r[1] * b[1][j] + r[2] * b[2][j]));
 const transpose = (m) => [0, 1, 2].map((j) => m.map((r) => r[j]));
 
 // F = rotation about y * shear of x along z * stretch; the stretch acts first.
 function gradient() {
+  if (state.f) return state.f;
   const { lz, lr, k, theta } = state;
   const c = Math.cos(rad(theta)), s = Math.sin(rad(theta));
   const stretch = [[lr, 0, 0], [0, lr, 0], [0, 0, lz]];
@@ -478,8 +496,10 @@ function update() {
   const { lz, lr, k, theta } = state;
   const f = gradient();
   const c = matMul(transpose(f), f);
-  const volume = lr * lr * lz;
-  const stretches = principal(c).map((p) => Math.sqrt(p.value));
+  const volume = f[0][0] * (f[1][1] * f[2][2] - f[1][2] * f[2][1])
+    - f[0][1] * (f[1][0] * f[2][2] - f[1][2] * f[2][0])
+    + f[0][2] * (f[1][0] * f[2][1] - f[1][1] * f[2][0]);
+  const stretches = principal(c).map((p) => Math.sqrt(Math.max(0, p.value)));
   const near = (a, b) => Math.abs(a - b) < 1e-9;
   const undeformed = stretches.every((s) => Math.abs(s - 1) < 1e-7);
 
@@ -487,7 +507,7 @@ function update() {
   body.matrixWorldNeedsUpdate = true;
   original.visible = $('show-original').checked;
   // The dies push on the billet, so they are hidden when it is stretched or tilted.
-  const dies = $('show-dies').checked && near(theta, 0) && lz <= 1 + 1e-9;
+  const dies = $('show-dies').checked && !state.f && near(theta, 0) && lz <= 1 + 1e-9;
   lowerDie.visible = dies;
   upperDie.visible = dies;
   upperDie.position.set(k * lz * H0, lz * H0 + 0.09, 0);
@@ -511,21 +531,24 @@ function update() {
 
   const kept = Math.abs(volume - 1) < 1e-6;
   $('verdict').className = kept ? 'verdict hit' : 'verdict warn';
-  $('verdict').textContent = !kept
+  $('linked-hint').hidden = !state.f;
+  $('verdict').textContent = volume < 1e-9
+    ? `det F = ${fmt(volume)}, taká deformácia nie je možná`
+    : !kept
     ? `det F = ${fmt(volume)}, objem sa zmenil na ${fmt(Math.round(volume * 1000) / 10)} %`
     : undeformed
-      ? near(theta, 0) ? 'det F = 1, valec sa nezmenil' : 'Iba otočenie: FᵀF = I, valec sa nedeformoval'
+      ? f.every((row, i) => row.every((v, j) => near(v, i === j ? 1 : 0))) ? 'det F = 1, valec sa nezmenil' : 'Iba otočenie: FᵀF = I, valec sa nedeformoval'
       : 'det F = 1, objem sa zachoval';
   const logs = stretches.map((s) => Math.log(s));
   const sum = logs.reduce((a, b) => a + b, 0);
   $('stats').innerHTML =
-    (near(k, 0)
-      ? `<div><span class="k">h</span> = ${fmt(Math.round(lz * H0 * MM * 10) / 10)} mm, <span class="k">d</span> = ${fmt(Math.round(2 * lr * R0 * MM * 10) / 10)} mm</div>`
+    (near(k, 0) && !state.f
+      ? linkedF ? `<div><span class="k">h/h₀</span> = ${fmt(lz)}, <span class="k">d/d₀</span> = ${fmt(lr)}</div>` : `<div><span class="k">h</span> = ${fmt(Math.round(lz * H0 * MM * 10) / 10)} mm, <span class="k">d</span> = ${fmt(Math.round(2 * lr * R0 * MM * 10) / 10)} mm</div>`
       : '') +
     `<div style="margin-top:0.4rem"><span class="k">FᵀF</span> (bez vplyvu otočenia)${mini(c)}</div>` +
     `<div><span class="k">hlavné pomery dĺžok λ:</span> ${stretches.map(fmt).join('; ')}</div>` +
-    `<div><span class="k">ln λ:</span> ${logs.map(fmt).join('; ')}</div>` +
-    `<div><span class="k">súčet ln λ</span> = <strong>${fmt(sum)}</strong></div>`;
+    (volume < 1e-9 ? '' : `<div><span class="k">ln λ:</span> ${logs.map(fmt).join('; ')}</div>` +
+    `<div><span class="k">súčet ln λ</span> = <strong>${fmt(sum)}</strong></div>`);
   const ratio = norm(after) / norm(before);
   $('element').innerHTML =
     `<div><span class="k">|dx| / |dX|</span> = <strong>${fmt(ratio)}</strong> ${Math.abs(ratio - 1) < 1e-6 ? '(dĺžka sa nezmenila)' : ratio > 1 ? '(predĺžil sa)' : '(skrátil sa)'}</div>`;
@@ -535,6 +558,7 @@ function update() {
 const KEYS = ['lz', 'lr', 'k', 'theta'];
 let move = null;
 function moveTo(target) {
+  state.f = null;
   state.constant = target.constant;
   if (reduceMotion) { Object.assign(state, target); update(); return; }
   move = { from: { ...state }, to: target, start: performance.now() };
@@ -553,6 +577,7 @@ function step(now) {
 function change(patch) {
   move = null;
   Object.assign(state, patch);
+  if (!('phi' in patch)) state.f = null;
   if (state.constant) state.lr = 1 / Math.sqrt(state.lz);
   update();
 }

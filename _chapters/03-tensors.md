@@ -363,6 +363,40 @@ $$
 
 Deformačný gradient zahŕňa aj otočenie telesa. Ak sa teleso iba otočí, $$\mathbf{F}$$ je rotačná matica a materiál sa nedeformuje. Vplyv otočenia odstráni súčin $$\mathbf{F}^T\mathbf{F}$$, ktorý sa pri samotnom otočení rovná jednotkovej matici.
 
+### Deformačný gradient v Pythone
+
+Funkcia `np.diag` zostaví diagonálnu maticu a `np.log` je prirodzený logaritmus. V okne je príklad valca ubitého zo 40 mm na 20 mm. Vizualizácia zobrazí maticu `F`, preto sa dá do programu zapísať aj iný deformačný gradient, napríklad so šmykom alebo otočením.
+
+{% capture python_code %}
+import numpy as np
+
+# Pôvodné rozmery valca a výška po ubití v mm, hodnoty sa dajú zmeniť
+h0 = 40
+d0 = 30
+h = 20
+
+# Pomery dĺžok, priemer vyplýva zo stáleho objemu
+lam_z = h / h0
+lam_r = 1 / np.sqrt(lam_z)
+F = np.diag([lam_r, lam_r, lam_z])
+
+print("F =")
+print(np.round(F, 3))
+print("Konečný priemer =", round(lam_r * d0, 1), "mm")
+print("det F =", round(np.linalg.det(F), 3))
+
+# Súčin F^T F odstráni vplyv otočenia, z neho sú hlavné pomery dĺžok
+# (pri ubíjaní lam_z a dvakrát lam_r)
+C = F.T @ F
+pomery = np.sqrt(np.linalg.eigvalsh(C))
+logaritmicke = np.log(pomery)
+
+print("Hlavné pomery dĺžok =", np.round(pomery, 3))
+print("Logaritmické deformácie =", np.round(logaritmicke, 3))
+print("Je ich súčet nulový?", np.isclose(np.sum(logaritmicke), 0))
+{% endcapture %}
+{% include python-window.html id="python-gradient" title="deformačný gradient pri ubíjaní" matrices="F" visual="/assets/interactive/tensor-deformation-gradient-3d.html" rows="27" code=python_code %}
+
 [↗ Deformačný gradient — otvoriť interaktívnu 3D vizualizáciu]({{ '/assets/interactive/tensor-deformation-gradient-3d.html' | relative_url }}){:.interactive-cta target="_blank" rel="noopener"}
 
 ## Riešený príklad: napätie na šikmej rovine
