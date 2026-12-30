@@ -174,6 +174,33 @@ $$
 
 Pôsobí na rovinách, ktorých normála zviera uhol 45° so smermi $$\sigma_1$$ a $$\sigma_3$$.
 
+### Hlavné napätia v Pythone
+
+Tenzor napätia je symetrický, preto sa na vlastné čísla hodí funkcia `np.linalg.eigh`. Vráti ich zoradené od najmenšieho a k nim maticu, ktorej stĺpce sú hlavné smery. Vo vizualizácii sa kocka do týchto smerov otočí tlačidlom „Otočiť do hlavných smerov“.
+
+{% capture python_code %}
+import numpy as np
+
+# Tenzor napätia v MPa, hodnoty sa dajú zmeniť (matica musí zostať symetrická)
+sigma = np.array([[90, 30, 0],
+                  [30, 60, 0],
+                  [0, 0, 30]])
+
+# Funkcia eigh zoradí hlavné napätia od najmenšieho
+napatia, smery = np.linalg.eigh(sigma)
+s3, s2, s1 = napatia
+
+print("sigma_1 =", round(s1, 1), "MPa, smer", np.round(smery[:, 2], 2))
+print("sigma_2 =", round(s2, 1), "MPa, smer", np.round(smery[:, 1], 2))
+print("sigma_3 =", round(s3, 1), "MPa, smer", np.round(smery[:, 0], 2))
+print("Najväčšie šmykové napätie =", round((s1 - s3) / 2, 1), "MPa")
+
+# Súčet diagonálnych prvkov sa otočením sústavy nemení
+print("Stopa =", np.trace(sigma))
+print("Súčet hlavných napätí =", round(s1 + s2 + s3, 1))
+{% endcapture %}
+{% include python-window.html id="python-principal" title="hlavné napätia a hlavné smery" matrices="sigma" matrix_limit="1000" symmetric="true" visual="/assets/interactive/tensor-principal-stresses-3d.html" rows="20" code=python_code %}
+
 [↗ Hlavné napätia — otvoriť interaktívnu 3D vizualizáciu]({{ '/assets/interactive/tensor-principal-stresses-3d.html' | relative_url }}){:.interactive-cta target="_blank" rel="noopener"}
 
 ## Indexový zápis a Einsteinova sumačná konvencia

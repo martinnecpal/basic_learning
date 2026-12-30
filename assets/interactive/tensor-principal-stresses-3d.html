@@ -473,6 +473,21 @@ function placeArrow(arrow, start, vec) {
 }
 
 const state = { s: PRESETS.solved, preset: 'solved', alpha: 0, beta: 0, gamma: 0 };
+
+// A link can set the values, e.g. ?sigma=90,30,0,30,60,0,0,0,30 (used by the Python window in the
+// chapter). Matrices are written row by row.
+const params = new URLSearchParams(location.search);
+function linkedNumbers(name, count, limit) {
+  const values = (params.get(name) || '').split(',').map(parseFloat);
+  return values.length === count && values.every((c) => Math.abs(c) <= limit) ? values : null;
+}
+const linkedSigma = linkedNumbers('sigma', 9, 1000);
+if (linkedSigma) {
+  const s = [0, 3, 6].map((i) => linkedSigma.slice(i, i + 3));
+  const symmetric = s.every((row, i) => row.every((v, j) => v === s[j][i]));
+  const preset = Object.keys(PRESETS).find((key) => PRESETS[key].flat().every((v, i) => v === linkedSigma[i]));
+  if (symmetric) Object.assign(state, { s, preset: preset || null });
+}
 let pairs = principal(state.s);
 
 // Columns are the axes x', y', z' of the cube: E = Rz(alpha) Rx(beta) Rz(gamma).
