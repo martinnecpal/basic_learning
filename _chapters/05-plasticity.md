@@ -308,6 +308,37 @@ $$
 
 Sila rastie z dvoch dôvodov: materiál sa spevňuje a zväčšuje sa prierez. Skutočná sila je väčšia, lebo trenie medzi valcom a nástrojmi bráni rozširovaniu materiálu.
 
+### Sila pri ubíjaní v Pythone
+
+Mocnina sa v Pythone zapisuje `**`, preto má Hollomonov vzťah tvar `K * eps**n`. V okne je výpočet z tohto príkladu krok za krokom. Po zmene hodnôt sa dá rovnaký valec aj s krivkou spevnenia otvoriť vo vizualizácii.
+
+{% capture python_code %}
+import numpy as np
+
+# Krivka spevnenia: K (200 až 800 MPa) a n (0 až 0.5)
+K = 500
+n = 0.2
+
+# Valec v mm: h0 (20 až 60), d0 (20 až 40), výška h po ubití
+h0 = 40
+d0 = 30
+h = 20
+
+# 1. Deformácia, 2. medza klzu po spevnení
+eps = abs(np.log(h / h0))
+sigma_k = K * eps**n
+
+# 3. Prierez pri stálom objeme, 4. sila v N
+S = np.pi * d0**2 / 4 * h0 / h
+F = sigma_k * S
+
+print("Deformácia =", round(eps, 3))
+print("Medza klzu =", round(sigma_k, 1), "MPa")
+print("Prierez =", round(S), "mm2")
+print("Sila =", round(F / 1000), "kN")
+{% endcapture %}
+{% include python-window.html id="python-upsetting" title="sila pri ubíjaní" scalar="K:200:800,n:0:0.5,h0:20:60,d0:20:40,h:6:60" visual="/assets/interactive/plasticity-hardening-force.html" rows="24" code=python_code %}
+
 [↗ Krivka spevnenia a sila pri ubíjaní — otvoriť interaktívnu vizualizáciu]({{ '/assets/interactive/plasticity-hardening-force.html' | relative_url }}){:.interactive-cta target="_blank" rel="noopener"}
 
 ## Typické chyby

@@ -234,6 +234,8 @@
       <button data-p="strong">Výrazné spevnenie</button>
     </div>
 
+    <p class="hint" id="linked-hint" hidden>Výška h z Pythonu je mimo rozsahu vizualizácie (30 až 100 % výšky h₀), zobrazuje sa najbližšia hodnota.</p>
+
     <h2>Materiál</h2>
     <div class="row"><label for="K">K</label><input type="range" id="K" min="200" max="800" step="10"><output id="K-out"></output></div>
     <div class="row"><label for="n">n</label><input type="range" id="n" min="0" max="0.5" step="0.01"><output id="n-out"></output></div>
@@ -270,6 +272,16 @@ const MIN_RATIO = 0.3; // lowest h / h0
 const EPS_MAX = 1.25;
 const STRESS_MAX = 1000;
 const state = { ...PRESETS.solved, preset: 'solved' };
+
+// A link can set the values, e.g. ?K=500&n=0.2&h0=40&d0=30&h=20 (used by the Python window in the chapter).
+const params = new URLSearchParams(location.search);
+const RANGES = { K: [200, 800], n: [0, 0.5], h0: [20, 60], d0: [20, 40], h: [6, 60] };
+const linked = Object.fromEntries(Object.keys(RANGES).map((key) => [key, parseFloat(params.get(key))]));
+const isLinked = Object.entries(RANGES).every(([key, [min, max]]) => linked[key] >= min && linked[key] <= max);
+if (isLinked) {
+  const preset = Object.keys(PRESETS).find((name) => Object.keys(RANGES).every((key) => PRESETS[name][key] === linked[key]));
+  Object.assign(state, linked, { preset: preset || null });
+}
 
 const fmt = (v, digits = 0) => v.toLocaleString('sk-SK', { minimumFractionDigits: 0, maximumFractionDigits: digits }).replace('-', '−');
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -417,7 +429,7 @@ const drawForce = makeChart('force', {
 });
 
 // --- Controls ---
-const DIGITS = { K: 0, n: 2, h0: 0, d0: 0, h: 1 };
+const DIGITS = { K: 1, n: 3, h0: 1, d0: 1, h: 1 };
 const UNITS = { K: ' MPa', n: '', h0: ' mm', d0: ' mm', h: ' mm' };
 function update() {
   state.h = clamp(state.h, minHeight(), state.h0);
@@ -434,7 +446,7 @@ function update() {
   drawStress();
   drawForce();
   $('stats').innerHTML =
-    `<div><span class="k">ε̄</span> = |ln(${fmt(now.h, 1)} / ${fmt(state.h0)})| = ${fmt(now.eps, 3)}</div>` +
+    `<div><span class="k">ε̄</span> = |ln(${fmt(now.h, 1)} / ${fmt(state.h0, 1)})| = ${fmt(now.eps, 3)}</div>` +
     `<div><span class="k">σₖ</span> = K · ε̄ⁿ = ${fmt(now.stress)} MPa</div>` +
     `<div><span class="k">S</span> = S₀ · h₀ / h = ${fmt(now.area)} mm²</div>` +
     `<div><span class="k">F</span> = σₖ · S = <strong>${fmt(now.force)} kN</strong></div>` +
@@ -442,7 +454,10 @@ function update() {
   const rows = [0.9, 0.8, 0.7, 0.6, 0.5, 0.4, MIN_RATIO].map((ratio) => at(state.h0 * ratio));
   $('table').innerHTML = rows.map((p) => `<tr><td>${fmt(p.h, 1)}</td><td>${fmt(p.eps, 3)}</td><td>${fmt(p.stress)}</td><td>${fmt(p.force)}</td></tr>`).join('');
 }
+$('linked-hint').hidden = !isLinked || (linked.h >= minHeight() && linked.h <= linked.h0);
+
 function setState(change) {
+  $('linked-hint').hidden = true;
   Object.assign(state, { preset: null }, change);
   update();
 }
