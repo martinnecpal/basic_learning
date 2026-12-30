@@ -106,6 +106,33 @@ Vektor napätia $$\mathbf{t}$$ sa rozkladá na dve časti:
 
 Tento vzťah spája všetky tri kapitoly: normála je vektor, výpočet je násobenie matice vektorom a napätie je tenzor.
 
+### Napätie na rovine v Pythone
+
+Cauchyho vzťah je súčin matice a vektora, v Pythone `sigma @ e`, kde `e` je jednotková normála. Program normálu najprv vydelí jej dĺžkou, preto sa dá zadať v ľubovoľnej veľkosti. V okne je tenzor napätia a normála z riešeného príkladu nižšie.
+
+{% capture python_code %}
+import numpy as np
+
+# Tenzor napätia v MPa a normála roviny, hodnoty sa dajú zmeniť
+sigma = np.array([[90, 30, 0],
+                  [30, 60, 0],
+                  [0, 0, 30]])
+n = np.array([-2, -1, 2])
+
+# Jednotková normála
+e = n / np.linalg.norm(n)
+
+# Vektor napätia a jeho rozklad na normálovú a šmykovú časť
+t = sigma @ e
+sigma_n = np.dot(t, e)
+tau = np.linalg.norm(t - sigma_n * e)
+
+print("Vektor napätia t =", np.round(t, 1), "MPa")
+print("Normálové napätie =", round(sigma_n, 1), "MPa")
+print("Šmykové napätie =", round(tau, 1), "MPa")
+{% endcapture %}
+{% include python-window.html id="python-traction" title="napätie na rovine" matrices="sigma" matrix_limit="1000" symmetric="true" vectors="n" visual="/assets/interactive/tensor-traction-3d.html" rows="20" code=python_code %}
+
 [↗ Napätie na rovine — otvoriť interaktívnu 3D vizualizáciu]({{ '/assets/interactive/tensor-traction-3d.html' | relative_url }}){:.interactive-cta target="_blank" rel="noopener"}
 
 ## Hlavné napätia

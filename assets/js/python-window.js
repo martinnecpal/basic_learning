@@ -3,8 +3,7 @@
 (function () {
   "use strict";
 
-  // Input range of vector and matrix components in the 3D pages.
-  var LIMIT = 6;
+  var VECTOR_LIMIT = 6; // input range of vector components in the 3D pages
   var KINDS = {
     matrix: { size: 9, missing: " matica 3×3" },
     vector: { size: 3, missing: " trojica čísel" },
@@ -99,13 +98,20 @@
       }).join(" a ") + ".");
       return;
     }
-    var tooBig = win.names.some(function (name, i) {
-      var limit = name === win.scalar ? win.scalarLimit : LIMIT;
-      return values[i].some(function (c) { return Math.abs(c) > limit; });
+    var skew = win.symmetric && win.names.filter(function (name, i) {
+      var m = values[i];
+      return win.kinds[i] === "matrix" && (m[1] !== m[3] || m[2] !== m[6] || m[5] !== m[7]);
     });
-    if (tooBig) {
-      finish("Hotovo. 3D vizualizácia zobrazuje iba zložky od −6 do 6" +
-        (win.scalar ? " a " + win.scalar + " od −" + win.scalarLimit + " do " + win.scalarLimit : "") + ", zadané hodnoty sa do nej nezmestia.");
+    if (skew && skew.length) {
+      finish("Hotovo. Na zobrazenie v 3D musí byť matica " + skew.join(" a ") + " symetrická, protiľahlé zložky musia byť rovnaké.");
+      return;
+    }
+    var tooBig = win.names.map(function (name, i) {
+      return values[i].some(function (c) { return Math.abs(c) > win.limits[i]; })
+        ? name + " iba s hodnotami od −" + win.limits[i] + " do " + win.limits[i] : "";
+    }).filter(Boolean);
+    if (tooBig.length) {
+      finish("Hotovo. 3D vizualizácia zobrazuje premennú " + tooBig.join(" a premennú ") + ".");
       return;
     }
     var url = new URL(win.root.dataset.visual, location.href);
@@ -140,15 +146,16 @@
   function setUp(root) {
     var names = [];
     var kinds = [];
+    var limits = { matrix: Number(root.dataset.matrixLimit), vector: VECTOR_LIMIT, scalar: Number(root.dataset.scalarLimit) };
     [["matrix", root.dataset.matrices], ["vector", root.dataset.vectors], ["scalar", root.dataset.scalar]].forEach(function (group) {
       (group[1] ? group[1].split(",") : []).forEach(function (name) { names.push(name); kinds.push(group[0]); });
     });
     var win = {
       root: root,
-      scalar: root.dataset.scalar,
-      scalarLimit: Number(root.dataset.scalarLimit),
+      symmetric: "symmetric" in root.dataset,
       names: names, // Python variables sent to the 3D page
       kinds: kinds,
+      limits: kinds.map(function (kind) { return limits[kind]; }),
       code: root.querySelector(".python-code"),
       runBtn: root.querySelector(".python-run"),
       openLink: root.querySelector(".python-open"), // null in a window without a 3D page
