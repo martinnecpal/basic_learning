@@ -33,6 +33,8 @@ sections:
     title: Typické chyby
   - id: zhrnutie
     title: Zhrnutie
+  - id: python-na-precvičovanie
+    title: Python na precvičovanie
   - id: úlohy-na-precvičenie
     title: Úlohy na precvičenie
 ---
@@ -505,9 +507,15 @@ Normálové napätie je kladné, na rovinu teda pôsobí ťah. Šmykové napäti
 8. Deformačný gradient opisuje deformáciu aj otočenie. Pri stálom objeme je jeho determinant rovný 1.
 9. Stredné napätie súvisí so zmenou objemu, deviátor so zmenou tvaru. Ekvivalentné napätie podľa von Misesa závisí iba od deviátora.
 
+## Python na precvičovanie
+
+Prázdne okno slúži na vlastné výpočty a na úlohy z nasledujúcej časti. Knižnica NumPy sa načíta príkazom `import numpy as np`.
+
+{% include python-window.html id="python-practice" title="okno na precvičovanie" reset="Vymazať" rows="14" code="" %}
+
 ## Úlohy na precvičenie
 
-Pri každej úlohe je vhodné najprv vypočítať výsledok na papieri a až potom otvoriť riešenie.
+Pri každej úlohe je vhodné najprv vypočítať výsledok na papieri a až potom otvoriť riešenie. Tlačidlo „Vlož Python“ pripraví v okne na precvičovanie zadanie úlohy, po zaškrtnutí „Hotové riešenie“ celý program. V časti „Testuj“ sa dajú výsledky skontrolovať.
 
 ### Úloha 1: napätie na rovine
 
@@ -522,6 +530,46 @@ $$
 \end{pmatrix}\ \text{MPa}
 $$
 
+{% capture python_code %}
+import numpy as np
+
+# Úloha 1: napätie na rovine
+sigma = np.array([[60, 30, 0],
+                  [30, 0, 0],
+                  [0, 0, 30]])
+n = np.array([1, 2, 2])
+
+# Jednotková normála
+
+
+# Vektor napätia, normálové a šmykové napätie
+
+
+# Výsledok sa vypíše príkazom print, napríklad:
+print("n =", n)
+{% endcapture %}
+{% capture python_solution %}
+import numpy as np
+
+# Úloha 1: napätie na rovine
+sigma = np.array([[60, 30, 0],
+                  [30, 0, 0],
+                  [0, 0, 30]])
+n = np.array([1, 2, 2])
+
+# Jednotková normála
+e = n / np.linalg.norm(n)
+
+# Vektor napätia, normálové a šmykové napätie
+t = sigma @ e
+sigma_n = np.dot(t, e)
+tau = np.sqrt(np.dot(t, t) - sigma_n**2)
+
+print("t =", np.round(t, 2))
+print("sigma_n =", round(sigma_n, 2))
+print("tau =", round(tau, 2))
+{% endcapture %}
+<div class="exercise" markdown="1">
 <details markdown="1">
 <summary>Riešenie</summary>
 
@@ -540,6 +588,8 @@ $$
 $$
 
 </details>
+{% include exercise-tools.html task="1" code=python_code solution=python_solution answers="Vektor napätia t (MPa) | 40, 10, 20; Normálové napätie (MPa) | 100/3; Šmykové napätie (MPa) | 31.4466" %}
+</div>
 
 ### Úloha 2: hlavné napätia
 
@@ -556,6 +606,48 @@ $$
 
 Výsledok možno overiť vo [vizualizácii hlavných napätí]({{ '/assets/interactive/tensor-principal-stresses-3d.html' | relative_url }}){:target="_blank" rel="noopener"} po prepísaní zložiek a otočení kocky do hlavných smerov.
 
+{% capture python_code %}
+import numpy as np
+
+# Úloha 2: hlavné napätia
+sigma = np.array([[70, 40, 0],
+                  [40, 10, 0],
+                  [0, 0, -20]])
+
+# Hlavné napätia zoradené od najväčšieho
+
+
+# Uhol otočenia hlavných smerov v rovine xy v stupňoch
+
+
+# Najväčšie šmykové napätie
+{% endcapture %}
+{% capture python_solution %}
+import numpy as np
+
+# Úloha 2: hlavné napätia
+sigma = np.array([[70, 40, 0],
+                  [40, 10, 0],
+                  [0, 0, -20]])
+
+# Hlavné napätia, funkcia eigh ich zoradí od najmenšieho
+napatia, smery = np.linalg.eigh(sigma)
+s3, s2, s1 = napatia
+
+# Uhol otočenia hlavných smerov zo vzťahu pre tan 2 phi
+phi = np.degrees(np.arctan2(2 * sigma[0, 1], sigma[0, 0] - sigma[1, 1])) / 2
+
+# Najväčšie šmykové napätie
+tau_max = (s1 - s3) / 2
+
+print("sigma_1 =", round(s1, 2))
+print("sigma_2 =", round(s2, 2))
+print("sigma_3 =", round(s3, 2))
+print("phi =", round(phi, 2))
+print("tau_max =", round(tau_max, 2))
+print("Kontrola, stopa a súčet hlavných napätí:", np.trace(sigma), round(s1 + s2 + s3, 2))
+{% endcapture %}
+<div class="exercise" markdown="1">
 <details markdown="1">
 <summary>Riešenie</summary>
 
@@ -576,11 +668,54 @@ $$
 $$
 
 </details>
+{% include exercise-tools.html task="2" code=python_code solution=python_solution answers="Hlavné napätie σ₁ (MPa) | 90; Hlavné napätie σ₂ (MPa) | -10; Hlavné napätie σ₃ (MPa) | -20; Uhol otočenia φ (stupne) | 26.5651; Najväčšie šmykové napätie (MPa) | 55" %}
+</div>
 
 ### Úloha 3: najväčší šmyk pri jednoosovom tlaku
 
 Valec sa stláča v smere osi z napätím $$\sigma_{zz} = -100\ \text{MPa}$$, ostatné zložky sú nulové. Vo [vizualizácii napätia na rovine]({{ '/assets/interactive/tensor-traction-3d.html' | relative_url }}){:target="_blank" rel="noopener"} zadať tento tenzor a zmenou sklonu normály nájsť rovinu s najväčším šmykovým napätím. Výsledok potvrdiť výpočtom.
 
+{% capture python_code %}
+import numpy as np
+
+# Úloha 3: najväčší šmyk pri jednoosovom tlaku
+sigma = np.array([[0, 0, 0],
+                  [0, 0, 0],
+                  [0, 0, -100]])
+
+# Pre rôzne uhly medzi normálou a osou z vypočítať šmykové napätie
+# a nájsť uhol, pri ktorom je najväčšie
+{% endcapture %}
+{% capture python_solution %}
+import numpy as np
+
+# Úloha 3: najväčší šmyk pri jednoosovom tlaku
+sigma = np.array([[0, 0, 0],
+                  [0, 0, 0],
+                  [0, 0, -100]])
+
+# Normála zviera s osou z uhol 0 až 90 stupňov, hľadá sa najväčšie tau
+tau_max = 0
+for uhol in range(0, 91):
+    f = np.radians(uhol)
+    e = np.array([np.sin(f), 0, np.cos(f)])
+    t = sigma @ e
+    sigma_n = np.dot(t, e)
+    tau = np.linalg.norm(t - sigma_n * e)
+    if tau > tau_max:
+        tau_max = tau
+        najlepsi_uhol = uhol
+        napatie = sigma_n
+
+print("Uhol =", najlepsi_uhol)
+print("tau_max =", round(tau_max, 2))
+print("sigma_n =", round(napatie, 2))
+
+# Rovnaký výsledok dajú hlavné napätia
+hlavne = np.linalg.eigvalsh(sigma)
+print("Kontrola zo vzťahu:", (hlavne[2] - hlavne[0]) / 2)
+{% endcapture %}
+<div class="exercise" markdown="1">
 <details markdown="1">
 <summary>Riešenie</summary>
 
@@ -595,11 +730,50 @@ $$
 Na týchto rovinách pôsobí aj normálové napätie $$\sigma_n = -50\ \text{MPa}$$. Rovina s najväčším šmykom teda nemusí byť bez normálového napätia.
 
 </details>
+{% include exercise-tools.html task="3" code=python_code solution=python_solution answers="Uhol medzi normálou a osou z (stupne) | 45; Najväčšie šmykové napätie (MPa) | 50; Normálové napätie na tejto rovine (MPa) | -50" %}
+</div>
 
 ### Úloha 4: ubíjanie valca
 
 Valec s výškou $$h_0 = 50\ \text{mm}$$ a priemerom $$d_0 = 40\ \text{mm}$$ sa rovnomerne ubije na výšku $$h = 32\ \text{mm}$$. Objem sa nemení. Určiť deformačný gradient, konečný priemer a logaritmickú deformáciu v osovom a radiálnom smere.
 
+{% capture python_code %}
+import numpy as np
+
+# Úloha 4: ubíjanie valca
+h0 = 50
+d0 = 40
+h = 32
+
+# Pomery dĺžok a deformačný gradient, objem sa nemení
+
+
+# Konečný priemer
+
+
+# Logaritmická deformácia v osovom a radiálnom smere
+{% endcapture %}
+{% capture python_solution %}
+import numpy as np
+
+# Úloha 4: ubíjanie valca
+h0 = 50
+d0 = 40
+h = 32
+
+# Pomery dĺžok a deformačný gradient, objem sa nemení
+lam_z = h / h0
+lam_r = 1 / np.sqrt(lam_z)
+F = np.diag([lam_r, lam_r, lam_z])
+
+print("F =")
+print(np.round(F, 2))
+print("Konečný priemer =", round(lam_r * d0, 2))
+print("Osová deformácia =", round(np.log(lam_z), 3))
+print("Radiálna deformácia =", round(np.log(lam_r), 3))
+print("Kontrola objemu, det F:", round(np.linalg.det(F), 3))
+{% endcapture %}
+<div class="exercise" markdown="1">
 <details markdown="1">
 <summary>Riešenie</summary>
 
@@ -625,6 +799,8 @@ $$
 Kontrola: $$-0{,}446 + 2\cdot0{,}223 = 0$$.
 
 </details>
+{% include exercise-tools.html task="4" code=python_code solution=python_solution answers="Deformačný gradient F | 1.25, 0, 0, 0, 1.25, 0, 0, 0, 0.64; Konečný priemer (mm) | 50; Logaritmická deformácia v osovom smere | -0.4463; Logaritmická deformácia v radiálnom smere | 0.2231" %}
+</div>
 
 ### Úloha 5: začiatok plastickej deformácie
 
@@ -634,6 +810,53 @@ Materiál s medzou klzu 320 MPa je v zápustke stláčaný v smere osi z napät�
 2. Pri akom napätí v smeroch x a y by sa plastická deformácia začala?
 3. Ako sa zmení ekvivalentné napätie, ak bude vo všetkých troch smeroch −400 MPa?
 
+{% capture python_code %}
+import numpy as np
+
+# Úloha 5: začiatok plastickej deformácie
+sigma = np.diag([-100, -100, -400])
+medza_klzu = 320
+
+# 1. Stredné napätie, deviátor a ekvivalentné napätie
+
+
+# 2. Napätie v smeroch x a y, pri ktorom sa začne plastická deformácia
+
+
+# 3. Ekvivalentné napätie pri −400 MPa vo všetkých smeroch
+{% endcapture %}
+{% capture python_solution %}
+import numpy as np
+
+# Úloha 5: začiatok plastickej deformácie
+sigma = np.diag([-100, -100, -400])
+medza_klzu = 320
+
+def ekvivalentne(sigma):
+    s = sigma - np.trace(sigma) / 3 * np.eye(3)
+    return np.sqrt(3 / 2 * np.sum(s * s))
+
+# 1. Stredné napätie, deviátor a ekvivalentné napätie
+sigma_m = np.trace(sigma) / 3
+s = sigma - sigma_m * np.eye(3)
+sigma_eq = ekvivalentne(sigma)
+
+# 2. Z podmienky |sigma_z - sigma_r| = medza klzu, menší bočný tlak
+sigma_r = sigma[2, 2] + medza_klzu
+
+print("sigma_m =", round(sigma_m, 2))
+print("Deviátor =")
+print(np.round(s, 2))
+print("sigma_eq =", round(sigma_eq, 2))
+print("sigma_r =", sigma_r)
+
+# 3. Všestranný tlak
+print("Pri všestrannom tlaku =", round(ekvivalentne(np.diag([-400, -400, -400])), 2))
+
+print("Kontrola, začne sa plastická deformácia:", sigma_eq >= medza_klzu)
+print("Kontrola časti 2:", round(ekvivalentne(np.diag([sigma_r, sigma_r, -400])), 2))
+{% endcapture %}
+<div class="exercise" markdown="1">
 <details markdown="1">
 <summary>Riešenie</summary>
 
@@ -658,3 +881,5 @@ vyplýva $$\sigma_r = -80\ \text{MPa}$$. Druhé riešenie $$\sigma_r = -720\ \te
 Výsledky možno overiť vo [vizualizácii deviátora]({{ '/assets/interactive/tensor-mean-deviator-3d.html' | relative_url }}){:target="_blank" rel="noopener"}.
 
 </details>
+{% include exercise-tools.html task="5" code=python_code solution=python_solution answers="Stredné napätie (MPa) | -200; Deviátor (MPa) | 100, 0, 0, 0, 100, 0, 0, 0, -200; Ekvivalentné napätie (MPa) | 300; Bočné napätie na začiatku plastickej deformácie, menší tlak (MPa) | -80; Ekvivalentné napätie pri všestrannom tlaku (MPa) | 0" %}
+</div>
