@@ -373,6 +373,18 @@ const state = {
   showLine: true
 };
 
+// A link can set the values, e.g. ?v=… (used by the Python window in the chapter).
+const params = new URLSearchParams(location.search);
+['v'].forEach((name) => {
+  const linked = (params.get(name) || '').split(',').map(parseFloat);
+  if (linked.length === 3 && linked.every((c) => Math.abs(c) <= 6)) {
+    const key = name.toLowerCase();
+    [state[key + 'x'], state[key + 'y'], state[key + 'z']] = linked;
+  }
+});
+const linkedLambda = parseFloat(params.get('lam'));
+if (Math.abs(linkedLambda) <= 3) state.lambda = linkedLambda;
+
 const inputs = {};
 ['vx', 'vy', 'vz'].forEach((key) => {
   inputs[key] = {
@@ -486,6 +498,7 @@ function updateScene() {
     `<div class="formula"><span class="k">|λv|</span> = ${fmt(Math.abs(lambda) * magV)}</div>`;
 }
 
+syncInputs();
 updateScene();
 
 function resize() {

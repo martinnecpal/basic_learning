@@ -18,13 +18,13 @@ function shortError(message) {
   return (start < 0 ? message : message.slice(start)).replace(/File "<exec>", line (\d+)(, in <module>)?/g, "Riadok $1").trim();
 }
 
-// The variable as three finite numbers, or null.
-function readVector(pyodide, globals, name) {
+// The variable as a list of finite numbers (one for a scalar), or null.
+function readNumbers(pyodide, globals, name) {
   try {
-    const list = pyodide.runPython(`[float(c) for c in ${name}]`, { globals });
+    const list = pyodide.runPython(`[float(c) for c in (${name} if hasattr(${name}, "__iter__") else [${name}])]`, { globals });
     const values = list.toJs();
     list.destroy();
-    return values.length === 3 && values.every(Number.isFinite) ? values : null;
+    return values.every(Number.isFinite) ? values : null;
   } catch (e) {
     return null;
   }
@@ -52,7 +52,7 @@ onmessage = async (event) => {
   try {
     await pyodide.loadPackagesFromImports(code, { messageCallback: () => {} });
     await pyodide.runPythonAsync(code, { globals });
-    postMessage({ type: "done", vectors: names.map((name) => readVector(pyodide, globals, name)) });
+    postMessage({ type: "done", values: names.map((name) => readNumbers(pyodide, globals, name)) });
   } catch (e) {
     postMessage({ type: "error", text: shortError(e.message) });
   } finally {

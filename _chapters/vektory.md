@@ -270,6 +270,26 @@ $$
 
 Ak sa zdvojnásobí sila pri zachovaní smeru, ide o násobenie vektora skalárom. Pri zápornom násobku sa smer účinku obráti, čo môže predstavovať napríklad silu pôsobiacu presne opačne.
 
+### Násobenie skalárom v Pythone
+
+Pole knižnice NumPy sa vynásobí číslom naraz vo všetkých zložkách, stačí zapísať `lam * v`. Názov `lambda` má v Pythone iný význam, preto sa premenná volá `lam`. V okne je príklad pre $$\mathbf{v}=(2,-1,4)$$ a $$\lambda=3$$.
+
+{% capture python_code %}
+import numpy as np
+
+# Vektor a skalár, hodnoty sa dajú zmeniť
+v = np.array([2, -1, 4])
+lam = 3
+
+# Každá zložka sa vynásobí číslom lam
+w = lam * v
+
+print("Násobok =", w)
+print("Dĺžka vektora v =", round(np.linalg.norm(v), 3))
+print("Dĺžka násobku =", round(np.linalg.norm(w), 3))
+{% endcapture %}
+{% include python-window.html id="python-scalar" title="násobenie vektora skalárom" vectors="v" scalar="lam" visual="/assets/interactive/vector-scalar-multiplication-3d.html" rows="13" code=python_code %}
+
 [↗ Násobenie vektora skalárom — otvoriť interaktívnu 3D vizualizáciu]({{ '/assets/interactive/vector-scalar-multiplication-3d.html' | relative_url }}){:.interactive-cta target="_blank" rel="noopener"}
 
 ## Skalárny súčin
