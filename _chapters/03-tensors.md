@@ -279,6 +279,32 @@ $$
 
 Samotný všestranný tlak má nulový deviátor, preto podľa tejto podmienky plastickú deformáciu nevyvolá.
 
+### Stredné napätie a deviátor v Pythone
+
+Stopu počíta `np.trace` a jednotkovú maticu vytvorí `np.eye(3)`. Operátor `*` násobí polia po prvkoch, preto `np.sum(s * s)` je dvojité zúženie $$\mathbf{s}:\mathbf{s}$$. V okne je tenzor napätia z predchádzajúceho príkladu.
+
+{% capture python_code %}
+import numpy as np
+
+# Tenzor napätia v MPa, hodnoty sa dajú zmeniť (matica musí zostať symetrická)
+sigma = np.array([[90, 30, 0],
+                  [30, 60, 0],
+                  [0, 0, 30]])
+
+# Stredné napätie je tretina stopy, deviátor je zvyšok
+sigma_m = np.trace(sigma) / 3
+s = sigma - sigma_m * np.eye(3)
+
+# Ekvivalentné napätie podľa von Misesa, np.sum(s * s) je dvojité zúženie s : s
+sigma_eq = np.sqrt(3 / 2 * np.sum(s * s))
+
+print("Stredné napätie =", round(sigma_m, 1), "MPa")
+print("Deviátor (MPa) =")
+print(np.round(s, 1))
+print("Ekvivalentné napätie =", round(sigma_eq, 1), "MPa")
+{% endcapture %}
+{% include python-window.html id="python-deviator" title="stredné napätie, deviátor a ekvivalentné napätie" matrices="sigma" matrix_limit="1000" symmetric="true" visual="/assets/interactive/tensor-mean-deviator-3d.html" rows="19" code=python_code %}
+
 [↗ Stredné napätie a deviátor — otvoriť interaktívnu 3D vizualizáciu]({{ '/assets/interactive/tensor-mean-deviator-3d.html' | relative_url }}){:.interactive-cta target="_blank" rel="noopener"}
 
 ## Tenzory pri simulácii tvárnenia
