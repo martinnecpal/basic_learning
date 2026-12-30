@@ -31,6 +31,8 @@ sections:
     title: Typické chyby
   - id: zhrnutie
     title: Zhrnutie
+  - id: python-na-precvičovanie
+    title: Python na precvičovanie
   - id: úlohy-na-precvičenie
     title: Úlohy na precvičenie
 ---
@@ -359,14 +361,66 @@ print("Sila =", round(F / 1000), "kN")
 6. Krivka spevnenia opisuje rast medze klzu s ekvivalentnou plastickou deformáciou.
 7. Prírastok plastickej deformácie má podľa von Misesovho modelu smer deviátora, preto sa objem nemení.
 
+## Python na precvičovanie
+
+Prázdne okno slúži na vlastné výpočty a na úlohy z nasledujúcej časti. Knižnica NumPy sa načíta príkazom `import numpy as np`.
+
+{% include python-window.html id="python-practice" title="okno na precvičovanie" reset="Vymazať" rows="14" code="" %}
+
 ## Úlohy na precvičenie
 
-Pri každej úlohe je vhodné najprv vypočítať výsledok na papieri a až potom otvoriť riešenie.
+Pri každej úlohe je vhodné najprv vypočítať výsledok na papieri a až potom otvoriť riešenie. Tlačidlo „Vlož Python“ pripraví v okne na precvičovanie zadanie úlohy, po zaškrtnutí „Hotové riešenie“ celý program. V časti „Testuj“ sa dajú výsledky skontrolovať.
 
 ### Úloha 1: skutočné napätie a deformácia
 
 Tyč s priemerom 10 mm sa pri ťahovej skúške rovnomerne predĺži z 50 mm na 55 mm. Sila je pritom 20 kN. Určiť zmluvné napätie, skutočné napätie a logaritmickú deformáciu.
 
+{% capture python_code %}
+import numpy as np
+
+# Úloha 1: skutočné napätie a deformácia
+d0 = 10      # mm
+l0 = 50      # mm
+l = 55       # mm
+F = 20000    # N
+
+# Zmluvné napätie
+
+
+# Skutočné napätie
+
+
+# Logaritmická deformácia v percentách
+
+
+# Výsledok sa vypíše príkazom print, napríklad:
+print("F =", F, "N")
+{% endcapture %}
+{% capture python_solution %}
+import numpy as np
+
+# Úloha 1: skutočné napätie a deformácia
+d0 = 10      # mm
+l0 = 50      # mm
+l = 55       # mm
+F = 20000    # N
+
+# Zmluvné napätie: sila delená pôvodným prierezom
+S0 = np.pi * d0**2 / 4
+R = F / S0
+
+# Skutočné napätie pri stálom objeme
+e = (l - l0) / l0
+sigma = R * (1 + e)
+
+# Logaritmická deformácia
+eps = np.log(l / l0)
+
+print("R =", round(R, 1))
+print("sigma =", round(sigma, 1))
+print("eps v % =", round(100 * eps, 2))
+{% endcapture %}
+<div class="exercise" markdown="1">
 <details markdown="1">
 <summary>Riešenie</summary>
 
@@ -387,6 +441,8 @@ $$
 Skutočné napätie je o 10 % väčšie, lebo prierez sa pri predĺžení zmenšil.
 
 </details>
+{% include exercise-tools.html task="1" code=python_code solution=python_solution answers="Zmluvné napätie (MPa) | 254.648; Skutočné napätie (MPa) | 280.113; Logaritmická deformácia (%) | 9.5310" %}
+</div>
 
 ### Úloha 2: porovnanie podmienok plasticity
 
@@ -394,6 +450,43 @@ V bode telesa sú hlavné napätia 120, 30 a −30 MPa. Medza klzu je 140 MPa. U
 
 Výsledok možno overiť vo [vizualizácii plochy plasticity]({{ '/assets/interactive/plasticity-yield-surface-3d.html' | relative_url }}){:target="_blank" rel="noopener"}.
 
+{% capture python_code %}
+import numpy as np
+
+# Úloha 2: porovnanie podmienok plasticity
+hlavne = np.array([120, 30, -30])
+sigma_k = 140
+
+# Ekvivalentné napätie podľa von Misesa
+
+
+# Rozdiel najväčšieho a najmenšieho hlavného napätia podľa Trescu
+
+
+# Porovnanie s medzou klzu
+{% endcapture %}
+{% capture python_solution %}
+import numpy as np
+
+# Úloha 2: porovnanie podmienok plasticity
+hlavne = np.array([120, 30, -30])
+sigma_k = 140
+
+# Ekvivalentné napätie podľa von Misesa
+s1, s2, s3 = hlavne
+mises = np.sqrt(((s1 - s2)**2 + (s2 - s3)**2 + (s3 - s1)**2) / 2)
+
+# Rozdiel najväčšieho a najmenšieho hlavného napätia podľa Trescu
+tresca = np.max(hlavne) - np.min(hlavne)
+
+print("von Mises =", round(mises, 1))
+print("Tresca =", tresca)
+
+# Stav je pružný, ak je hodnota menšia ako medza klzu
+print("Kontrola, pružný stav podľa von Misesa:", mises < sigma_k)
+print("Kontrola, pružný stav podľa Trescu:", tresca < sigma_k)
+{% endcapture %}
+<div class="exercise" markdown="1">
 <details markdown="1">
 <summary>Riešenie</summary>
 
@@ -412,11 +505,44 @@ $$
 Tento stav už nie je pružný. Vo vizualizácii leží bod vnútri valca, ale mimo šesťbokého hranola.
 
 </details>
+{% include exercise-tools.html task="2" code=python_code solution=python_solution answers="Ekvivalentné napätie podľa von Misesa (MPa) | 130.767; Rozdiel hlavných napätí podľa Trescu (MPa) | 150" %}
+</div>
 
 ### Úloha 3: spevnenie
 
 Materiál má krivku spevnenia $$\sigma_k = 600\,\bar{\varepsilon}^{\,0{,}25}$$ v MPa. Určiť medzu klzu pri deformácii 0,2 a 0,4. O koľko percent vzrastie?
 
+{% capture python_code %}
+import numpy as np
+
+# Úloha 3: spevnenie
+K = 600
+n = 0.25
+
+# Medza klzu pri deformácii 0,2 a 0,4
+
+
+# Nárast v percentách
+{% endcapture %}
+{% capture python_solution %}
+import numpy as np
+
+# Úloha 3: spevnenie
+K = 600
+n = 0.25
+
+# Medza klzu pri deformácii 0,2 a 0,4
+prva = K * 0.2**n
+druha = K * 0.4**n
+
+# Nárast v percentách
+narast = (druha / prva - 1) * 100
+
+print("sigma_k(0,2) =", round(prva, 1))
+print("sigma_k(0,4) =", round(druha, 1))
+print("Nárast v % =", round(narast, 1))
+{% endcapture %}
+<div class="exercise" markdown="1">
 <details markdown="1">
 <summary>Riešenie</summary>
 
@@ -431,6 +557,8 @@ $$
 Pomer je $$2^{0{,}25} \approx 1{,}19$$, medza klzu teda vzrastie približne o 19 %. Dvojnásobná deformácia neznamená dvojnásobné napätie, krivka spevnenia je čoraz plochejšia.
 
 </details>
+{% include exercise-tools.html task="3" code=python_code solution=python_solution answers="Medza klzu pri deformácii 0,2 (MPa) | 401.244; Medza klzu pri deformácii 0,4 (MPa) | 477.163; Nárast medze klzu (%) | 18.9207" %}
+</div>
 
 ### Úloha 4: sila pri ubíjaní
 
@@ -438,6 +566,50 @@ Valec z materiálu z úlohy 3 má výšku 50 mm a priemer 40 mm. Určiť silu po
 
 Výsledok možno overiť vo [vizualizácii sily pri ubíjaní]({{ '/assets/interactive/plasticity-hardening-force.html' | relative_url }}){:target="_blank" rel="noopener"}.
 
+{% capture python_code %}
+import numpy as np
+
+# Úloha 4: sila pri ubíjaní
+K = 600
+n = 0.25
+h0 = 50
+d0 = 40
+h = 32
+
+# Deformácia a medza klzu po spevnení
+
+
+# Konečný prierez
+
+
+# Sila v kN
+{% endcapture %}
+{% capture python_solution %}
+import numpy as np
+
+# Úloha 4: sila pri ubíjaní
+K = 600
+n = 0.25
+h0 = 50
+d0 = 40
+h = 32
+
+# Deformácia a medza klzu po spevnení
+eps = abs(np.log(h / h0))
+sigma_k = K * eps**n
+
+# Konečný prierez pri stálom objeme
+S = np.pi * d0**2 / 4 * h0 / h
+
+# Sila z N na kN
+F = sigma_k * S / 1000
+
+print("Deformácia =", round(eps, 3))
+print("Medza klzu =", round(sigma_k, 1))
+print("Prierez =", round(S, 1))
+print("Sila =", round(F, 1))
+{% endcapture %}
+<div class="exercise" markdown="1">
 <details markdown="1">
 <summary>Riešenie</summary>
 
@@ -458,6 +630,8 @@ F = \sigma_k\,S \approx 963\ \text{kN}
 $$
 
 </details>
+{% include exercise-tools.html task="4" code=python_code solution=python_solution answers="Deformácia | 0.446287; Medza klzu (MPa) | 490.405; Prierez (mm²) | 1963.495; Sila (kN) | 962.908" %}
+</div>
 
 ### Úloha 5: smer plastickej deformácie
 
@@ -466,6 +640,35 @@ V bode telesa sú hlavné napätia 150, 75 a 0 MPa a materiál sa plasticky defo
 1. Určiť deviátor a pomer prírastkov plastickej deformácie v hlavných smeroch.
 2. Aká je medza klzu materiálu v tomto okamihu?
 
+{% capture python_code %}
+import numpy as np
+
+# Úloha 5: smer plastickej deformácie
+hlavne = np.array([150, 75, 0])
+
+# 1. Deviátor a pomer prírastkov plastickej deformácie
+
+
+# 2. Medza klzu v tomto okamihu
+{% endcapture %}
+{% capture python_solution %}
+import numpy as np
+
+# Úloha 5: smer plastickej deformácie
+hlavne = np.array([150, 75, 0])
+
+# 1. Deviátor, prírastky plastickej deformácie sú v rovnakom pomere
+s = hlavne - np.mean(hlavne)
+pomer = s / s[0]
+
+# 2. Medza klzu sa rovná ekvivalentnému napätiu
+sigma_k = np.sqrt(3 / 2 * np.sum(s * s))
+
+print("Deviátor =", s)
+print("Pomer =", pomer)
+print("sigma_k =", round(sigma_k, 1))
+{% endcapture %}
+<div class="exercise" markdown="1">
 <details markdown="1">
 <summary>Riešenie</summary>
 
@@ -484,3 +687,5 @@ $$
 $$
 
 </details>
+{% include exercise-tools.html task="5" code=python_code solution=python_solution answers="Deviátor v hlavných smeroch (MPa) | 75, 0, -75; Pomer prírastkov plastickej deformácie (prvý je 1) | 1, 0, -1; Medza klzu (MPa) | 129.904" axes="1,2,3" %}
+</div>
