@@ -390,6 +390,30 @@ $$
 
 Štvorcová mriežka sa šmykom zmení na mriežku z kosodĺžnikov. Dĺžky a uhly sa môžu meniť, ale rovnobežné priamky zostanú rovnobežné. Keďže $$\det H = 1$$, objem sa nemení.
 
+### Lineárne zobrazenie v Pythone
+
+Obraz vektora sa vypočíta ako `A @ x`. V okne je príklad škálovania s koeficientmi 2, 1 a 0,5 pre $$\mathbf{x}=(1,2,2)$$. Namiesto neho sa dá zapísať matica rotácie, šmyku alebo ľubovoľná iná matica a výsledok otvoriť v 3D vizualizácii.
+
+{% capture python_code %}
+import numpy as np
+
+# Matica zobrazenia a vektor, hodnoty sa dajú zmeniť
+A = np.array([[2, 0, 0],
+              [0, 1, 0],
+              [0, 0, 0.5]])
+x = np.array([1, 2, 2])
+
+# Obraz vektora
+y = A @ x
+
+print("y = A x =", np.round(y, 3))
+print("Dĺžka vektora x =", round(np.linalg.norm(x), 3))
+print("Dĺžka obrazu y =", round(np.linalg.norm(y), 3))
+print("Obraz vektora e_x (prvý stĺpec) =", A[:, 0])
+print("Zmena objemu, det A =", round(np.linalg.det(A), 3))
+{% endcapture %}
+{% include python-window.html id="python-transformation" title="obraz vektora" matrices="A" vectors="x" visual="/assets/interactive/matrix-transformation-3d.html" rows="17" code=python_code %}
+
 [↗ Matica mení priestor — otvoriť interaktívnu 3D vizualizáciu]({{ '/assets/interactive/matrix-transformation-3d.html' | relative_url }}){:.interactive-cta target="_blank" rel="noopener"}
 
 ## Symetrická matica

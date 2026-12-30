@@ -435,6 +435,17 @@ const EXAMPLES = {
 };
 const state = { type: 'scale', d: [2, 1, 1], phi: 90, k: 1, a: null, x: [1, 2, 3], t: 1 };
 
+// A link can set the values, e.g. ?A=2,0,0,0,1,0,0,0,0.5&x=1,2,2 (used by the Python window in the
+// chapter). Matrices are written row by row.
+const params = new URLSearchParams(location.search);
+function linkedNumbers(name, count, limit) {
+  const values = (params.get(name) || '').split(',').map(parseFloat);
+  return values.length === count && values.every((c) => Math.abs(c) <= limit) ? values : null;
+}
+const linkedA = linkedNumbers('A', 9, 6);
+if (linkedA) Object.assign(state, { type: 'custom', a: [0, 3, 6].map((i) => linkedA.slice(i, i + 3)) });
+state.x = linkedNumbers('x', 3, 6) || state.x;
+
 // Matrix of the transformation at progress t. A rotation is animated by its angle,
 // so lengths stay correct on the way; the other types are blended from the identity.
 function matrixAt(t) {
