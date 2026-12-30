@@ -277,6 +277,32 @@ $$
 
 Správnosť možno overiť vynásobením $$S^{-1}S = I$$.
 
+### Determinant a inverzná matica v Pythone
+
+Determinant počíta funkcia `np.linalg.det` a inverznú maticu `np.linalg.inv`. Počítač pracuje so zaokrúhlenými číslami, preto sa determinant neporovnáva presne s nulou, ale s veľmi malým číslom. V okne je príklad pre maticu $$S$$, v programe označenú `A`.
+
+{% capture python_code %}
+import numpy as np
+
+# Matica, prvky sa dajú zmeniť
+A = np.array([[4, 1, 0],
+              [1, 3, 0],
+              [0, 0, 2]])
+
+d = np.linalg.det(A)
+print("det A =", round(d, 3))
+
+# Inverzná matica existuje iba pri nenulovom determinante
+if abs(d) > 1e-9:
+    B = np.linalg.inv(A)
+    print("Inverzná matica =")
+    print(np.round(B, 3))
+    print("Kontrola, súčin je jednotková matica:", np.allclose(B @ A, np.eye(3)))
+else:
+    print("Inverzná matica neexistuje.")
+{% endcapture %}
+{% include python-window.html id="python-determinant" title="determinant a inverzná matica" matrices="A" visual="/assets/interactive/matrix-determinant-3d.html" rows="19" code=python_code %}
+
 [↗ Determinant ako objem — otvoriť interaktívnu 3D vizualizáciu]({{ '/assets/interactive/matrix-determinant-3d.html' | relative_url }}){:.interactive-cta target="_blank" rel="noopener"}
 
 ## Typy lineárnych zobrazení v 3D
