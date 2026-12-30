@@ -350,6 +350,32 @@ $$
 
 Uhol medzi vektormi je dôležitý všade tam, kde sa porovnáva smer jedného javu so smerom druhého. Môže ísť o smer sily voči rovine, smer posunu voči normále alebo smer rýchlosti voči osi súradnicovej sústavy.
 
+### Skalárny súčin a uhol v Pythone
+
+Skalárny súčin počíta `np.dot`. Funkcia `np.arccos` vráti uhol v radiánoch a `np.degrees` ho prevedie na stupne. V okne je príklad pre $$\mathbf{a}=(1,2,3)$$ a $$\mathbf{b}=(4,-1,2)$$.
+
+{% capture python_code %}
+import numpy as np
+
+# Zložky vektorov (x, y, z), hodnoty sa dajú zmeniť
+a = np.array([1, 2, 3])
+b = np.array([4, -1, 2])
+
+# Skalárny súčin je číslo
+sucin = np.dot(a, b)
+
+# Kosínus uhla: súčin sa vydelí dĺžkami oboch vektorov
+kosinus = sucin / (np.linalg.norm(a) * np.linalg.norm(b))
+
+# np.clip opraví zaokrúhlenie, napríklad 1.0000000000000002 na 1
+uhol = np.degrees(np.arccos(np.clip(kosinus, -1, 1)))
+
+print("a · b =", sucin)
+print("cos θ =", round(kosinus, 3))
+print("Uhol θ =", round(uhol, 1), "stupňov")
+{% endcapture %}
+{% include python-window.html id="python-dot" title="skalárny súčin a uhol medzi vektormi" vectors="a,b" visual="/assets/interactive/vector-dot-product-angle-3d.html" rows="19" code=python_code %}
+
 [↗ Skalárny súčin a uhol medzi vektormi — otvoriť interaktívnu 3D vizualizáciu]({{ '/assets/interactive/vector-dot-product-angle-3d.html' | relative_url }}){:.interactive-cta target="_blank" rel="noopener"}
 
 ## Vektorový súčin
