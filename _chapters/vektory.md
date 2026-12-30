@@ -442,6 +442,34 @@ Normála je kolmá na oba vektory ležiace v rovine. Nemusí byť jednotková; a
 
 Pri neskoršom štúdiu mechaniky kontinua je normála základným vstupom pre určenie napätia na ľubovoľne orientovanej ploche. Preto je schopnosť určiť normálu z dvoch smerov v rovine dôležitá.
 
+### Normála v Pythone
+
+Vektorový súčin počíta `np.cross`. Kolmosť normály sa dá overiť skalárnym súčinom, ktorý musí byť nulový. V okne je príklad pre $$\mathbf{a}=(1,0,1)$$ a $$\mathbf{b}=(0,2,1)$$.
+
+{% capture python_code %}
+import numpy as np
+
+# Dva vektory v rovine, hodnoty sa dajú zmeniť
+a = np.array([1, 0, 1])
+b = np.array([0, 2, 1])
+
+# Normála roviny je vektorový súčin
+n = np.cross(a, b)
+
+# Dĺžka normály je obsah rovnobežníka
+obsah = np.linalg.norm(n)
+
+# Jednotková normála má iba smer
+n0 = n / obsah
+
+print("n = a × b =", n)
+print("Obsah rovnobežníka =", round(obsah, 3))
+print("Jednotková normála =", np.round(n0, 3))
+print("Kontrola kolmosti: n · a =", np.dot(n, a))
+print("Kontrola kolmosti: n · b =", np.dot(n, b))
+{% endcapture %}
+{% include python-window.html id="python-cross" title="vektorový súčin a normála roviny" vectors="a,b" visual="/assets/interactive/vector-cross-product-normal-3d.html" rows="21" code=python_code %}
+
 [↗ Vektorový súčin a normála na rovinu — otvoriť interaktívnu 3D vizualizáciu]({{ '/assets/interactive/vector-cross-product-normal-3d.html' | relative_url }}){:.interactive-cta target="_blank" rel="noopener"}
 
 ## Bod, polohový vektor a vektor medzi bodmi
