@@ -598,7 +598,8 @@ a:hover { text-decoration: underline; }
   font-size: 0.88rem;
   cursor: pointer;
 }
-.python-actions button:hover { border-color: var(--accent); color: var(--accent); }
+.python-actions button:disabled { opacity: 0.5; cursor: default; }
+.python-actions button:not(:disabled):hover { border-color: var(--accent); color: var(--accent); }
 .python-actions .python-run, .python-open {
   background: var(--accent-soft);
   color: var(--accent);

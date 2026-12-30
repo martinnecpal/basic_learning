@@ -165,9 +165,26 @@ Nulový vektor sa nedá normalizovať, pretože jeho dĺžka je nulová a deleni
 
 ### Výpočet v Pythone
 
-V okne je príklad pre $$\mathbf{v}=(3,-2,6)$$. Po zmene zložiek vektora a spustení programu sa dá ten istý vektor aj s jednotkovým vektorom otvoriť v 3D vizualizácii.
+V Pythone sa vektory zapisujú pomocou knižnice NumPy: `np.array` vytvorí vektor a `np.linalg.norm` vypočíta jeho dĺžku. V okne je príklad pre $$\mathbf{v}=(3,-2,6)$$. Po zmene zložiek vektora a spustení programu sa dá ten istý vektor aj s jednotkovým vektorom otvoriť v 3D vizualizácii.
 
-{% include python-vector.html %}
+{% capture python_code %}
+import numpy as np
+
+# Zložky vektora (x, y, z), hodnoty sa dajú zmeniť
+v = np.array([3, -2, 6])
+
+# Dĺžka vektora
+dlzka = np.linalg.norm(v)
+
+# Jednotkový vektor: každá zložka sa vydelí dĺžkou
+e = v / dlzka
+
+print("Vektor v =", v)
+print("Dĺžka =", round(dlzka, 3))
+print("Jednotkový vektor =", np.round(e, 3))
+print("Jeho dĺžka =", round(np.linalg.norm(e), 3))
+{% endcapture %}
+{% include python-window.html id="python-unit" title="dĺžka a jednotkový vektor" rows="16" vectors="v" visual="/assets/interactive/vector-3d.html?unit=1" code=python_code %}
 
 [↗ Definícia vektora — otvoriť interaktívnu 3D vizualizáciu]({{ '/assets/interactive/vector-3d.html' | relative_url }}){:.interactive-cta target="_blank" rel="noopener"}
 
@@ -206,6 +223,26 @@ Tento princíp je základom pri:
 - výslednici síl,
 - kombinácii posunov,
 - skladaní rýchlostí v jednoduchých modeloch.
+
+### Súčet a rozdiel v Pythone
+
+Polia knižnice NumPy sa sčítajú a odčítajú po zložkách, preto stačí zapísať `a + b` a `a - b`. V okne je príklad pre $$\mathbf{a}=(2,1,-3)$$ a $$\mathbf{b}=(4,-2,5)$$. Po zmene zložiek a spustení programu sa dajú tie isté vektory otvoriť v 3D vizualizácii, kde sa prepína medzi súčtom a rozdielom.
+
+{% capture python_code %}
+import numpy as np
+
+# Zložky vektorov (x, y, z), hodnoty sa dajú zmeniť
+a = np.array([2, 1, -3])
+b = np.array([4, -2, 5])
+
+# NumPy sčíta a odčíta polia po zložkách
+sucet = a + b
+rozdiel = a - b
+
+print("a + b =", sucet)
+print("a - b =", rozdiel)
+{% endcapture %}
+{% include python-window.html id="python-addition" title="súčet a rozdiel vektorov" rows="13" vectors="a,b" visual="/assets/interactive/vector-addition-3d.html" code=python_code %}
 
 [↗ Sčítanie a odčítanie vektorov — otvoriť interaktívnu 3D vizualizáciu]({{ '/assets/interactive/vector-addition-3d.html' | relative_url }}){:.interactive-cta target="_blank" rel="noopener"}
 

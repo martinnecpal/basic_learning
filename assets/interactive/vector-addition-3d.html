@@ -403,6 +403,15 @@ const state = {
   showParallelogram: false
 };
 
+// A link can set the vectors, e.g. ?a=2,1,-3&b=4,-2,5 (used by the Python window in the chapter).
+const params = new URLSearchParams(location.search);
+['a', 'b'].forEach((name) => {
+  const linked = (params.get(name) || '').split(',').map(parseFloat);
+  if (linked.length === 3 && linked.every((c) => Math.abs(c) <= 6)) {
+    [state[name + 'x'], state[name + 'y'], state[name + 'z']] = linked;
+  }
+});
+
 const inputs = {};
 ['ax', 'ay', 'az', 'bx', 'by', 'bz'].forEach((key) => {
   inputs[key] = {
@@ -555,6 +564,7 @@ function updateScene() {
     `<div class="formula"><span class="k">|a ${opSymbol} b|</span> = ${fmt(mag(resultVec))}</div>`;
 }
 
+syncInputs();
 updateOpButtons();
 updateScene();
 

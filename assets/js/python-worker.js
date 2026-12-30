@@ -2,7 +2,11 @@
 import { loadPyodide } from "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.mjs";
 
 const MAX_OUTPUT = 20000;
-const ready = loadPyodide();
+const ready = loadPyodide().then(async (pyodide) => {
+  await pyodide.loadPackage("numpy", { messageCallback: () => {} });
+  pyodide.runPython("import numpy"); // so that the first run does not wait for it
+  return pyodide;
+});
 ready.then(
   () => postMessage({ type: "ready" }),
   () => postMessage({ type: "load-error" })
@@ -14,10 +18,10 @@ function shortError(message) {
   return (start < 0 ? message : message.slice(start)).replace(/File "<exec>", line (\d+)(, in <module>)?/g, "Riadok $1").trim();
 }
 
-// The value of v as three finite numbers, or null.
-function readVector(pyodide, globals) {
+// The variable as three finite numbers, or null.
+function readVector(pyodide, globals, name) {
   try {
-    const list = pyodide.runPython("[float(c) for c in v]", { globals });
+    const list = pyodide.runPython(`[float(c) for c in ${name}]`, { globals });
     const values = list.toJs();
     list.destroy();
     return values.length === 3 && values.every(Number.isFinite) ? values : null;
@@ -27,6 +31,7 @@ function readVector(pyodide, globals) {
 }
 
 onmessage = async (event) => {
+  const { code, names } = event.data;
   let pyodide;
   try {
     pyodide = await ready;
@@ -45,9 +50,9 @@ onmessage = async (event) => {
 
   const globals = pyodide.toPy({ __name__: "__main__" });
   try {
-    await pyodide.loadPackagesFromImports(event.data, { messageCallback: () => {} });
-    await pyodide.runPythonAsync(event.data, { globals });
-    postMessage({ type: "done", vector: readVector(pyodide, globals) });
+    await pyodide.loadPackagesFromImports(code, { messageCallback: () => {} });
+    await pyodide.runPythonAsync(code, { globals });
+    postMessage({ type: "done", vectors: names.map((name) => readVector(pyodide, globals, name)) });
   } catch (e) {
     postMessage({ type: "error", text: shortError(e.message) });
   } finally {

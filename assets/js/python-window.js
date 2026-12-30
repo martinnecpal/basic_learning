@@ -1,114 +1,154 @@
+// All Python windows on a page share one interpreter (one web worker). It starts
+// loading with the page. Every run gets fresh variables, see python-worker.js.
 (function () {
   "use strict";
 
-  var LIMIT = 6; // range of the component inputs in vector-3d.html
+  var LIMIT = 6; // range of the component inputs in the 3D pages
+  var LOADING = "Načítava sa Python a NumPy (pri prvej návšteve asi 9 MB)…";
+  var READY = "Python je pripravený. Desatinné čísla sa v ňom píšu s bodkou.";
+  var FAILED = "Python sa nepodarilo načítať. Treba skontrolovať pripojenie na internet a znova kliknúť na Spustiť.";
 
-  document.querySelectorAll(".python-window").forEach(function (root) {
-    var code = root.querySelector(".python-code");
-    var runBtn = root.querySelector(".python-run");
-    var resetBtn = root.querySelector(".python-reset");
-    var openLink = root.querySelector(".python-open");
-    var statusEl = root.querySelector(".python-status");
-    var output = root.querySelector(".python-output");
-    var worker = null;
-    var loaded = false;
-    var running = false;
+  var windows = [];
+  var worker = null;
+  var loaded = false;
+  var active = null; // the window whose program is running
 
-    function setRunning(on) {
-      running = on;
-      runBtn.textContent = on ? "■ Zastaviť" : "▶ Spustiť";
-    }
+  function startWorker() {
+    var current = new Worker(windows[0].root.dataset.worker, { type: "module" });
+    worker = current;
+    loaded = false;
+    current.onmessage = function (event) { if (worker === current) onMessage(event.data); };
+    current.onerror = function () { if (worker === current) loadFailed(); };
+  }
 
-    function finish(text) {
-      setRunning(false);
-      statusEl.textContent = text;
-    }
+  function dropWorker() {
+    if (worker) worker.terminate();
+    worker = null;
+    loaded = false;
+  }
 
-    function dropWorker() {
-      if (worker) worker.terminate();
-      worker = null;
-      loaded = false;
-    }
-
-    function loadFailed() {
-      dropWorker();
-      finish("Python sa nepodarilo načítať. Treba skontrolovať pripojenie na internet a skúsiť to znova.");
-    }
-
-    function showVector(v) {
-      if (!v) {
-        finish("Hotovo. Na zobrazenie v 3D musí byť v premennej v trojica čísel.");
-        return;
-      }
-      if (v.some(function (c) { return Math.abs(c) > LIMIT; })) {
-        finish("Hotovo. 3D vizualizácia zobrazuje iba zložky od −6 do 6, tento vektor sa do nej nezmestí.");
-        return;
-      }
-      var text = v.map(function (c) {
-        return String(Math.round(c * 100) / 100).replace("-", "−").replace(".", ",");
-      }).join("; ");
-      openLink.href = root.dataset.visual + "?v=" + v.join(",") + "&unit=1";
-      openLink.textContent = "↗ Otvoriť v 3D: v = (" + text + ")";
-      openLink.hidden = false;
-      finish("Hotovo.");
-    }
-
-    function onMessage(event) {
-      var msg = event.data;
-      if (msg.type === "ready") {
-        loaded = true;
-        if (running) statusEl.textContent = "Program beží…";
-      } else if (msg.type === "load-error") {
-        loadFailed();
-      } else if (msg.type === "output") {
-        output.textContent += msg.text;
-      } else if (msg.type === "error") {
-        output.textContent += msg.text;
-        output.classList.add("is-error");
-        finish("Program skončil chybou.");
-      } else if (msg.type === "done") {
-        showVector(msg.vector);
-      }
-    }
-
-    function run() {
-      openLink.hidden = true;
-      output.hidden = false;
-      output.textContent = "";
-      output.classList.remove("is-error");
-      setRunning(true);
-      statusEl.textContent = loaded ? "Program beží…" : "Načítava sa Python…";
-      if (!worker) {
-        worker = new Worker(root.dataset.worker, { type: "module" });
-        worker.onmessage = onMessage;
-        worker.onerror = loadFailed;
-      }
-      worker.postMessage(code.value);
-    }
-
-    function stop() {
-      dropWorker();
-      finish("Program bol zastavený.");
-    }
-
-    // The link must always match the code on screen.
-    function codeChanged() {
-      if (openLink.hidden) return;
-      openLink.hidden = true;
-      statusEl.textContent = "Kód sa zmenil, treba ho znova spustiť.";
-    }
-
-    runBtn.addEventListener("click", function () { if (running) stop(); else run(); });
-    resetBtn.addEventListener("click", function () {
-      code.value = code.defaultValue;
-      code.dispatchEvent(new Event("input")); // also redraws the colors
+  function setActive(win) {
+    active = win;
+    windows.forEach(function (w) {
+      w.runBtn.textContent = w === win ? "■ Zastaviť" : "▶ Spustiť";
+      w.runBtn.disabled = Boolean(win) && w !== win;
+      w.runBtn.title = w.runBtn.disabled ? "Beží program v inom okne" : "";
     });
-    code.addEventListener("input", codeChanged);
-    code.addEventListener("keydown", function (e) {
+  }
+
+  function finish(text) {
+    active.statusEl.textContent = text;
+    setActive(null);
+  }
+
+  // Replaces the loading message in windows that show nothing more important.
+  function setIdleStatus(text) {
+    windows.forEach(function (w) {
+      if (w.statusEl.textContent === LOADING) w.statusEl.textContent = text;
+    });
+  }
+
+  function loadFailed() {
+    dropWorker();
+    setIdleStatus(FAILED);
+    if (active) finish(FAILED);
+  }
+
+  function onMessage(msg) {
+    if (msg.type === "load-error") {
+      loadFailed();
+    } else if (msg.type === "ready") {
+      loaded = true;
+      if (active) active.statusEl.textContent = "Program beží…";
+      setIdleStatus(READY);
+    } else if (msg.type === "output") {
+      active.output.textContent += msg.text;
+    } else if (msg.type === "error") {
+      active.output.textContent += msg.text;
+      active.output.classList.add("is-error");
+      finish("Program skončil chybou.");
+    } else if (msg.type === "done") {
+      showVectors(active, msg.vectors);
+    }
+  }
+
+  function format(v) {
+    return "(" + v.map(function (c) {
+      return String(Math.round(c * 100) / 100).replace("-", "−").replace(".", ",");
+    }).join("; ") + ")";
+  }
+
+  function showVectors(win, vectors) {
+    var missing = win.names.filter(function (_, i) { return !vectors[i]; });
+    if (missing.length) {
+      finish("Hotovo. Na zobrazenie v 3D musí byť v premennej " + missing.join(" aj ") + " trojica čísel.");
+      return;
+    }
+    if (vectors.some(function (v) { return v.some(function (c) { return Math.abs(c) > LIMIT; }); })) {
+      finish("Hotovo. 3D vizualizácia zobrazuje iba zložky od −6 do 6, zadané hodnoty sa do nej nezmestia.");
+      return;
+    }
+    var url = new URL(win.root.dataset.visual, location.href);
+    win.names.forEach(function (name, i) { url.searchParams.set(name, vectors[i].join(",")); });
+    win.openLink.href = url.href;
+    win.openLink.textContent = "↗ Otvoriť v 3D: " + win.names.map(function (name, i) {
+      return name + " = " + format(vectors[i]);
+    }).join(", ");
+    win.openLink.hidden = false;
+    finish("Hotovo.");
+  }
+
+  function run(win) {
+    if (active) return;
+    win.openLink.hidden = true;
+    win.output.hidden = false;
+    win.output.textContent = "";
+    win.output.classList.remove("is-error");
+    if (!worker) startWorker();
+    win.statusEl.textContent = loaded ? "Program beží…" : LOADING;
+    setActive(win);
+    worker.postMessage({ code: win.code.value, names: win.names });
+  }
+
+  // A running program can only be stopped together with its interpreter.
+  function stop() {
+    dropWorker();
+    finish("Program bol zastavený.");
+    startWorker();
+  }
+
+  function setUp(root) {
+    var win = {
+      root: root,
+      names: root.dataset.vectors.split(","), // Python variables sent to the 3D page
+      code: root.querySelector(".python-code"),
+      runBtn: root.querySelector(".python-run"),
+      openLink: root.querySelector(".python-open"),
+      statusEl: root.querySelector(".python-status"),
+      output: root.querySelector(".python-output")
+    };
+    win.statusEl.textContent = LOADING;
+    win.runBtn.addEventListener("click", function () { if (active === win) stop(); else run(win); });
+    root.querySelector(".python-reset").addEventListener("click", function () {
+      win.code.value = win.code.defaultValue;
+      win.code.dispatchEvent(new Event("input")); // also redraws the colors
+    });
+    // The link must always match the code on screen.
+    win.code.addEventListener("input", function () {
+      if (win.openLink.hidden) return;
+      win.openLink.hidden = true;
+      win.statusEl.textContent = "Kód sa zmenil, treba ho znova spustiť.";
+    });
+    win.code.addEventListener("keydown", function (e) {
       if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
         e.preventDefault();
-        if (!running) run();
+        run(win);
       }
     });
-  });
+    return win;
+  }
+
+  windows = Array.from(document.querySelectorAll(".python-window"), setUp);
+  // Deferred scripts run before "load"; wait for it so the text and math come first.
+  window.addEventListener("load", function () { if (!worker) startWorker(); });
 })();
