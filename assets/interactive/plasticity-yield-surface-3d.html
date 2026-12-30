@@ -416,6 +416,14 @@ const meanLabel = addLabel('stredná časť', 'vec-label', colorMean);
 const devLabel = addLabel('deviátor', 'vec-label', colorDev);
 
 const state = { ...PRESETS.solved, preset: 'solved' };
+
+// A link can set the values, e.g. ?hlavne=108.54,41.46,30&sigma_k=75 (used by the Python window in the chapter).
+const params = new URLSearchParams(location.search);
+const linkedS = (params.get('hlavne') || '').split(',').map(parseFloat);
+const linkedYield = parseFloat(params.get('sigma_k'));
+if (linkedS.length === 3 && linkedS.every((v) => Math.abs(v) <= 150) && linkedYield >= 50 && linkedYield <= 150) {
+  Object.assign(state, { s: linkedS, yield: linkedYield, preset: null });
+}
 const meanOf = (s) => (s[0] + s[1] + s[2]) / 3;
 
 // Compares an equivalent stress with the yield stress; the tolerance hides rounding only.

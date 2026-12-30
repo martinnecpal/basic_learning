@@ -3,7 +3,6 @@
 (function () {
   "use strict";
 
-  var VECTOR_LIMIT = 6; // input range of vector components in the 3D pages
   var KINDS = {
     matrix: { size: 9, missing: " matica 3×3" },
     vector: { size: 3, missing: " trojica čísel" },
@@ -79,8 +78,9 @@
   }
 
   function format(values) {
+    var scale = values.length > 1 ? 100 : 1000;
     var texts = values.map(function (c) {
-      return String(Math.round(c * 100) / 100).replace("-", "−").replace(".", ",");
+      return String(Math.round(c * scale) / scale).replace("-", "−").replace(".", ",");
     });
     if (values.length === 1) return texts[0];
     var rows = [];
@@ -93,7 +93,7 @@
       return !values[i] || values[i].length !== KINDS[win.kinds[i]].size;
     });
     if (missing.length) {
-      finish("Hotovo. Na zobrazenie v 3D musí byť " + missing.map(function (name) {
+      finish("Hotovo. Na zobrazenie " + win.where + " musí byť " + missing.map(function (name) {
         return "v premennej " + name + KINDS[win.kinds[win.names.indexOf(name)]].missing;
       }).join(" a ") + ".");
       return;
@@ -103,21 +103,22 @@
       return win.kinds[i] === "matrix" && (m[1] !== m[3] || m[2] !== m[6] || m[5] !== m[7]);
     });
     if (skew && skew.length) {
-      finish("Hotovo. Na zobrazenie v 3D musí byť matica " + skew.join(" a ") + " symetrická, protiľahlé zložky musia byť rovnaké.");
+      finish("Hotovo. Na zobrazenie " + win.where + " musí byť matica " + skew.join(" a ") + " symetrická, protiľahlé zložky musia byť rovnaké.");
       return;
     }
     var tooBig = win.names.map(function (name, i) {
-      return values[i].some(function (c) { return Math.abs(c) > win.limits[i]; })
-        ? name + " iba s hodnotami od −" + win.limits[i] + " do " + win.limits[i] : "";
+      var range = win.ranges[i];
+      return values[i].some(function (c) { return c < range[0] || c > range[1]; })
+        ? name + " iba s hodnotami od " + format([range[0]]) + " do " + format([range[1]]) : "";
     }).filter(Boolean);
     if (tooBig.length) {
-      finish("Hotovo. 3D vizualizácia zobrazuje premennú " + tooBig.join(" a premennú ") + ".");
+      finish("Hotovo. Vizualizácia zobrazuje premennú " + tooBig.join(" a premennú ") + ".");
       return;
     }
     var url = new URL(win.root.dataset.visual, location.href);
     win.names.forEach(function (name, i) { url.searchParams.set(name, values[i].join(",")); });
     win.openLink.href = url.href;
-    win.openLink.textContent = "↗ Otvoriť v 3D: " + win.names.map(function (name, i) {
+    win.openLink.textContent = "↗ Otvoriť " + (win.is3d ? "v 3D: " : "vizualizáciu: ") + win.names.map(function (name, i) {
       return name + " = " + format(values[i]);
     }).join(", ");
     win.openLink.hidden = false;
@@ -146,16 +147,26 @@
   function setUp(root) {
     var names = [];
     var kinds = [];
-    var limits = { matrix: Number(root.dataset.matrixLimit), vector: VECTOR_LIMIT, scalar: Number(root.dataset.scalarLimit) };
+    var ranges = [];
+    var limits = { matrix: Number(root.dataset.matrixLimit), vector: Number(root.dataset.vectorLimit), scalar: Number(root.dataset.scalarLimit) };
     [["matrix", root.dataset.matrices], ["vector", root.dataset.vectors], ["scalar", root.dataset.scalar]].forEach(function (group) {
-      (group[1] ? group[1].split(",") : []).forEach(function (name) { names.push(name); kinds.push(group[0]); });
+      (group[1] ? group[1].split(",") : []).forEach(function (item) {
+        var parts = item.split(":"); // name, or name:min:max
+        var limit = limits[group[0]];
+        names.push(parts[0]);
+        kinds.push(group[0]);
+        ranges.push(parts.length === 3 ? [Number(parts[1]), Number(parts[2])] : [-limit, limit]);
+      });
     });
+    var is3d = /-3d\.html$/.test(root.dataset.visual);
     var win = {
       root: root,
       symmetric: "symmetric" in root.dataset,
-      names: names, // Python variables sent to the 3D page
+      names: names, // Python variables sent to the interactive page
       kinds: kinds,
-      limits: kinds.map(function (kind) { return limits[kind]; }),
+      ranges: ranges,
+      is3d: is3d,
+      where: is3d ? "v 3D" : "vo vizualizácii",
       code: root.querySelector(".python-code"),
       runBtn: root.querySelector(".python-run"),
       openLink: root.querySelector(".python-open"), // null in a window without a 3D page

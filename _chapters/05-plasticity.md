@@ -154,6 +154,31 @@ Priamka $$\sigma_1=\sigma_2=\sigma_3$$ sa nazýva **hydrostatická os**. Posun p
 
 Obe plochy sú pozdĺž osi neobmedzené. Všestranný tlak teda podľa týchto podmienok nikdy nevyvolá plastickú deformáciu.
 
+### Podmienka plasticity v Pythone
+
+Funkcie `np.max` a `np.min` vyberú najväčšie a najmenšie hlavné napätie, preto ich v programe netreba zoraďovať. V okne sú hlavné napätia a medza klzu z riešeného príkladu nižšie. Vo vizualizácii sa ukáže, či bod leží vnútri plôch plasticity.
+
+{% capture python_code %}
+import numpy as np
+
+# Hlavné napätia (−150 až 150) a medza klzu (50 až 150) v MPa sa dajú zmeniť
+hlavne = np.array([108.54, 41.46, 30])
+sigma_k = 75
+
+# von Mises: ekvivalentné napätie z rozdielov hlavných napätí
+s1, s2, s3 = hlavne
+mises = np.sqrt(((s1 - s2)**2 + (s2 - s3)**2 + (s3 - s1)**2) / 2)
+
+# Tresca: rozdiel najväčšieho a najmenšieho hlavného napätia
+tresca = np.max(hlavne) - np.min(hlavne)
+
+print("von Mises =", round(mises, 1), "MPa")
+print("  Je stav pružný?", mises < sigma_k)
+print("Tresca =", round(tresca, 1), "MPa")
+print("  Je stav pružný?", tresca < sigma_k)
+{% endcapture %}
+{% include python-window.html id="python-yield" title="podmienka plasticity" vectors="hlavne" vector_limit="150" scalar="sigma_k:50:150" visual="/assets/interactive/plasticity-yield-surface-3d.html" rows="18" code=python_code %}
+
 [↗ Plocha plasticity — otvoriť interaktívnu 3D vizualizáciu]({{ '/assets/interactive/plasticity-yield-surface-3d.html' | relative_url }}){:.interactive-cta target="_blank" rel="noopener"}
 
 ## Spevnenie a krivka spevnenia
