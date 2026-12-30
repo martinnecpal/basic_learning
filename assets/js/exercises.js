@@ -18,6 +18,15 @@
     return Math.abs(value - answer) <= Math.max(0.01, 0.005 * Math.abs(answer)) + 1e-9;
   }
 
+  // True if the vector is any non-zero multiple of the answer.
+  function isMultiple(values, answers) {
+    var length = Math.hypot.apply(null, values);
+    var expected = Math.hypot.apply(null, answers);
+    return [1, -1].some(function (sign) {
+      return values.every(function (v, i) { return isClose(sign * v / length, answers[i] / expected); });
+    });
+  }
+
   function checkRow(row) {
     var fields = Array.from(row.querySelectorAll("input"));
     var values = fields.map(function (f) { return parseNumber(f.value); });
@@ -30,12 +39,12 @@
       state = "empty";
       text = "Nevyplnené";
     } else if (!values.every(Number.isFinite)) {
-      text = "✗ Treba zadať " + (fields.length > 1 ? "tri čísla" : "číslo");
-    } else if (values.every(function (v, i) { return isClose(v, answers[i]); })) {
+      text = "✗ Treba zadať " + ({ 3: "tri čísla", 9: "deväť čísel" }[fields.length] || "číslo");
+    } else if ("multiple" in row.dataset ? isMultiple(values, answers) : values.every(function (v, i) { return isClose(v, answers[i]); })) {
       state = "right";
       text = "✓ Správne";
-    } else if (values.every(function (v, i) { return isClose(-v, answers[i]); })) {
-      text = fields.length > 1 ? "✗ Smer je opačný" : "✗ Znamienko je opačné";
+    } else if (!("multiple" in row.dataset) && values.every(function (v, i) { return isClose(-v, answers[i]); })) {
+      text = { 3: "✗ Smer je opačný", 9: "✗ Znamienka sú opačné" }[fields.length] || "✗ Znamienko je opačné";
     }
     mark.textContent = text;
     row.dataset.state = state;

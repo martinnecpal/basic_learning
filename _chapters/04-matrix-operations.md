@@ -35,6 +35,8 @@ sections:
     title: Typické chyby
   - id: zhrnutie
     title: Zhrnutie
+  - id: python-na-precvičovanie
+    title: Python na precvičovanie
   - id: úlohy-na-precvičenie
     title: Úlohy na precvičenie
 ---
@@ -612,9 +614,15 @@ Ak by matica $$S$$ opisovala napätie, vlastné vektory by určovali hlavné sme
 7. Symetrická matica má reálne vlastné čísla a navzájom kolmé vlastné smery.
 8. Vlastné čísla tenzora napätia sú hlavné napätia, vlastné vektory určujú hlavné smery.
 
+## Python na precvičovanie
+
+Prázdne okno slúži na vlastné výpočty a na úlohy z nasledujúcej časti. Knižnica NumPy sa načíta príkazom `import numpy as np`.
+
+{% include python-window.html id="python-practice" title="okno na precvičovanie" reset="Vymazať" rows="14" code="" %}
+
 ## Úlohy na precvičenie
 
-Pri každej úlohe je vhodné najprv vypočítať výsledok na papieri a až potom otvoriť riešenie.
+Pri každej úlohe je vhodné najprv vypočítať výsledok na papieri a až potom otvoriť riešenie. Tlačidlo „Vlož Python“ pripraví v okne na precvičovanie zadanie úlohy, po zaškrtnutí „Hotové riešenie“ celý program. V časti „Testuj“ sa dajú výsledky skontrolovať.
 
 ### Úloha 1: násobenie matice vektorom
 
@@ -631,6 +639,44 @@ $$
 
 Výsledok možno overiť vo [vizualizácii matice]({{ '/assets/interactive/matrix-transformation-3d.html' | relative_url }}){:target="_blank" rel="noopener"} po prepísaní prvkov matice a vektora.
 
+{% capture python_code %}
+import numpy as np
+
+# Úloha 1: násobenie matice vektorom
+A = np.array([[1, 2, 0],
+              [0, 1, 0],
+              [0, 0, 3]])
+x = np.array([2, 1, 1])
+
+# 1. Obraz vektora x
+
+
+# 2. Obraz bázového vektora e_y bez ďalšieho násobenia
+
+
+# Výsledok sa vypíše príkazom print, napríklad:
+print("A =")
+print(A)
+{% endcapture %}
+{% capture python_solution %}
+import numpy as np
+
+# Úloha 1: násobenie matice vektorom
+A = np.array([[1, 2, 0],
+              [0, 1, 0],
+              [0, 0, 3]])
+x = np.array([2, 1, 1])
+
+# 1. Obraz vektora x
+y = A @ x
+
+# 2. Obrazom e_y je druhý stĺpec matice, stĺpce sa číslujú od nuly
+obraz_ey = A[:, 1]
+
+print("A x =", y)
+print("Obraz e_y =", obraz_ey)
+{% endcapture %}
+<div class="exercise" markdown="1">
 <details markdown="1">
 <summary>Riešenie</summary>
 
@@ -650,6 +696,8 @@ $$
 **2.** Obrazom $$\mathbf{e}_y$$ je druhý stĺpec matice, teda $$(2,1,0)$$.
 
 </details>
+{% include exercise-tools.html task="1" code=python_code solution=python_solution answers="Obraz vektora x | 4, 1, 3; Obraz vektora e_y | 2, 1, 0" %}
+</div>
 
 ### Úloha 2: poradie zobrazení
 
@@ -666,6 +714,44 @@ $$
 
 Výsledok možno overiť vo [vizualizácii poradia zobrazení]({{ '/assets/interactive/matrix-order-3d.html' | relative_url }}){:target="_blank" rel="noopener"} s voľbou „Šmyk“.
 
+{% capture python_code %}
+import numpy as np
+
+# Úloha 2: poradie zobrazení
+R = np.array([[0, -1, 0],
+              [1, 0, 0],
+              [0, 0, 1]])
+H = np.array([[1, 1, 0],
+              [0, 1, 0],
+              [0, 0, 1]])
+x = np.array([1, 0, 0])
+
+# 2. Súčiny RH a HR a obraz vektora x pri každom z nich
+{% endcapture %}
+{% capture python_solution %}
+import numpy as np
+
+# Úloha 2: poradie zobrazení
+R = np.array([[0, -1, 0],
+              [1, 0, 0],
+              [0, 0, 1]])
+H = np.array([[1, 1, 0],
+              [0, 1, 0],
+              [0, 0, 1]])
+x = np.array([1, 0, 0])
+
+# 2. Súčiny, prvé pôsobí zobrazenie, ktoré stojí vpravo
+RH = R @ H
+HR = H @ R
+
+print("RH =")
+print(RH)
+print("HR =")
+print(HR)
+print("RH x =", RH @ x)
+print("HR x =", HR @ x)
+{% endcapture %}
+<div class="exercise" markdown="1">
 <details markdown="1">
 <summary>Riešenie</summary>
 
@@ -690,6 +776,8 @@ $$
 Pri prvom poradí šmyk vektor v smere osi x nezmení, iba sa otočí. Pri druhom sa vektor najprv otočí do smeru osi y a potom ho šmyk skosí.
 
 </details>
+{% include exercise-tools.html task="2" code=python_code solution=python_solution answers="Súčin RH | 0, -1, 0, 1, 1, 0, 0, 0, 1; Súčin HR | 1, -1, 0, 1, 0, 0, 0, 0, 1; Obraz vektora x pri RH | 0, 1, 0; Obraz vektora x pri HR | 1, 1, 0" %}
+</div>
 
 ### Úloha 3: determinant a inverzná matica
 
@@ -710,6 +798,49 @@ $$
 
 Determinant možno overiť vo [vizualizácii determinantu]({{ '/assets/interactive/matrix-determinant-3d.html' | relative_url }}){:target="_blank" rel="noopener"}.
 
+{% capture python_code %}
+import numpy as np
+
+# Úloha 3: determinant a inverzná matica
+A = np.array([[2, 1, 0],
+              [1, 1, 0],
+              [0, 0, 2]])
+b = np.array([4, 3, 2])
+
+# 1. Objem, na ktorý sa zobrazí teleso s objemom 10 mm³
+
+
+# 2. Inverzná matica a jej overenie
+
+
+# 3. Riešenie sústavy A x = b
+{% endcapture %}
+{% capture python_solution %}
+import numpy as np
+
+# Úloha 3: determinant a inverzná matica
+A = np.array([[2, 1, 0],
+              [1, 1, 0],
+              [0, 0, 2]])
+b = np.array([4, 3, 2])
+
+# 1. Objem sa zmení |det A|-krát
+d = np.linalg.det(A)
+objem = 10 * abs(d)
+
+# 2. Inverzná matica, súčin s maticou A je jednotková matica
+B = np.linalg.inv(A)
+
+# 3. Riešenie sústavy A x = b
+x = B @ b
+
+print("det A =", round(d, 2))
+print("Objem =", round(objem, 2))
+print("Riešenie x =", np.round(x, 2))
+print("Kontrola inverznej matice:", np.allclose(B @ A, np.eye(3)))
+print("Kontrola sústavy:", np.allclose(A @ x, b))
+{% endcapture %}
+<div class="exercise" markdown="1">
 <details markdown="1">
 <summary>Riešenie</summary>
 
@@ -747,6 +878,8 @@ $$
 Kontrola: $$A\mathbf{x} = (2+2,\ 1+2,\ 2) = (4,3,2)$$.
 
 </details>
+{% include exercise-tools.html task="3" code=python_code solution=python_solution answers="Determinant matice A | 2; Objem po zobrazení (mm³) | 20; Riešenie sústavy x | 1, 2, 1" %}
+</div>
 
 ### Úloha 4: rozpoznanie zobrazenia
 
@@ -764,6 +897,62 @@ $$
 T = \begin{pmatrix} 1 & 0 & 0{,}5 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{pmatrix}
 $$
 
+{% capture python_code %}
+import numpy as np
+
+# Úloha 4: rozpoznanie zobrazenia
+P = np.array([[0.6, -0.8, 0],
+              [0.8, 0.6, 0],
+              [0, 0, 1]])
+Q = np.array([[1, 0, 0],
+              [0, 1, 0],
+              [0, 0, -1]])
+T = np.array([[1, 0, 0.5],
+              [0, 1, 0],
+              [0, 0, 1]])
+
+# Determinanty matíc P, Q a T
+
+
+# Uhol rotácie P v stupňoch
+
+
+# Zachováva matica T dĺžku vektora e_z?
+e_z = np.array([0, 0, 1])
+{% endcapture %}
+{% capture python_solution %}
+import numpy as np
+
+# Úloha 4: rozpoznanie zobrazenia
+P = np.array([[0.6, -0.8, 0],
+              [0.8, 0.6, 0],
+              [0, 0, 1]])
+Q = np.array([[1, 0, 0],
+              [0, 1, 0],
+              [0, 0, -1]])
+T = np.array([[1, 0, 0.5],
+              [0, 1, 0],
+              [0, 0, 1]])
+
+# Determinanty
+print("det P =", round(np.linalg.det(P), 2))
+print("det Q =", round(np.linalg.det(Q), 2))
+print("det T =", round(np.linalg.det(T), 2))
+
+# V prvom stĺpci matice P je cos(phi) a sin(phi)
+phi = np.degrees(np.arctan2(P[1, 0], P[0, 0]))
+print("Uhol rotácie P =", round(phi, 2))
+
+# Vektor e_z má dĺžku 1, dĺžka jeho obrazu je iná
+e_z = np.array([0, 0, 1])
+print("Dĺžka obrazu e_z =", round(np.linalg.norm(T @ e_z), 2))
+
+# Dĺžky zachováva matica, pre ktorú je M^T M jednotková matica
+print("Kontrola, P zachováva dĺžky:", np.allclose(P.T @ P, np.eye(3)))
+print("Kontrola, Q zachováva dĺžky:", np.allclose(Q.T @ Q, np.eye(3)))
+print("Kontrola, T zachováva dĺžky:", np.allclose(T.T @ T, np.eye(3)))
+{% endcapture %}
+<div class="exercise" markdown="1">
 <details markdown="1">
 <summary>Riešenie</summary>
 
@@ -776,6 +965,8 @@ Dĺžky zachovávajú $$P$$ a $$Q$$, lebo sú ortogonálne: $$P^TP=I$$ a $$Q^TQ=
 Determinant 1 teda znamená iba zachovanie objemu, nie dĺžok.
 
 </details>
+{% include exercise-tools.html task="4" code=python_code solution=python_solution answers="Determinant P | 1; Determinant Q | -1; Determinant T | 1; Uhol rotácie P (stupne) | 53.1301; Dĺžka obrazu vektora e_z pri zobrazení T | 1.1180" %}
+</div>
 
 ### Úloha 5: vlastné čísla a vlastné vektory
 
@@ -787,6 +978,38 @@ $$
 
 Matica je symetrická, možno ju preto zadať ako tenzor do [vizualizácie hlavných napätí]({{ '/assets/interactive/tensor-principal-stresses-3d.html' | relative_url }}){:target="_blank" rel="noopener"} a porovnať vlastné čísla s hlavnými napätiami.
 
+{% capture python_code %}
+import numpy as np
+
+# Úloha 5: vlastné čísla a vlastné vektory
+A = np.array([[5, 2, 0],
+              [2, 2, 0],
+              [0, 0, 3]])
+
+# Vlastné čísla zoradené od najväčšieho a vlastné vektory
+{% endcapture %}
+{% capture python_solution %}
+import numpy as np
+
+# Úloha 5: vlastné čísla a vlastné vektory
+A = np.array([[5, 2, 0],
+              [2, 2, 0],
+              [0, 0, 3]])
+
+# Vlastný vektor k číslu cisla[i] je v i-tom stĺpci matice vektory
+cisla, vektory = np.linalg.eig(A)
+
+# Zoradenie od najväčšieho vlastného čísla
+poradie = np.argsort(cisla)[::-1]
+cisla = cisla[poradie]
+vektory = vektory[:, poradie]
+
+for i in range(3):
+    print("lambda", i + 1, "=", round(cisla[i], 2))
+for i in range(3):
+    print("v", i + 1, "=", np.round(vektory[:, i], 2))
+{% endcapture %}
+<div class="exercise" markdown="1">
 <details markdown="1">
 <summary>Riešenie</summary>
 
@@ -813,3 +1036,5 @@ $$
 Sú navzájom kolmé, napríklad $$\mathbf{v}_1\cdot\mathbf{v}_3=2-2=0$$. Vlastným vektorom je aj každý ich nenulový násobok.
 
 </details>
+{% include exercise-tools.html task="5" code=python_code solution=python_solution answers="Vlastné číslo λ₁ (najväčšie) | 6; Vlastné číslo λ₂ | 3; Vlastné číslo λ₃ (najmenšie) | 1; Vlastný vektor k λ₁ (ľubovoľný násobok) | ~2, 1, 0; Vlastný vektor k λ₂ (ľubovoľný násobok) | ~0, 0, 1; Vlastný vektor k λ₃ (ľubovoľný násobok) | ~1, -2, 0" %}
+</div>
