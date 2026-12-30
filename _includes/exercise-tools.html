@@ -1,0 +1,17 @@
+<div class="exercise-python">
+<button type="button" class="exercise-insert" data-task="{{ include.task }}">Vlož Python</button>
+<label><input type="checkbox" class="exercise-full"> Hotové riešenie</label>
+</div>
+<pre class="exercise-code" hidden>{{ include.code | strip | escape }}</pre>
+<pre class="exercise-solution" hidden>{{ include.solution | strip | escape }}</pre>
+<details class="exercise-test">
+<summary>Testuj</summary>
+<p>Desatinné čísla stačí zaokrúhliť na dve miesta, zapísať sa dá aj zlomok, napríklad 2/7.</p>
+{% assign answers = include.answers | split: ";" %}{% for item in answers %}{% assign parts = item | split: "|" %}{% assign label = parts[0] | strip %}{% assign values = parts[1] | split: "," %}<div class="exercise-row">
+<span class="exercise-label">{{ label }}</span>
+<span class="exercise-fields">{% for value in values %}<input type="text" autocomplete="off" data-answer="{{ value | strip }}" aria-label="{{ label }}{% if values.size == 3 %}, zložka {% if forloop.index == 1 %}x{% elsif forloop.index == 2 %}y{% else %}z{% endif %}{% endif %}"{% if values.size == 3 %} placeholder="{% if forloop.index == 1 %}x{% elsif forloop.index == 2 %}y{% else %}z{% endif %}"{% endif %}>{% endfor %}</span>
+<span class="exercise-mark"></span>
+</div>
+{% endfor %}<button type="button" class="exercise-check">Skontrolovať</button>
+<p class="exercise-result" role="status"></p>
+</details>

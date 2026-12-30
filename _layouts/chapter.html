@@ -11,6 +11,9 @@ layout: default
   </div>
 
   {% include chapter-pager.html %}
+  {% if content contains 'class="exercise"' %}
+  <script defer src="{{ '/assets/js/exercises.js' | relative_url }}"></script>
+  {% endif %}
   {% if content contains 'class="python-window"' %}
   <script defer src="{{ '/assets/js/python-editor.js' | relative_url }}"></script>
   <script defer src="{{ '/assets/js/python-window.js' | relative_url }}"></script>

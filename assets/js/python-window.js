@@ -70,7 +70,8 @@
       active.output.classList.add("is-error");
       finish("Program skončil chybou.");
     } else if (msg.type === "done") {
-      showLink(active, msg.values);
+      if (active.openLink) showLink(active, msg.values);
+      else finish("Hotovo.");
     }
   }
 
@@ -112,7 +113,7 @@
 
   function run(win) {
     if (active) return;
-    win.openLink.hidden = true;
+    if (win.openLink) win.openLink.hidden = true;
     win.output.hidden = false;
     win.output.textContent = "";
     win.output.classList.remove("is-error");
@@ -134,10 +135,10 @@
     var win = {
       root: root,
       scalar: scalar,
-      names: root.dataset.vectors.split(",").concat(scalar || []), // Python variables sent to the 3D page
+      names: (root.dataset.vectors ? root.dataset.vectors.split(",") : []).concat(scalar || []), // Python variables sent to the 3D page
       code: root.querySelector(".python-code"),
       runBtn: root.querySelector(".python-run"),
-      openLink: root.querySelector(".python-open"),
+      openLink: root.querySelector(".python-open"), // null in a window without a 3D page
       statusEl: root.querySelector(".python-status"),
       output: root.querySelector(".python-output")
     };
@@ -154,7 +155,7 @@
     });
     // The link must always match the code on screen.
     win.code.addEventListener("input", function () {
-      if (win.openLink.hidden) return;
+      if (!win.openLink || win.openLink.hidden) return;
       win.openLink.hidden = true;
       win.statusEl.textContent = "Kód sa zmenil, treba ho znova spustiť.";
     });

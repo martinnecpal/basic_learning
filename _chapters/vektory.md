@@ -39,6 +39,8 @@ sections:
     title: Typické chyby
   - id: zhrnutie
     title: Zhrnutie
+  - id: python-na-precvičovanie
+    title: Python na precvičovanie
   - id: úlohy-na-precvičenie
     title: Úlohy na precvičenie
   - id: odporúčaný-spôsob-učenia
@@ -613,9 +615,15 @@ Základné vzťahy z tejto kapitoly:
 6. Normála roviny: $$\mathbf{n}=\mathbf{a}\times\mathbf{b}$$
 7. Vektor medzi bodmi: $$\overrightarrow{AB}=B-A$$
 
+## Python na precvičovanie
+
+Prázdne okno slúži na vlastné výpočty a na úlohy z nasledujúcej časti. Knižnica NumPy sa načíta príkazom `import numpy as np`.
+
+{% include python-window.html id="python-practice" title="okno na precvičovanie" reset="Vymazať" rows="14" code="" %}
+
 ## Úlohy na precvičenie
 
-Pri každej úlohe je vhodné najprv vypočítať výsledok na papieri a až potom otvoriť riešenie.
+Pri každej úlohe je vhodné najprv vypočítať výsledok na papieri a až potom otvoriť riešenie. Tlačidlo „Vlož Python“ pripraví v okne na precvičovanie zadanie úlohy, po zaškrtnutí „Hotové riešenie“ celý program. V časti „Testuj“ sa dajú výsledky skontrolovať.
 
 ### Úloha 1: dĺžka a smer
 
@@ -626,6 +634,39 @@ Daný je vektor $$\mathbf{v}=(2,-3,6)$$.
 
 Dĺžku a jednotkový vektor možno overiť vo [vizualizácii vektora]({{ '/assets/interactive/vector-3d.html' | relative_url }}){:target="_blank" rel="noopener"}.
 
+{% capture python_code %}
+import numpy as np
+
+# Úloha 1: dĺžka a smer
+v = np.array([2, -3, 6])
+
+# 1. Dĺžka a jednotkový vektor
+
+
+# 2. Vektor s opačným smerom a dĺžkou 21
+
+
+# Výsledok sa vypíše príkazom print, napríklad:
+print("v =", v)
+{% endcapture %}
+{% capture python_solution %}
+import numpy as np
+
+# Úloha 1: dĺžka a smer
+v = np.array([2, -3, 6])
+
+# 1. Dĺžka a jednotkový vektor
+dlzka = np.linalg.norm(v)
+e = v / dlzka
+
+# 2. Opačný smer znamená záporné znamienko, dĺžka 21 násobok 21
+w = -21 * e
+
+print("Dĺžka =", round(dlzka, 2))
+print("Jednotkový vektor =", np.round(e, 2))
+print("Opačný vektor =", np.round(w, 2))
+{% endcapture %}
+<div class="exercise" markdown="1">
 <details markdown="1">
 <summary>Riešenie</summary>
 
@@ -642,6 +683,8 @@ $$
 $$
 
 </details>
+{% include exercise-tools.html task="1" code=python_code solution=python_solution answers="Dĺžka vektora | 7; Jednotkový vektor | 2/7, -3/7, 6/7; Opačný vektor s dĺžkou 21 | -6, 9, -18" %}
+</div>
 
 ### Úloha 2: výslednica síl
 
@@ -652,6 +695,37 @@ Na teleso pôsobia v jednom bode sily $$\mathbf{F}_1=(3,-1,2)\ \text{kN}$$ a $$\
 
 Výslednicu možno overiť vo [vizualizácii sčítania vektorov]({{ '/assets/interactive/vector-addition-3d.html' | relative_url }}){:target="_blank" rel="noopener"}.
 
+{% capture python_code %}
+import numpy as np
+
+# Úloha 2: výslednica síl (kN)
+F1 = np.array([3, -1, 2])
+F2 = np.array([-1, 4, 2])
+
+# 1. Výslednica a jej veľkosť
+
+
+# 2. Tretia sila, ktorá uvedie sily do rovnováhy
+{% endcapture %}
+{% capture python_solution %}
+import numpy as np
+
+# Úloha 2: výslednica síl (kN)
+F1 = np.array([3, -1, 2])
+F2 = np.array([-1, 4, 2])
+
+# 1. Výslednica a jej veľkosť
+F = F1 + F2
+velkost = np.linalg.norm(F)
+
+# 2. V rovnováhe je súčet všetkých síl nulový
+F3 = -F
+
+print("Výslednica =", F)
+print("Veľkosť =", round(velkost, 2))
+print("Tretia sila =", F3)
+{% endcapture %}
+<div class="exercise" markdown="1">
 <details markdown="1">
 <summary>Riešenie</summary>
 
@@ -674,6 +748,8 @@ $$
 $$
 
 </details>
+{% include exercise-tools.html task="2" code=python_code solution=python_solution answers="Výslednica (kN) | 2, 3, 4; Veľkosť výslednice (kN) | 5.38516; Tretia sila (kN) | -2, -3, -4" %}
+</div>
 
 ### Úloha 3: uhol a kolmosť
 
@@ -684,6 +760,37 @@ Daný je vektor $$\mathbf{a}=(2,1,-2)$$.
 
 Oba výsledky možno overiť vo [vizualizácii skalárneho súčinu]({{ '/assets/interactive/vector-dot-product-angle-3d.html' | relative_url }}){:target="_blank" rel="noopener"}.
 
+{% capture python_code %}
+import numpy as np
+
+# Úloha 3: uhol a kolmosť
+a = np.array([2, 1, -2])
+b = np.array([0, 3, -4])
+
+# 1. Uhol medzi vektormi a a b v stupňoch
+
+
+# 2. Číslo p, pre ktoré je c = (1, p, 3) kolmý na a
+{% endcapture %}
+{% capture python_solution %}
+import numpy as np
+
+# Úloha 3: uhol a kolmosť
+a = np.array([2, 1, -2])
+b = np.array([0, 3, -4])
+
+# 1. Uhol medzi vektormi a a b v stupňoch
+kosinus = np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b))
+uhol = np.degrees(np.arccos(kosinus))
+
+# 2. Pre c = (1, p, 3) platí a · c = a[0]*1 + a[1]*p + a[2]*3 = 0
+p = -(a[0] * 1 + a[2] * 3) / a[1]
+
+print("Uhol =", round(uhol, 2))
+print("p =", p)
+print("Kontrola: a · c =", np.dot(a, [1, p, 3]))
+{% endcapture %}
+<div class="exercise" markdown="1">
 <details markdown="1">
 <summary>Riešenie</summary>
 
@@ -700,11 +807,52 @@ $$
 $$
 
 </details>
+{% include exercise-tools.html task="3" code=python_code solution=python_solution answers="Uhol (stupne) | 42.8334; Číslo p | 4" %}
+</div>
 
 ### Úloha 4: normálová a dotyková zložka sily
 
 Na rovinu s normálou $$\mathbf{n}=(1,2,2)$$ pôsobí sila $$\mathbf{F}=(4,-1,8)\ \text{kN}$$. Rozložiť ju na normálovú zložku $$\mathbf{F}_n$$, ktorá je kolmá na rovinu, a dotykovú zložku $$\mathbf{F}_t$$, ktorá leží v rovine. Určiť veľkosti oboch zložiek.
 
+{% capture python_code %}
+import numpy as np
+
+# Úloha 4: normálová a dotyková zložka sily (kN)
+n = np.array([1, 2, 2])
+F = np.array([4, -1, 8])
+
+# Jednotková normála
+
+
+# Normálová zložka a jej veľkosť
+
+
+# Dotyková zložka a jej veľkosť
+{% endcapture %}
+{% capture python_solution %}
+import numpy as np
+
+# Úloha 4: normálová a dotyková zložka sily (kN)
+n = np.array([1, 2, 2])
+F = np.array([4, -1, 8])
+
+# Jednotková normála
+n0 = n / np.linalg.norm(n)
+
+# Normálová zložka: priemet sily do smeru normály
+velkost_n = np.dot(F, n0)
+Fn = velkost_n * n0
+
+# Dotyková zložka: zvyšok sily
+Ft = F - Fn
+velkost_t = np.linalg.norm(Ft)
+
+print("Normálová zložka =", np.round(Fn, 2))
+print("Jej veľkosť =", round(velkost_n, 2))
+print("Dotyková zložka =", np.round(Ft, 2))
+print("Jej veľkosť =", round(velkost_t, 2))
+{% endcapture %}
+<div class="exercise" markdown="1">
 <details markdown="1">
 <summary>Riešenie</summary>
 
@@ -731,6 +879,8 @@ $$
 Kontrola: $$\mathbf{F}_t\cdot\mathbf{n}=2-10+8=0$$, dotyková zložka teda leží v rovine. Rovnakým spôsobom sa v kapitole [Tenzory]({{ '/chapters/tenzory/' | relative_url }}#napätie-na-ľubovoľnej-rovine) rozkladá vektor napätia na normálové a šmykové napätie.
 
 </details>
+{% include exercise-tools.html task="4" code=python_code solution=python_solution answers="Normálová zložka (kN) | 2, 4, 4; Veľkosť normálovej zložky (kN) | 6; Dotyková zložka (kN) | 2, -5, 4; Veľkosť dotykovej zložky (kN) | 6.7082" %}
+</div>
 
 ### Úloha 5: trojuholníkový prvok
 
@@ -741,6 +891,43 @@ Trojuholníkový prvok siete má vrcholy $$A=(1,0,2)$$, $$B=(5,2,2)$$ a $$C=(1,1
 
 Vektory $$\overrightarrow{AB}$$ a $$\overrightarrow{AC}$$ možno zadať do [vizualizácie vektorového súčinu]({{ '/assets/interactive/vector-cross-product-normal-3d.html' | relative_url }}){:target="_blank" rel="noopener"} a potom vyskúšať ich výmenu.
 
+{% capture python_code %}
+import numpy as np
+
+# Úloha 5: trojuholníkový prvok (mm)
+A = np.array([1, 0, 2])
+B = np.array([5, 2, 2])
+C = np.array([1, 1, 3])
+
+# 1. Hrany AB a AC, jednotková normála a obsah
+
+
+# 2. Jednotková normála po výmene vrcholov B a C
+{% endcapture %}
+{% capture python_solution %}
+import numpy as np
+
+# Úloha 5: trojuholníkový prvok (mm)
+A = np.array([1, 0, 2])
+B = np.array([5, 2, 2])
+C = np.array([1, 1, 3])
+
+# 1. Hrany, normála a obsah (polovica rovnobežníka)
+AB = B - A
+AC = C - A
+n = np.cross(AB, AC)
+n0 = n / np.linalg.norm(n)
+obsah = np.linalg.norm(n) / 2
+
+# 2. Po výmene B a C sa vymení poradie vektorov v súčine
+m = np.cross(AC, AB)
+m0 = m / np.linalg.norm(m)
+
+print("Jednotková normála =", np.round(n0, 2))
+print("Obsah =", round(obsah, 2))
+print("Normála po výmene =", np.round(m0, 2))
+{% endcapture %}
+<div class="exercise" markdown="1">
 <details markdown="1">
 <summary>Riešenie</summary>
 
@@ -763,6 +950,8 @@ $$
 **2.** Normála zmení orientáciu na opačnú, obsah zostane rovnaký. V sieti konečných prvkov preto poradie vrcholov určuje, ktorá strana plochy je vonkajšia.
 
 </details>
+{% include exercise-tools.html task="5" code=python_code solution=python_solution answers="Jednotková normála, poradie A, B, C | 1/3, -2/3, 2/3; Obsah prvku (mm²) | 3; Jednotková normála po výmene B a C | -1/3, 2/3, -2/3" %}
+</div>
 
 ## Odporúčaný spôsob učenia
 
