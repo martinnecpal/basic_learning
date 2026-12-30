@@ -455,6 +455,162 @@ a:hover { text-decoration: underline; }
   font-weight: 600;
 }
 
+.python-window {
+  margin: 1rem 0 1.5rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-elevated);
+}
+.python-title {
+  display: block;
+  margin-bottom: 0.6rem;
+  font-weight: 600;
+}
+.python-code, .chapter-body .python-output {
+  width: 100%;
+  margin: 0;
+  padding: 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+.python-code {
+  display: block;
+  tab-size: 4;
+}
+
+/* Colors of the VS Code themes Light+ and Dark+ */
+.python-editor {
+  --py-bg: #ffffff;
+  --py-text: #000000;
+  --py-lines: #6e7681;
+  --py-comment: #008000;
+  --py-string: #a31515;
+  --py-number: #098658;
+  --py-control: #af00db;
+  --py-word: #0000ff;
+  --py-type: #267f99;
+  --py-function: #795e26;
+  --py-variable: #001080;
+  display: flex;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--py-bg);
+}
+@mixin python-dark {
+  color-scheme: dark;
+  --py-bg: #1e1e1e;
+  --py-text: #d4d4d4;
+  --py-lines: #858585;
+  --py-comment: #6a9955;
+  --py-string: #ce9178;
+  --py-number: #b5cea8;
+  --py-control: #c586c0;
+  --py-word: #569cd6;
+  --py-type: #4ec9b0;
+  --py-function: #dcdcaa;
+  --py-variable: #9cdcfe;
+}
+:root[data-theme="dark"] .python-editor { @include python-dark; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .python-editor { @include python-dark; }
+}
+.python-editor:focus-within { outline: 2px solid var(--accent); outline-offset: -1px; }
+.python-lines, .chapter-body .python-colors, .python-editor .python-code {
+  margin: 0;
+  padding: 0.8rem 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  white-space: pre;
+  overflow: visible;
+}
+.python-lines {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  min-width: 2.8rem;
+  padding-right: 0.8rem;
+  background: var(--py-bg);
+  color: var(--py-lines);
+  text-align: right;
+  user-select: none;
+}
+.python-layers {
+  display: grid;
+  flex: 1 0 auto;
+}
+.python-layers > * { grid-area: 1 / 1; }
+.chapter-body .python-colors {
+  padding-right: 1rem;
+  color: var(--py-text);
+}
+.python-editor .python-code {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  resize: none;
+  outline: none;
+  color: transparent;
+  caret-color: var(--py-text);
+}
+.python-editor .python-code::selection {
+  background: rgba(38, 121, 214, 0.35);
+  color: transparent;
+}
+.py-comment { color: var(--py-comment); }
+.py-string { color: var(--py-string); }
+.py-number { color: var(--py-number); }
+.py-control { color: var(--py-control); }
+.py-word { color: var(--py-word); }
+.py-type { color: var(--py-type); }
+.py-function { color: var(--py-function); }
+.py-variable { color: var(--py-variable); }
+
+.chapter-body .python-output {
+  max-height: 20rem;
+  overflow: auto;
+  white-space: pre-wrap;
+}
+.chapter-body .python-output.is-error { border-color: #d9534f; }
+.python-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.7rem;
+}
+.python-actions button, .python-open {
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+.python-actions button:hover { border-color: var(--accent); color: var(--accent); }
+.python-actions .python-run, .python-open {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+.python-window [hidden] { display: none; }
+.python-status {
+  margin: 0.6rem 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
 .chapter-pager {
   display: flex;
   justify-content: space-between;

@@ -163,6 +163,12 @@ Pri mnohých úlohách nie je dôležité, aký „silný“ je vektor, ale kam 
 
 Nulový vektor sa nedá normalizovať, pretože jeho dĺžka je nulová a delenie nulou nie je dovolené.
 
+### Výpočet v Pythone
+
+V okne je príklad pre $$\mathbf{v}=(3,-2,6)$$. Po zmene zložiek vektora a spustení programu sa dá ten istý vektor aj s jednotkovým vektorom otvoriť v 3D vizualizácii.
+
+{% include python-vector.html %}
+
 [↗ Definícia vektora — otvoriť interaktívnu 3D vizualizáciu]({{ '/assets/interactive/vector-3d.html' | relative_url }}){:.interactive-cta target="_blank" rel="noopener"}
 
 ## Sčítanie a odčítanie vektorov

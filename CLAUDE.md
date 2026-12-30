@@ -40,6 +40,8 @@ There are no tests or linters. Verify a change by building and checking the affe
 - Start a new 3D page by copying a `matrix-*`, `tensor-*` or `plasticity-*-3d` page, and a new 2D page from `plasticity-hardening-force.html`.
 - Panel `<h2>` headings are uppercased by CSS, so keep symbols and units out of them (σ would become Σ).
 
+**Python window** (`_includes/python-vector.html`, used in Vektory) runs Python in the browser with Pyodide from a CDN. `assets/js/python-editor.js` adds syntax colors, line numbers and indentation to the textarea, `python-window.js` handles the buttons and output, and `python-worker.js` runs the code in a web worker. After a run it reads the Python variable `v` and links to `vector-3d.html?v=x,y,z&unit=1`; components are limited to ±6, the input range of that page.
+
 **Exercises** are the section "Úlohy na precvičenie" after "Zhrnutie". Each is a `### Úloha N: …` heading followed by the solution in `<details markdown="1">` with `<summary>Riešenie</summary>`; leave blank lines around the Markdown inside. Exercises, worked examples and page presets share numbers, also across chapters, so check the others when changing one.
 
 **Theme**: `main.js` stores the light/dark choice in `localStorage["theme"]` and sets `data-theme` on `<html>`. An inline script in `_includes/head.html` and in each interactive page applies it before first paint. Colors are CSS variables, with the dark palette defined twice (`[data-theme="dark"]` and `prefers-color-scheme`); update both.

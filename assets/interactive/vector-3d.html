@@ -351,6 +351,14 @@ unitLabel.el.style.display = 'none';
 // --- State + inputs ---
 const state = { vx: 3, vy: -2, vz: 5, showBasis: true, showComponents: true, showUnit: false };
 
+// A link can set the vector, e.g. ?v=3,-2,6&unit=1 (used by the Python window in the chapter).
+const params = new URLSearchParams(location.search);
+const linked = (params.get('v') || '').split(',').map(parseFloat);
+if (linked.length === 3 && linked.every((c) => Math.abs(c) <= 6)) {
+  [state.vx, state.vy, state.vz] = linked;
+}
+state.showUnit = params.get('unit') === '1';
+
 const vxRange = document.getElementById('vx-range');
 const vyRange = document.getElementById('vy-range');
 const vzRange = document.getElementById('vz-range');
@@ -400,6 +408,7 @@ document.getElementById('show-components').addEventListener('change', (e) => {
   state.showComponents = e.target.checked;
   updateVector();
 });
+document.getElementById('show-unit').checked = state.showUnit;
 document.getElementById('show-unit').addEventListener('change', (e) => {
   state.showUnit = e.target.checked;
   updateVector();
@@ -472,6 +481,7 @@ function updateVector() {
     `<div><span class="k">v̂</span> = ${unitText}</div>`;
 }
 
+syncInputs();
 updateVector();
 
 function resize() {
