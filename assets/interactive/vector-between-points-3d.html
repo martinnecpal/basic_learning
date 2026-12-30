@@ -394,6 +394,16 @@ const state = {
   showFreeVector: false
 };
 
+// A link can set the values, e.g. ?A=…&B=… (used by the Python window in the chapter).
+const params = new URLSearchParams(location.search);
+['A', 'B'].forEach((name) => {
+  const linked = (params.get(name) || '').split(',').map(parseFloat);
+  if (linked.length === 3 && linked.every((c) => Math.abs(c) <= 6)) {
+    const key = name.toLowerCase();
+    [state[key + 'x'], state[key + 'y'], state[key + 'z']] = linked;
+  }
+});
+
 const inputs = {};
 ['ax', 'ay', 'az', 'bx', 'by', 'bz'].forEach((key) => {
   inputs[key] = {
@@ -517,6 +527,7 @@ function updateScene() {
     `<div class="formula"><span class="k">|AB|</span> = ${fmt(len)}</div>`;
 }
 
+syncInputs();
 updateScene();
 
 function resize() {

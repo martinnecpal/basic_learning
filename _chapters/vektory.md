@@ -498,6 +498,29 @@ $$
 
 Tento vzťah sa používa pri určovaní smeru hrany, posunu bodu, smeru segmentu v telese alebo pri stavbe vektorov ležiacich v jednej rovine.
 
+### Vektor medzi bodmi v Pythone
+
+Súradnice bodov sa zapíšu ako polohové vektory a vektor medzi bodmi je ich rozdiel. Jeho dĺžka je vzdialenosť bodov. V okne je príklad pre $$A=(1,2,0)$$ a $$B=(4,-1,5)$$.
+
+{% capture python_code %}
+import numpy as np
+
+# Súradnice bodov (x, y, z), hodnoty sa dajú zmeniť
+A = np.array([1, 2, 0])
+B = np.array([4, -1, 5])
+
+# Vektor z bodu A do bodu B: koniec mínus začiatok
+AB = B - A
+
+# Vzdialenosť bodov je dĺžka vektora AB
+vzdialenost = np.linalg.norm(AB)
+
+print("Vektor AB =", AB)
+print("Vektor BA =", A - B)
+print("Vzdialenosť bodov =", round(vzdialenost, 3))
+{% endcapture %}
+{% include python-window.html id="python-points" title="vektor medzi dvoma bodmi" vectors="A,B" visual="/assets/interactive/vector-between-points-3d.html" rows="16" code=python_code %}
+
 [↗ Bod, polohový vektor a vektor medzi bodmi — otvoriť interaktívnu 3D vizualizáciu]({{ '/assets/interactive/vector-between-points-3d.html' | relative_url }}){:.interactive-cta target="_blank" rel="noopener"}
 
 ## Riešený príklad: body, uhol a normála
