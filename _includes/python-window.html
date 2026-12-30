@@ -1,4 +1,4 @@
-<details class="python-window" data-worker="{{ '/assets/js/python-worker.js' | relative_url }}"{% if include.visual %} data-visual="{{ include.visual | relative_url }}"{% endif %} data-vectors="{{ include.vectors }}" data-scalar="{{ include.scalar }}">
+<details class="python-window" data-worker="{{ '/assets/js/python-worker.js' | relative_url }}"{% if include.visual %} data-visual="{{ include.visual | relative_url }}"{% endif %} data-matrices="{{ include.matrices }}" data-vectors="{{ include.vectors }}" data-scalar="{{ include.scalar }}" data-scalar-limit="{{ include.scalar_limit | default: 3 }}">
 <summary>Python: {{ include.title }}</summary>
 <textarea id="{{ include.id }}" class="python-code" aria-label="Program: {{ include.title }}" rows="{{ include.rows }}" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off">
 {{ include.code | strip | escape }}</textarea>

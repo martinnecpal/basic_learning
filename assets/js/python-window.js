@@ -3,9 +3,13 @@
 (function () {
   "use strict";
 
-  // Input ranges of the 3D pages.
-  var VECTOR_LIMIT = 6;
-  var SCALAR_LIMIT = 3;
+  // Input range of vector and matrix components in the 3D pages.
+  var LIMIT = 6;
+  var KINDS = {
+    matrix: { size: 9, missing: " matica 3×3" },
+    vector: { size: 3, missing: " trojica čísel" },
+    scalar: { size: 1, missing: " číslo" }
+  };
   var LOADING = "Načítava sa Python a NumPy (pri prvom otvorení asi 9 MB)…";
   var READY = "Python je pripravený. Desatinné čísla sa v ňom píšu s bodkou.";
   var FAILED = "Python sa nepodarilo načítať. Treba skontrolovať pripojenie na internet a znova kliknúť na Spustiť.";
@@ -76,29 +80,32 @@
   }
 
   function format(values) {
-    var text = values.map(function (c) {
+    var texts = values.map(function (c) {
       return String(Math.round(c * 100) / 100).replace("-", "−").replace(".", ",");
-    }).join("; ");
-    return values.length > 1 ? "(" + text + ")" : text;
+    });
+    if (values.length === 1) return texts[0];
+    var rows = [];
+    for (var i = 0; i < texts.length; i += 3) rows.push(texts.slice(i, i + 3).join("; "));
+    return "(" + rows.join(" | ") + ")";
   }
 
   function showLink(win, values) {
     var missing = win.names.filter(function (name, i) {
-      return !values[i] || values[i].length !== (name === win.scalar ? 1 : 3);
+      return !values[i] || values[i].length !== KINDS[win.kinds[i]].size;
     });
     if (missing.length) {
       finish("Hotovo. Na zobrazenie v 3D musí byť " + missing.map(function (name) {
-        return "v premennej " + name + (name === win.scalar ? " číslo" : " trojica čísel");
+        return "v premennej " + name + KINDS[win.kinds[win.names.indexOf(name)]].missing;
       }).join(" a ") + ".");
       return;
     }
     var tooBig = win.names.some(function (name, i) {
-      var limit = name === win.scalar ? SCALAR_LIMIT : VECTOR_LIMIT;
+      var limit = name === win.scalar ? win.scalarLimit : LIMIT;
       return values[i].some(function (c) { return Math.abs(c) > limit; });
     });
     if (tooBig) {
       finish("Hotovo. 3D vizualizácia zobrazuje iba zložky od −6 do 6" +
-        (win.scalar ? " a " + win.scalar + " od −3 do 3" : "") + ", zadané hodnoty sa do nej nezmestia.");
+        (win.scalar ? " a " + win.scalar + " od −" + win.scalarLimit + " do " + win.scalarLimit : "") + ", zadané hodnoty sa do nej nezmestia.");
       return;
     }
     var url = new URL(win.root.dataset.visual, location.href);
@@ -131,11 +138,17 @@
   }
 
   function setUp(root) {
-    var scalar = root.dataset.scalar;
+    var names = [];
+    var kinds = [];
+    [["matrix", root.dataset.matrices], ["vector", root.dataset.vectors], ["scalar", root.dataset.scalar]].forEach(function (group) {
+      (group[1] ? group[1].split(",") : []).forEach(function (name) { names.push(name); kinds.push(group[0]); });
+    });
     var win = {
       root: root,
-      scalar: scalar,
-      names: (root.dataset.vectors ? root.dataset.vectors.split(",") : []).concat(scalar || []), // Python variables sent to the 3D page
+      scalar: root.dataset.scalar,
+      scalarLimit: Number(root.dataset.scalarLimit),
+      names: names, // Python variables sent to the 3D page
+      kinds: kinds,
       code: root.querySelector(".python-code"),
       runBtn: root.querySelector(".python-run"),
       openLink: root.querySelector(".python-open"), // null in a window without a 3D page

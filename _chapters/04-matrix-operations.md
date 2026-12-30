@@ -185,6 +185,40 @@ $$
 
 Natiahnuť a potom otočiť nie je to isté ako otočiť a potom natiahnuť.
 
+### Násobenie matíc v Pythone
+
+Matice sa násobia operátorom `@`, ktorý funguje aj pre súčin matice a vektora. Operátor `*` násobí iba prvky na rovnakých miestach, preto sa na súčin matíc nehodí. V okne je príklad s rotáciou $$R$$ o 90° a škálovaním $$D$$. Po spustení sa dajú tie isté hodnoty otvoriť v 3D vizualizácii.
+
+{% capture python_code %}
+import numpy as np
+
+# Uhol rotácie v stupňoch, matica D a vektor x sa dajú zmeniť
+phi = 90
+D = np.array([[2, 0, 0],
+              [0, 1, 0],
+              [0, 0, 1]])
+x = np.array([1, 1, 0])
+
+# Matica rotácie okolo osi z
+f = np.radians(phi)
+R = np.array([[np.cos(f), -np.sin(f), 0],
+              [np.sin(f), np.cos(f), 0],
+              [0, 0, 1]])
+
+# Operátor @ násobí matice, vpravo stojí zobrazenie, ktoré pôsobí prvé
+RD = R @ D
+DR = D @ R
+
+print("RD =")
+print(np.round(RD, 2))
+print("DR =")
+print(np.round(DR, 2))
+print("RD x =", np.round(RD @ x, 2))
+print("DR x =", np.round(DR @ x, 2))
+print("Na poradí nezáleží:", np.allclose(RD, DR))
+{% endcapture %}
+{% include python-window.html id="python-order" title="násobenie matíc a poradie" matrices="D" vectors="x" scalar="phi" scalar_limit="180" visual="/assets/interactive/matrix-order-3d.html" rows="27" code=python_code %}
+
 [↗ Záleží na poradí — otvoriť interaktívnu 3D vizualizáciu]({{ '/assets/interactive/matrix-order-3d.html' | relative_url }}){:.interactive-cta target="_blank" rel="noopener"}
 
 ## Transponovaná matica

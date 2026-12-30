@@ -212,6 +212,7 @@
       <button data-op="shear">Šmyk</button>
       <button data-op="rotx">Rotácia okolo x</button>
       <button data-op="uniform">Rovnomerné škálovanie</button>
+      <button data-op="linked" hidden>Matica D z Pythonu</button>
     </div>
     <div data-for="scale">
       <div class="row"><label class="wide" for="scale">d₁</label><input type="range" id="scale" min="0.5" max="3" step="0.1" value="2"><output id="scale-out"></output></div>
@@ -446,7 +447,30 @@ const EXAMPLES = {
   order: { phi: 90, op: 'scale', scale: 2, x: [1, 1, 0] },
   solved: { phi: 30, op: 'scale', scale: 2, x: [1, 2, 0] }
 };
+const SLIDERS = Object.keys(OPS);
 const state = structuredClone(DEFAULTS);
+
+// A link can set the values, e.g. ?D=2,0,0,0,1,0,0,0,1&x=1,1,0&phi=90 (used by the Python window in the
+// chapter). Matrices are written row by row.
+const params = new URLSearchParams(location.search);
+function linkedNumbers(name, count, limit) {
+  const values = (params.get(name) || '').split(',').map(parseFloat);
+  return values.length === count && values.every((c) => Math.abs(c) <= limit) ? values : null;
+}
+const linkedD = linkedNumbers('D', 9, 6);
+state.x = linkedNumbers('x', 3, 6) || state.x;
+[state.phi] = linkedNumbers('phi', 1, 180) || [state.phi];
+if (linkedD) {
+  const isScale = linkedD.every((v, i) => i === 0 || v === (i % 4 === 0 ? 1 : 0)) && linkedD[0] >= 0.5 && linkedD[0] <= 3;
+  if (isScale) {
+    [state.scale] = linkedD;
+  } else {
+    OPS.linked = { name: 'D', at: (p, t) => p.map((row, i) => row.map((v, j) => (i === j ? 1 - t : 0) + t * v)) };
+    state.linked = [0, 3, 6].map((i) => linkedD.slice(i, i + 3));
+    state.op = 'linked';
+    document.querySelector('[data-op="linked"]').hidden = false;
+  }
+}
 
 const rotationAt = (t) => {
   const f = (state.phi * t * Math.PI) / 180;
@@ -497,7 +521,7 @@ function update() {
     `<div><span class="k">${n}Rx</span> = <strong>${fmtVec(mul(nr, state.x))}</strong></div>`;
 
   $('phi').value = state.phi; $('phi-out').textContent = fmt(state.phi) + '°';
-  Object.keys(OPS).forEach((id) => {
+  SLIDERS.forEach((id) => {
     $(id).value = state[id];
     $(id + '-out').textContent = fmt(state[id]) + (id === 'rotx' ? '°' : '');
   });
@@ -532,7 +556,7 @@ function change(patch) {
   update();
 }
 
-['phi', ...Object.keys(OPS)].forEach((id) => $(id).addEventListener('input', (e) => change({ [id]: parseFloat(e.target.value) })));
+['phi', ...SLIDERS].forEach((id) => $(id).addEventListener('input', (e) => change({ [id]: parseFloat(e.target.value) })));
 document.querySelectorAll('#ops button').forEach((b) => b.addEventListener('click', () => change({ op: b.dataset.op })));
 document.querySelectorAll('#steps button').forEach((b) => b.addEventListener('click', () => change({ t: Number(b.dataset.t) })));
 $('progress').addEventListener('input', (e) => change({ t: parseFloat(e.target.value) }));

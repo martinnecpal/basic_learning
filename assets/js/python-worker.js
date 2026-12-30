@@ -18,10 +18,10 @@ function shortError(message) {
   return (start < 0 ? message : message.slice(start)).replace(/File "<exec>", line (\d+)(, in <module>)?/g, "Riadok $1").trim();
 }
 
-// The variable as a list of finite numbers (one for a scalar), or null.
+// The variable as a flat list of finite numbers (one for a scalar, a matrix row by row), or null.
 function readNumbers(pyodide, globals, name) {
   try {
-    const list = pyodide.runPython(`[float(c) for c in (${name} if hasattr(${name}, "__iter__") else [${name}])]`, { globals });
+    const list = pyodide.runPython(`[float(c) for c in __import__("numpy").ravel(${name})]`, { globals });
     const values = list.toJs();
     list.destroy();
     return values.every(Number.isFinite) ? values : null;
