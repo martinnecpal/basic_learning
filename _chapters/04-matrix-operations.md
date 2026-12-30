@@ -457,6 +457,30 @@ $$
 \det(A - \lambda I) = 0
 $$
 
+### Vlastné čísla a vlastné vektory v Pythone
+
+Funkcia `np.linalg.eig` vráti vlastné čísla a maticu, ktorej stĺpce sú vlastné vektory s dĺžkou 1. V okne je príklad pre symetrickú maticu $$S$$ z riešeného príkladu nižšie, v programe označenú `A`. Ak vyjdú komplexné čísla (s písmenom `j`), k takému vlastnému číslu neexistuje reálny vlastný smer.
+
+{% capture python_code %}
+import numpy as np
+
+# Matica, prvky sa dajú zmeniť
+A = np.array([[4, 1, 0],
+              [1, 3, 0],
+              [0, 0, 2]])
+
+cisla, vektory = np.linalg.eig(A)
+
+# Vlastný vektor k číslu cisla[i] je v i-tom stĺpci matice vektory
+for i in range(3):
+    lam = cisla[i]
+    v = vektory[:, i]
+    print("lambda =", np.round(lam, 3))
+    print("  v =", np.round(v, 3))
+    print("  A v = lambda v:", np.allclose(A @ v, lam * v))
+{% endcapture %}
+{% include python-window.html id="python-eigen" title="vlastné čísla a vlastné vektory" matrices="A" visual="/assets/interactive/matrix-eigenvectors-3d.html" rows="17" code=python_code %}
+
 [↗ Vlastné vektory — otvoriť interaktívnu 3D vizualizáciu]({{ '/assets/interactive/matrix-eigenvectors-3d.html' | relative_url }}){:.interactive-cta target="_blank" rel="noopener"}
 
 ### Súvislosť s tenzorom napätia

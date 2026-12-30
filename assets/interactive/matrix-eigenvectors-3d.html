@@ -203,6 +203,7 @@
       <button data-m="diag">Škálovanie</button>
       <button data-m="mirror">Zrkadlenie</button>
       <button data-m="rot">Rotácia 90°</button>
+      <button data-m="linked" hidden>Matica z Pythonu</button>
     </div>
     <div class="matrix" id="matrix">
       <span></span>
@@ -385,12 +386,78 @@ const MATRICES = {
     note: 'Jediný reálny vlastný smer je os rotácie.'
   }
 };
+// A link can set the values, e.g. ?A=4,1,0,1,3,0,0,0,2 (used by the Python window in the
+// chapter). Matrices are written row by row.
+const params = new URLSearchParams(location.search);
+function linkedNumbers(name, count, limit) {
+  const values = (params.get(name) || '').split(',').map(parseFloat);
+  return values.length === count && values.every((c) => Math.abs(c) <= limit) ? values : null;
+}
+
+// Real roots of det(A - xI) = 0, each listed once.
+function eigenvalues(a) {
+  const size = Math.max(1, ...a.flat().map(Math.abs));
+  const minor = (i, j) => a[i][i] * a[j][j] - a[i][j] * a[j][i];
+  const tr = a[0][0] + a[1][1] + a[2][2];
+  const c = minor(0, 1) + minor(0, 2) + minor(1, 2);
+  const det = a[0][0] * minor(1, 2) - a[0][1] * (a[1][0] * a[2][2] - a[1][2] * a[2][0])
+    + a[0][2] * (a[1][0] * a[2][1] - a[1][1] * a[2][0]);
+  // With x = tr/3 + s the equation becomes s^3 + ps + q = 0.
+  const p = c - (tr * tr) / 3;
+  const q = (-2 * tr ** 3) / 27 + (tr * c) / 3 - det;
+  const disc = -4 * p ** 3 - 27 * q * q;
+  let roots;
+  if (Math.abs(p) < 1e-9 * size ** 2 && Math.abs(q) < 1e-9 * size ** 3) {
+    roots = [0];
+  } else if (Math.abs(disc) < 1e-9 * size ** 6) {
+    roots = [(3 * q) / p, (-3 * q) / (2 * p)];
+  } else if (disc > 0) {
+    const m = 2 * Math.sqrt(-p / 3);
+    const angle = Math.acos(Math.min(1, Math.max(-1, (3 * q) / (p * m)))) / 3;
+    roots = [0, 1, 2].map((k) => m * Math.cos(angle - (2 * Math.PI * k) / 3));
+  } else {
+    const w = Math.sqrt((q * q) / 4 + p ** 3 / 27);
+    const u = Math.cbrt(q > 0 ? -q / 2 - w : -q / 2 + w);
+    roots = [u - p / (3 * u)];
+  }
+  return roots.map((s) => s + tr / 3).sort((x, y) => y - x);
+}
+
+// Independent directions v with (A - lambda I)v = 0.
+function eigenvectors(a, lambda) {
+  const tol = 1e-6 * Math.max(1, ...a.flat().map(Math.abs));
+  const cross = (u, v) => [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+  const longest = (list) => list.reduce((best, v) => (norm(v) > norm(best) ? v : best));
+  const axes = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+  const rows = a.map((row, i) => row.map((v, j) => (i === j ? v - lambda : v)));
+  const v = longest([cross(rows[0], rows[1]), cross(rows[0], rows[2]), cross(rows[1], rows[2])]);
+  if (norm(v) > tol) return [v];
+  const normal = longest(rows);
+  if (norm(normal) <= tol) return axes;
+  const u = longest(axes.map((e) => cross(normal, e)));
+  return [u, cross(normal, u)];
+}
+
+const linkedA = linkedNumbers('A', 9, 6);
+if (linkedA) {
+  const a = [0, 3, 6].map((i) => linkedA.slice(i, i + 3));
+  const spaces = eigenvalues(a).map((lambda) => [lambda, eigenvectors(a, lambda)]);
+  const eigen = spaces.flatMap(([lambda, dirs]) => dirs.map((v) => [lambda, v]));
+  const plane = spaces.find(([, dirs]) => dirs.length === 2);
+  const symmetric = a.every((row, i) => row.every((v, j) => v === a[j][i]));
+  let note = `Počet reálnych vlastných smerov: ${eigen.length}.`;
+  if (eigen.length === 3 && spaces.length === 1) note = 'Každý vektor je vlastný.';
+  else if (plane) note = `Pre λ = ${fmt(plane[0])} je vlastný každý vektor v jednej rovine.`;
+  else if (symmetric) note = MATRICES.sym.note;
+  MATRICES.linked = { a, eigen, note };
+  document.querySelector('[data-m="linked"]').hidden = false;
+}
 Object.values(MATRICES).forEach((m) => m.eigen.forEach((e) => {
   const n = norm(e[1]);
   e[1] = e[1].map((c) => c / n);
 }));
 
-const state = { key: 'sym', az: 70, el: 25 };
+const state = { key: linkedA ? 'linked' : 'sym', az: 70, el: 25 };
 const SNAP_COS = Math.cos((3 * Math.PI) / 180);
 
 // --- Unit sphere and its image ---
